@@ -1,0 +1,252 @@
+<!--
+  NixWarden - Wazuh Ruleset
+  Category: Web Application Security / Microsoft IIS & ASP.NET Detections
+  Vulnerabilities:
+    - NemesIIS (CVE-2026-142748) - ASP.NET Dynamic Compilation RCE [CISA KEV]
+    - IIS Path Equivalence / Forms Auth Bypass (CVE-2026-105519) [CISA KEV]
+    - IIS2bleed (CVE-2026-145705) - HTTP.sys OOB Read & Stage-2 ViewState Abuse
+
+  MITRE ATT&CK:
+    - T1190 (Exploit Public-Facing Application)
+    - T1505 (Server Software Component)
+    - T1059 (Command and Scripting Interpreter)
+
+  Cyber Kill Chain:
+    - kill_chain_delivery (range 206, POST 500, ViewState MAC failures, w3wp -> compiler)
+    - kill_chain_reconnaissance (IIS2bleed high-frequency 206 range probing)
+    - kill_chain_exploitation (NemesIIS / path-equivalence URI, compile errors, ViewState bursts)
+    - kill_chain_installation (web.config or ASP.NET script/binary drop in inetpub via FIM)
+    - kill_chain_actions_on_objectives (w3wp/compiler child shell, LOLBin, metadata, discovery via 4688)
+
+  Environment Adaptation Note:
+  Built strictly on native Windows/Wazuh telemetry (no Sysmon required):
+    - IIS W3C logs (31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123 to bypass 31108 silent drops)
+    - Windows Application EventChannel (60600, 60601, 60602)
+    - Wazuh FIM / Syscheck (550, 554)
+    - Windows Security Event ID 4688 (67027 in 0955-WEF-baseline_rules.xml)
+-->
+<group name="iis,nemesiis,web,appsec,attack,">
+
+  <!-- =================================================================== -->
+  <!-- Phase 1 & 2: IIS W3C Access Logs & ASP.NET Application Telemetry    -->
+  <!-- =================================================================== -->
+
+  <!-- Exploitation: NemesIIS (CVE-2026-142748) crafted ASP.NET dynamic compilation URI -->
+  <rule id="100220" level="12">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <url type="pcre2">(?i)(?:/\.{3,}/|\\\.{3,}\\|\bwinsxs\b.*?(?:\.aspx|\.{2,})|(?:%e2%80%9[cd]|%e2%80%a[89]).*?\.aspx|\.aspx.*?(?:%e2%80%9[cd]|%e2%80%a[89]))</url>
+    <description>NemesIIS (CVE-2026-142748): Crafted ASP.NET dynamic compilation RCE URI detected</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_compromise_precursor,cve_2026_142748,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: IIS Path Equivalence / Forms Auth Bypass (CVE-2026-105519) -->
+  <rule id="100221" level="11">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <url type="pcre2">(?i)[/\\]\([a-z]\([^/\s]*\)\)[^\s?]*[/\\](?:\.\.|%2e%2e)(?:[/\\\s?]|$)</url>
+    <description>IIS Path Equivalence (CVE-2026-105519): Cookieless ASP.NET path-bypass URI detected</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_compromise_precursor,cve_2026_105519,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: IIS2bleed (CVE-2026-145705) Stage-1 HTTP 206 Partial Content triage precursor -->
+  <rule id="100222" level="5">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <id>^206$</id>
+    <url type="pcre2">(?i)(?:\.(?:aspx?|ashx|asmx|config)\b|^/\s)</url>
+    <description>IIS2bleed (CVE-2026-145705) precursor: HTTP 206 Partial Content on ASP.NET or root endpoint</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_delivery,cve_2026_145705,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: High-frequency HTTP 206 range probing from same IP (15 events in 30s) -->
+  <rule id="100223" level="8" frequency="15" timeframe="30">
+    <if_matched_sid>100222</if_matched_sid>
+    <same_source_ip />
+    <description>IIS2bleed (CVE-2026-145705) probing: High-frequency HTTP 206 range requests from same IP</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_reconnaissance,cve_2026_145705,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: IIS POST HTTP 500 on ASPX endpoint (ViewState deserialization precursor) -->
+  <rule id="100224" level="5">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <action>POST</action>
+    <id>^500$</id>
+    <url type="pcre2">(?i)\.aspx\b</url>
+    <description>IIS delivery: HTTP 500 Internal Server Error on POST to ASPX endpoint</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>system_error,kill_chain_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: Repeated POST HTTP 500 on ASPX from same IP (5 events in 60s) -->
+  <rule id="100225" level="9" frequency="5" timeframe="60">
+    <if_matched_sid>100224</if_matched_sid>
+    <same_source_ip />
+    <description>IIS exploitation: Repeated POST HTTP 500 errors on ASPX indicating ViewState or payload fuzzing</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_compromise_precursor,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: Windows Application Log ASP.NET ViewState MAC / verification failure (Stage 2) -->
+  <rule id="100226" level="6">
+    <if_sid>60600, 60601, 60602</if_sid>
+    <field name="win.system.providerName" type="pcre2">^ASP\.NET</field>
+    <field name="win.system.eventID">^1309$|^1316$</field>
+    <field name="win.system.message" type="pcre2">(?i)(?:viewstate verification failed|validation of viewstate mac failed|viewstateexception|losformatter|objectstateformatter|event code:\s*4009)</field>
+    <options>no_full_log</options>
+    <description>IIS2bleed/NemesIIS Stage 2: ASP.NET ViewState verification or deserialization failure</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_delivery,cve_2026_145705,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: Repeated ASP.NET ViewState failures on host (5 events in 120s) -->
+  <rule id="100227" level="11" frequency="5" timeframe="120">
+    <if_matched_sid>100226</if_matched_sid>
+    <same_field>win.system.computer</same_field>
+    <options>no_full_log</options>
+    <description>IIS2bleed/NemesIIS Stage 2: Repeated ASP.NET ViewState failures indicating machineKey abuse</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_compromise_precursor,cve_2026_145705,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: Windows Application Log ASP.NET dynamic compilation error -->
+  <rule id="100228" level="7">
+    <if_sid>60600, 60601, 60602</if_sid>
+    <field name="win.system.providerName" type="pcre2">^ASP\.NET</field>
+    <field name="win.system.eventID">^1309$|^1310$</field>
+    <field name="win.system.message" type="pcre2">(?i)(?:httpcompileexception|externalsource|compilation error has occurred)</field>
+    <options>no_full_log</options>
+    <description>NemesIIS (CVE-2026-142748): ASP.NET dynamic compilation exception logged in Application channel</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_compromise_precursor,cve_2026_142748,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- =================================================================== -->
+  <!-- Phase 3: Kill Chain - Installation (Wazuh FIM / Syscheck)           -->
+  <!-- Placed before Phase 4 so analysisd links kill_chain_installation.   -->
+  <!-- =================================================================== -->
+
+  <!-- Standalone: Suspicious script, binary, or web.config created/modified in inetpub -->
+  <rule id="100229" level="10">
+    <if_sid>554, 550</if_sid>
+    <field name="file" type="pcre2">(?i)(?:\\+|/)inetpub(?:\\+|/).*?(?:\.(?:aspx?|ashx|asmx|ascx|cshtml|vbhtml|dll|exe)|web\.config)$</field>
+    <description>IIS post-exploitation: ASP.NET script, binary, or web.config created or modified in inetpub</description>
+    <mitre>
+      <id>T1505</id>
+    </mitre>
+    <group>syscheck,post_exploitation,webshell,kill_chain_installation,iis_compromise_precursor,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Chained Escalation: Web shell or web.config changed following exploitation -->
+  <rule id="100230" level="13">
+    <if_sid>100229</if_sid>
+    <if_matched_group>kill_chain_exploitation</if_matched_group>
+    <description>IIS confirmed compromise: Web shell or web.config created or modified following exploitation</description>
+    <mitre>
+      <id>T1505</id>
+      <id>T1190</id>
+    </mitre>
+    <group>syscheck,post_exploitation,webshell,kill_chain_installation,iis_compromise_precursor,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- =================================================================== -->
+  <!-- Phase 4: Native Windows Event ID 4688 (Parent Rule 67027)           -->
+  <!-- =================================================================== -->
+
+  <!-- Delivery: IIS worker (w3wp.exe) spawned .NET compiler (vbc.exe / csc.exe) -->
+  <rule id="100231" level="5">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\+w3wp\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:vbc|csc)\.exe$</field>
+    <options>no_full_log</options>
+    <description>IIS delivery: Worker process w3wp.exe spawned .NET compiler (vbc.exe or csc.exe)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>kill_chain_delivery,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Chained Escalation: Dynamic compiler spawn following exploitation -->
+  <rule id="100232" level="13">
+    <if_sid>100231</if_sid>
+    <if_matched_group>kill_chain_exploitation</if_matched_group>
+    <options>no_full_log</options>
+    <description>NemesIIS confirmed dynamic compilation: w3wp.exe spawned compiler following exploitation</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_compromise_precursor,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Actions on Objectives: IIS worker or .NET compiler spawned shell, script, or LOLBin -->
+  <rule id="100233" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\+(?:w3wp|vbc|csc)\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:cmd|powershell|pwsh|wscript|cscript|mshta|certutil|bitsadmin|curl|rundll32|regsvr32)\.exe$</field>
+    <options>no_full_log</options>
+    <description>IIS post-exploitation: w3wp.exe or .NET compiler spawned command shell or LOLBin</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>post_exploitation,rce,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Actions on Objectives: IIS worker child accessing cloud metadata or web.config/machineKey -->
+  <rule id="100234" level="13">
+    <if_sid>100233</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:169\.254\.169\.254|169\.254\.170\.2|metadata\.google\.internal|machinekey|web\.config)</field>
+    <options>no_full_log</options>
+    <description>IIS post-exploitation: w3wp.exe child process accessing cloud metadata or web.config/machineKey</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>post_exploitation,rce,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Actions on Objectives: IIS worker or .NET compiler spawned native discovery utility -->
+  <rule id="100235" level="10">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\+(?:w3wp|vbc|csc)\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:whoami|hostname|ipconfig|net|net1|nltest|tasklist|netstat|systeminfo|route|quser|arp)\.exe$</field>
+    <options>no_full_log</options>
+    <description>IIS post-exploitation: w3wp.exe or .NET compiler spawned discovery utility</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>post_exploitation,rce,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Chained Escalation: IIS child execution following exploitation or web shell drop -->
+  <rule id="100236" level="14">
+    <if_sid>100233, 100234, 100235</if_sid>
+    <if_matched_group>iis_compromise_precursor</if_matched_group>
+    <options>no_full_log</options>
+    <description>IIS confirmed RCE compromise: w3wp.exe child execution following exploitation or web shell drop</description>
+    <mitre>
+      <id>T1059</id>
+      <id>T1190</id>
+    </mitre>
+    <group>post_exploitation,rce,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+</group>

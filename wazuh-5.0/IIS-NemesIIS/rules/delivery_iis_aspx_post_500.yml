@@ -1,0 +1,30 @@
+title: IIS Delivery - HTTP 500 Internal Server Error on POST to ASPX
+id: e3d14bb7-1232-49d0-809c-98a0415fd707
+status: experimental
+description: |
+    Detects HTTP 500 server errors on POST requests to .aspx endpoints, which commonly surface
+    during forged ViewState deserialization attempts or malformed payload delivery.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-145705
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - iis_nemesiis
+logsource:
+    category: webserver
+    product: windows
+detection:
+    selection:
+        http.request.method: 'POST'
+        http.response.status_code: 500
+    selection_path:
+        url.path|re: '(?i)\.aspx\b'
+    condition: selection and selection_path
+falsepositives:
+    - Unhandled application exceptions during normal form submissions.
+level: low

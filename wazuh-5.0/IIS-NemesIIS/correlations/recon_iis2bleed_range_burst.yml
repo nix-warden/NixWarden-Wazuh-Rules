@@ -1,0 +1,29 @@
+title: IIS2bleed Probing - High-Frequency HTTP 206 Range Requests
+id: 1051b04c-df84-45c1-a165-10b4ec88d3ac
+status: experimental
+description: |
+    Correlates 15 or more HTTP 206 Partial Content responses on ASP.NET or root endpoints
+    from the same source IP within 30 seconds, indicating automated IIS2bleed (CVE-2026-145705)
+    memory disclosure probing.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-145705
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.reconnaissance
+    - iis_nemesiis
+correlation:
+    type: event_count
+    rules:
+        - f4a167eb-8ba4-4fa0-9bce-a6d92004daeb # delivery_iis_range_206_precursor
+    group-by:
+        - source.ip
+    timespan: 30s
+    condition:
+        gte: 15
+falsepositives:
+    - CDN edge caches or download clients issuing rapid parallel range requests.
+level: medium

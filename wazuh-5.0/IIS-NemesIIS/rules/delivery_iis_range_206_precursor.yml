@@ -1,0 +1,28 @@
+title: IIS2bleed Precursor - HTTP 206 Partial Content on ASP.NET Endpoint
+id: f4a167eb-8ba4-4fa0-9bce-a6d92004daeb
+status: experimental
+description: |
+    Detects HTTP 206 Partial Content responses on ASP.NET or root IIS endpoints, used as a
+    delivery-stage signal for HTTP.sys out-of-bounds memory read probing (IIS2bleed / CVE-2026-145705).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-145705
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - iis_nemesiis
+logsource:
+    category: webserver
+    product: windows
+detection:
+    selection_status:
+        http.response.status_code: 206
+    selection_path:
+        url.path|re: '(?i)(?:\.(?:aspx?|ashx|asmx|config)\b|^/$)'
+    condition: selection_status and selection_path
+falsepositives:
+    - Legitimate byte-range requests from download managers, proxies, or health checks.
+level: low

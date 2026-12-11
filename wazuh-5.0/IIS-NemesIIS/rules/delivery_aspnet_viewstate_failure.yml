@@ -1,0 +1,39 @@
+title: ASP.NET ViewState Verification or Deserialization Failure
+id: 36328768-6a62-488b-b460-1d52259f90a6
+status: experimental
+description: |
+    Detects ASP.NET Application Event Log warnings or errors (Event ID 1309/1316) indicating
+    ViewState MAC validation failures or formatter deserialization exceptions, surfacing
+    Stage-2 exploitation of a stolen machineKey (IIS2bleed / NemesIIS).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-145705
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - iis_nemesiis
+logsource:
+    product: windows
+    service: application
+detection:
+    selection_provider:
+        event.provider|startswith: 'ASP.NET'
+        event.code:
+            - '1309'
+            - '1316'
+    selection_message:
+        message|contains:
+            - 'Viewstate verification failed'
+            - 'Validation of viewstate MAC failed'
+            - 'ViewStateException'
+            - 'LosFormatter'
+            - 'ObjectStateFormatter'
+            - 'Event code: 4009'
+    condition: selection_provider and selection_message
+falsepositives:
+    - Load-balanced IIS servers missing a synchronized static machineKey or expired user sessions.
+level: medium
