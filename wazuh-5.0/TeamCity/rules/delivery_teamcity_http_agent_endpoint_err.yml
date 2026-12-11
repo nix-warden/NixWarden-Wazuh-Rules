@@ -1,0 +1,30 @@
+title: TeamCity HTTP Error on Build Agent Registration Endpoint
+id: a455c842-ccfa-4e96-91db-3adcc3789cfb
+status: experimental
+description: |
+    Detects HTTP 401, 403, or 500 responses on TeamCity build agent communication endpoints
+    (/RPC2, /app/agents, /app/agentServer, /app/rest/agents).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - teamcity
+logsource:
+    category: webserver
+detection:
+    selection_status:
+        http.response.status_code:
+            - 401
+            - 403
+            - 500
+    selection_path:
+        url.path|re: '(?i)^/(?:RPC2|app/agents|app/agentServer|app/rest/agents)\b'
+    condition: selection_status and selection_path
+falsepositives:
+    - Expired agent tokens or reverse-proxy timeouts during server upgrades.
+level: low

@@ -1,0 +1,34 @@
+title: TeamCity Confirmed Compromise - Hijack Followed by Token or Config Tampering
+id: df40fe44-33e5-4891-b4ff-d512afb7acb3
+status: experimental
+description: |
+    Correlates TeamCity CVE-2026-136858 hijack or probing indicators with subsequent token
+    modification or critical configuration file tampering on the same host within 15 minutes.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - attack.credential_access
+    - attack.t1552
+    - ckc.actions_on_objectives
+    - teamcity
+correlation:
+    type: temporal
+    rules:
+        - 920c3b4b-c7d4-4522-94a1-e1560fb8ef08 # exploit_teamcity_agent_token_hijack
+        - 3c3a4044-7bf1-4354-9d2e-6df1801738a0 # recon_teamcity_agent_mismatch_burst
+        - d4b00a94-21da-49ef-b452-6291c4b41659 # recon_teamcity_http_agent_probe_burst
+        - 58d9a415-b690-4954-91d7-97f565d00de2 # actions_teamcity_agent_token_change
+        - a77ad1b9-2a7d-459b-bf19-991ea7e2eb05 # install_teamcity_config_fim
+    group-by:
+        - host.name
+    timespan: 15m
+    condition:
+        - (920c3b4b-c7d4-4522-94a1-e1560fb8ef08 or 3c3a4044-7bf1-4354-9d2e-6df1801738a0 or d4b00a94-21da-49ef-b452-6291c4b41659) and (58d9a415-b690-4954-91d7-97f565d00de2 or a77ad1b9-2a7d-459b-bf19-991ea7e2eb05)
+falsepositives:
+    - None known. High-confidence CI/CD compromise signal.
+level: critical

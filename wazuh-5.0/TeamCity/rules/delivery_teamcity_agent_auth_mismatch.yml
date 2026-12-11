@@ -1,0 +1,26 @@
+title: TeamCity Build Agent Registration or Authorization Token Mismatch
+id: 18ca946a-d8ee-4be7-9675-c5435469c29d
+status: experimental
+description: |
+    Detects failed or mismatched build agent authorization attempts in TeamCity server and auth
+    logs (CVE-2026-136858 delivery indicator).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - teamcity
+logsource:
+    category: application
+    product: teamcity
+detection:
+    selection:
+        message|re: '(?i)(?:authorizationToken\s*(?:mismatch|differs|rejected)|unable to authorize agent|unauthorized agent|failed to authenticate agent)'
+    condition: selection
+falsepositives:
+    - Misconfigured newly provisioned build agents awaiting admin authorization.
+level: medium
