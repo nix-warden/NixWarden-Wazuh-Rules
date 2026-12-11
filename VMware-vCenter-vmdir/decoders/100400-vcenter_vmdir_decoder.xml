@@ -1,0 +1,22 @@
+<!--
+  NixWarden - Custom Wazuh Decoder for VMware vCenter Directory Service (vmdird)
+  Destination on Manager: /var/ossec/etc/decoders/100400-vcenter_vmdir_decoder.xml
+  Note: Daemons prefixed with "vmware-" (vmware-vmdird, vmware-sts-idmd, vmware-vpxd)
+  are already decoded by stock 0360-vmware_decoders.xml (vmware-syslog -> rule 19101).
+  This decoder handles standalone "vmdird" syslog streams.
+-->
+<decoder name="vcenter-vmdird">
+  <program_name type="pcre2">^vmdird$</program_name>
+</decoder>
+
+<decoder name="vcenter-vmdird-srcip">
+  <parent>vcenter-vmdird</parent>
+  <regex type="pcre2">(\d{1,3}(?:\.\d{1,3}){3})</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="vcenter-vmdird-user">
+  <parent>vcenter-vmdird</parent>
+  <regex type="pcre2">([^\s@]+@vsphere\.local)</regex>
+  <order>user</order>
+</decoder>

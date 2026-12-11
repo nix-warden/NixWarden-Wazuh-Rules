@@ -1,0 +1,26 @@
+title: VMware vCenter vAPI Local Appliance Account Creation
+id: f12b4b67-be93-497b-8021-9f255ea7c268
+status: experimental
+description: |
+    Detects POST requests to /rest/appliance/local-accounts/ via the vCenter vAPI endpoint,
+    frequently used to establish persistent administrative backdoor accounts.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.persistence
+    - attack.t1136
+    - ckc.installation
+    - cve_2026_123890
+logsource:
+    category: webserver
+detection:
+    selection:
+        http.request.method: 'POST'
+        url.path|startswith: '/rest/appliance/local-accounts/'
+    condition: selection
+falsepositives:
+    - Authorized vCenter administrative provisioning scripts.
+level: high

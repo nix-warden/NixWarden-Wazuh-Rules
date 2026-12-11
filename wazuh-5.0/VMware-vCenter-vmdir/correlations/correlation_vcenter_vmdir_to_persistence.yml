@@ -1,0 +1,38 @@
+title: VMware vCenter Confirmed Compromise - vmdir Precursor to Persistence
+id: 20fc4edd-adf1-4187-a674-9af4403d16b7
+status: experimental
+description: |
+    Correlates vmdir exploitation/port-2012 probing signals with subsequent vAPI local account
+    creation, SSH/shell enablement, SSO admin modification, or CIS session calls within 15 minutes.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - attack.persistence
+    - attack.t1136
+    - attack.credential_access
+    - attack.t1552
+    - ckc.actions_on_objectives
+    - cve_2026_123890
+correlation:
+    type: temporal
+    rules:
+        - 12d868b5-f0ed-4966-8594-f256bda68116 # exploit_vcenter_vmdir_remote_db_transfer
+        - 789948ef-26f7-4330-97bf-c6268e8f9e8c # exploit_vcenter_vmdir_srp_anomaly
+        - ef247dc2-b272-42b9-a98d-de574bd1d13e # recon_vcenter_port_2012_burst
+        - f12b4b67-be93-497b-8021-9f255ea7c268 # install_vcenter_vapi_local_account
+        - e841b3c2-8970-4077-8858-bd7ffc36ab09 # install_vcenter_vapi_ssh_shell_enable
+        - 518bbe05-95fb-4b4a-8d37-0205b53f726c # install_vcenter_sso_admin_addition
+        - 3a19405d-74e3-42cd-9f06-7d126248f425 # delivery_vcenter_vapi_cis_session
+    group-by:
+        - host.name
+    timespan: 15m
+    condition:
+        - (12d868b5-f0ed-4966-8594-f256bda68116 or 789948ef-26f7-4330-97bf-c6268e8f9e8c or ef247dc2-b272-42b9-a98d-de574bd1d13e) and (f12b4b67-be93-497b-8021-9f255ea7c268 or e841b3c2-8970-4077-8858-bd7ffc36ab09 or 518bbe05-95fb-4b4a-8d37-0205b53f726c or 3a19405d-74e3-42cd-9f06-7d126248f425)
+falsepositives:
+    - None known. High-confidence VCSA compromise.
+level: critical

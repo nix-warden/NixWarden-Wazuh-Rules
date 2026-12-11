@@ -1,0 +1,26 @@
+title: VMware vCenter SSO Administrators Group or User Addition
+id: 518bbe05-95fb-4b4a-8d37-0205b53f726c
+status: experimental
+description: |
+    Detects creation of accounts or membership modifications in the vsphere.local
+    Administrators group via vmdir or SSO logs.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.persistence
+    - attack.t1136
+    - ckc.installation
+    - cve_2026_123890
+logsource:
+    product: vmware
+    service: vmdir
+detection:
+    selection:
+        message|re: '(?i)(?:cn=Administrators,cn=Builtin,dc=vsphere,dc=local|AddUser.*vsphere\.local|CreateUser.*vsphere\.local|added\s+to\s+group\s+Administrators)'
+    condition: selection
+falsepositives:
+    - Legitimate SSO administrator onboarding by IAM engineers.
+level: high
