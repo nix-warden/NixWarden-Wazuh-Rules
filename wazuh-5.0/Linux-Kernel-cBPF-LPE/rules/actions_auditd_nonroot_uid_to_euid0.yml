@@ -1,0 +1,31 @@
+title: Linux Auditd Non-Root UID Execution with Effective Root (euid=0)
+id: 65d9383c-3cd4-41eb-83bd-9b2e6fc18947
+status: experimental
+description: |
+    Detects non-root real user IDs executing processes with effective UID 0 outside standard
+    setuid binaries, surfacing kernel LPE privilege transitions.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.privilege_escalation
+    - attack.t1068
+    - attack.execution
+    - attack.t1059
+    - ckc.actions_on_objectives
+    - cve_2026_52910
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        user.effective.id: 0
+        user.id|re: '^(?:33|48|82|[1-9]\d{3,})$'
+    filter_setuid:
+        process.executable|re: '^/usr/(?:bin|sbin)/(?:sudo|su|passwd|chsh|gpasswd|newgrp|mount|umount|pkexec|unix_chkpwd)$'
+    condition: selection and not filter_setuid
+falsepositives:
+    - Custom internal setuid-root binaries deployed outside standard OS packages.
+level: high

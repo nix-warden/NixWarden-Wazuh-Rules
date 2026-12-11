@@ -1,0 +1,17 @@
+#
+# NixWarden - Linux Auditd Rules for Kernel LPE (CVE-2026-52910) Detection
+# Destination: /etc/audit/rules.d/wazuh-cbpf-lpe.rules
+#
+# Monitors execve/execveat for root (euid=0) and volatile staging directories (/tmp, /dev/shm, /var/tmp)
+# without enabling high-volume global setsockopt auditing.
+# Tag: audit-wazuh-c (mapped to 'command' in /var/ossec/etc/lists/audit-keys)
+#
+
+# Execution with effective UID 0 (catches unexpected non-root -> root privilege transitions)
+-a always,exit -F arch=b64 -S execve,execveat -F euid=0 -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve,execveat -F euid=0 -k audit-wazuh-c
+
+# Volatile staging directories commonly used for local kernel exploit binaries
+-w /tmp -p x -k audit-wazuh-c
+-w /dev/shm -p x -k audit-wazuh-c
+-w /var/tmp -p x -k audit-wazuh-c
