@@ -42,10 +42,10 @@ Enterprise detection suite for **PHP2Shell Remote Code Execution** ([CVE-2026-10
 | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
 | `100204` | `recon_delivery_probing_frequency.yml` | `event_count` | 60s | `source.ip` | Medium | $\ge 3$ delivery anomalies from same IP |
 | `100202` | `exploit_memory_exhaustion_frequency.yml`| `event_count` | 120s | `source.ip` | High | $\ge 5$ memory exhaustions from same IP |
-| `100207` | `correlation_exploit_to_webshell_install.yml` | `temporal` | 10m | `host.name` | Critical | Worker crash/segfault $\to$ Web shell dropped (FIM) |
-| `100210` | `correlation_exploit_to_c2_reverse_shell.yml` | `temporal` | 15m | `host.name` | Critical | Exploit/Drop $\to$ Outbound reverse shell (Auditd) |
-| `100212` | `correlation_exploit_to_webshell_access.yml` | `temporal` | 15m | `host.name` | Critical | Exploit/Drop $\to$ HTTP 200 upload execution |
-| `100208` | `correlation_exploit_to_actions_shell_exec.yml` | `temporal` | 15m | `host.name` | Critical | Exploit/Drop/C2 $\to$ Shell command execution |
+| `100207` | `correlation_exploit_to_webshell_install.yml` | `temporal_extended` | 10m | `host.name` | Critical | Worker crash/segfault $\to$ Web shell dropped (FIM) |
+| `100210` | `correlation_exploit_to_c2_reverse_shell.yml` | `temporal_extended` | 15m | `host.name` | Critical | Exploit/Drop $\to$ Outbound reverse shell (Auditd) |
+| `100212` | `correlation_exploit_to_webshell_access.yml` | `temporal_extended` | 15m | `host.name` | Critical | Exploit/Drop $\to$ HTTP 200 upload execution |
+| `100208` | `correlation_exploit_to_actions_shell_exec.yml` | `temporal_extended` | 15m | `host.name` | Critical | Exploit/Drop/C2 $\to$ Shell command execution |
 | *New* | `correlation_php2shell_full_killchain.yml` | `temporal_ordered` | 30m | `host.name` | Critical | Complete Kill Chain progression |
 
 ---
@@ -98,7 +98,8 @@ All Sigma rules evaluate directly against normalized fields in the indexer:
 5. Upload correlation files from `wazuh-5.0/PHP2Shell/correlations/`.
 6. Click **Apply Changes** to hot-reload the indexer detection engine.
 
-### Method B: Via Wazuh 5.0 REST API
+### Deployment Note (Wazuh 5.0 RC)
+Sigma detection rules and findings run on the **Wazuh Indexer / Ruleset Management / Security Analytics** layer (`wazuh-findings-v5-*`), where multi-event/temporal chaining can also be executed via Security Analytics correlation rules or OpenSearch Alerting bucket monitors. Always verify exact RC REST endpoint paths against your running Wazuh 5.0 Dashboard/Indexer API before automating imports.
 ```bash
 # Set your Wazuh 5.0 Manager URL and Token
 WAZUH_API="https://wazuh-manager.example.com:55000"
