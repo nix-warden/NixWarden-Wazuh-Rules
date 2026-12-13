@@ -13,8 +13,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 TESTS_50_DIR = REPO_ROOT / "tests" / "wazuh-5.0"
@@ -127,6 +125,8 @@ def check_50() -> int:
             return res.returncode
 
     # Wazuh 5.0 RC2 schema compatibility guardrails
+    import yaml
+
     errors = 0
     for rel in sorted(tracked_50):
         if not (rel.endswith(".yml") or rel.endswith(".yaml")):
