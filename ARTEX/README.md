@@ -50,6 +50,7 @@ This pack enforces a strict split between **Victim Web Server** telemetry and **
 > 2. **Operator / Jumpbox `auditd` & FIM Opt-In:** By default, `ARTEX/auditd.rules` Section 1 only traces web-server service users (`euid=33,48,82`) to keep production overhead low. To hunt for Operator/Jumpbox activity (`100255–100258`, `100264`), **uncomment Section 2 (`auid>=1000`) in [`ARTEX/auditd.rules`](auditd.rules)** and enable the commented `/home,/root` `<directories>` watch in [`ARTEX/agent.conf`](agent.conf).
 > 3. **Custom Web Access Logs:** Standard Nginx/Apache Combined logs omit custom request headers (`X-Artex-Auth`, `X-Artex-Token`, `artex-session-id`) and explicit `:8787`/`:8788` host ports. Configure a custom `log_format` if hunting those indicators via access logs.
 > 4. **`auditd` Limitations:** Linux `auditd` `execve` logs record CLI arguments, not inherited environment variables (`ARTEX_SETUP_TOKEN`), and plain `docker compose up -d` omits image/port names on the CLI (rely on FIM `100259` or container runtime logs for Compose launches).
+> 5. **Standalone Deployment (`(7617)` Warning):** When deploying `ARTEX` without `PHP2Shell`, `wazuh-analysisd -t` emits 3 harmless `(7617)` warnings for optional parent SIDs `100203`/`100206`/`100209` in rule `100260` and starts cleanly (`exit 0`).
 
 ---
 
