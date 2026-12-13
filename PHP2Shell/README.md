@@ -313,3 +313,14 @@ In multi-tenant hosting environments (cPanel, Plesk, CloudLinux):
    ```ini
    session.upload_progress.enabled = 0
    ```
+
+
+---
+
+## 🔗 References & Advisories
+
+- **Wazuh Blog:** [Detecting PHP2Shell remote code execution with Wazuh](https://wazuh.com/blog/detecting-php2shell-remote-code-execution-with-wazuh/)
+- **NVD Vulnerability Entries:**
+  - [CVE-2026-109618](https://nvd.nist.gov/vuln/detail/CVE-2026-109618) — PHP2Shell Remote Code Execution
+  - [CVE-2026-109619](https://nvd.nist.gov/vuln/detail/CVE-2026-109619) — PHP2Shell Remote Code Execution
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)

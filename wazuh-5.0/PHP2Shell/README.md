@@ -152,3 +152,14 @@ sigma check wazuh-5.0/PHP2Shell/correlations/
    - Both events occur on host `webserver` within 10 minutes.
    - **Expectation:** Temporal correlation engine fires `d69b9850-fff9-49cd-bfcb-74a93fe4a7b8` (`correlation_exploit_to_webshell_install.yml`, Level **Critical**).
 
+
+
+---
+
+## 🔗 References & Advisories
+
+- **Wazuh Blog:** [Detecting PHP2Shell remote code execution with Wazuh](https://wazuh.com/blog/detecting-php2shell-remote-code-execution-with-wazuh/)
+- **NVD Vulnerability Entries:**
+  - [CVE-2026-109618](https://nvd.nist.gov/vuln/detail/CVE-2026-109618) — PHP2Shell Remote Code Execution
+  - [CVE-2026-109619](https://nvd.nist.gov/vuln/detail/CVE-2026-109619) — PHP2Shell Remote Code Execution
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
