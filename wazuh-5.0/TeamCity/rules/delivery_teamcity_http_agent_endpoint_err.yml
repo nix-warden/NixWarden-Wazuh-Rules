@@ -1,5 +1,6 @@
 title: TeamCity HTTP Error on Build Agent Registration Endpoint
 id: a455c842-ccfa-4e96-91db-3adcc3789cfb
+name: delivery_teamcity_http_agent_endpoint_err
 status: experimental
 description: |
     Detects HTTP 401, 403, or 500 responses on TeamCity build agent communication endpoints

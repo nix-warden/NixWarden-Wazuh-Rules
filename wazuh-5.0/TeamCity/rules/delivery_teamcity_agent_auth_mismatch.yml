@@ -1,5 +1,6 @@
 title: TeamCity Build Agent Registration or Authorization Token Mismatch
 id: 18ca946a-d8ee-4be7-9675-c5435469c29d
+name: delivery_teamcity_agent_auth_mismatch
 status: experimental
 description: |
     Detects failed or mismatched build agent authorization attempts in TeamCity server and auth

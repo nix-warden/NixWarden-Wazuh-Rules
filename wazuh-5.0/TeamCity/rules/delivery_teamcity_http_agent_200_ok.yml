@@ -1,5 +1,6 @@
 title: TeamCity HTTP 200 OK on Build Agent Registration or RPC2 Endpoint
 id: f8b7a932-441b-4c6e-9d2a-81e305f11b7c
+name: delivery_teamcity_http_agent_200_ok
 status: experimental
 description: |
     Detects successful HTTP 200 OK responses on TeamCity build agent endpoints (/RPC2, /app/agents,

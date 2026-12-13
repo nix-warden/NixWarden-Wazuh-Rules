@@ -12,7 +12,7 @@ parents:
 parse|event.original:
   - regex: '^\[[^\]]+\]\s+(?<_tmp_level>\S+)\s+(?:\[[^\]]+\]\s+)?-\s+(?<_tmp_component>\S*buildServer\.\S+)\s+-\s+(?<_tmp_msg>.*)$'
   - regex: '(?:from|remote address|client ip|ip:|address:\s*/?)\s*(?<_tmp_srcip>\d{1,3}(?:\.\d{1,3}){3})'
-  - regex: 'Agent\s+"[^"]+"\s+\{id=(?<_tmp_agent_id>\d+)\}'
+  - regex: 'Agent\s+"[^"]+"\s+(?:\{id=(?<_tmp_agent_id>\d+)\}|has been registered with id\s+(?<_tmp_agent_id>\d+))'
 
 check:
   - exists($_tmp_component) AND exists($_tmp_msg)
@@ -31,3 +31,9 @@ normalize:
       - exists($_tmp_agent_id)
     map:
       - teamcity.agent_id: $_tmp_agent_id
+  - map:
+      - _tmp_level: delete()
+      - _tmp_component: delete()
+      - _tmp_msg: delete()
+      - _tmp_srcip: delete()
+      - _tmp_agent_id: delete()

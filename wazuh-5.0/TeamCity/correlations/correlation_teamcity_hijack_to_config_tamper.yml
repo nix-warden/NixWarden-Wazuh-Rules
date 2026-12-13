@@ -1,5 +1,6 @@
 title: TeamCity Confirmed Compromise - Agent Hijack Followed by Build or Lifecycle Churn
 id: df40fe44-33e5-4891-b4ff-d512afb7acb3
+name: correlation_teamcity_hijack_to_config_tamper
 status: experimental
 description: |
     Correlates TeamCity CVE-2026-136858 hijack or probing indicators with subsequent build
@@ -18,23 +19,18 @@ tags:
     - ckc.actions_on_objectives
     - teamcity
 correlation:
-    type: temporal_extended
+    type: temporal
     rules:
-        - 920c3b4b-c7d4-4522-94a1-e1560fb8ef08 # exploit_teamcity_agent_token_hijack
-        - 3c3a4044-7bf1-4354-9d2e-6df1801738a0 # recon_teamcity_agent_mismatch_burst
-        - d4b00a94-21da-49ef-b452-6291c4b41659 # recon_teamcity_http_agent_probe_burst
-        - 58d9a415-b690-4954-91d7-97f565d00de2 # actions_teamcity_agent_token_change
-        - a77ad1b9-2a7d-459b-bf19-991ea7e2eb05 # install_teamcity_config_fim
-    aliases:
-        token_hijack: 920c3b4b-c7d4-4522-94a1-e1560fb8ef08
-        mismatch_burst: 3c3a4044-7bf1-4354-9d2e-6df1801738a0
-        http_probe_burst: d4b00a94-21da-49ef-b452-6291c4b41659
-        agent_build_or_churn: 58d9a415-b690-4954-91d7-97f565d00de2
-        config_fim: a77ad1b9-2a7d-459b-bf19-991ea7e2eb05
+        - exploit_teamcity_agent_token_hijack
+        - recon_teamcity_agent_mismatch_burst
+        - recon_teamcity_http_agent_probe_burst
+        - actions_teamcity_agent_token_change
+        - actions_teamcity_build_started
+        - install_teamcity_config_fim
     group-by:
         - host.name
     timespan: 15m
-    condition: "(token_hijack or mismatch_burst or http_probe_burst) and (agent_build_or_churn or config_fim)"
+    condition: '(exploit_teamcity_agent_token_hijack or recon_teamcity_agent_mismatch_burst or recon_teamcity_http_agent_probe_burst) and (actions_teamcity_agent_token_change or actions_teamcity_build_started or install_teamcity_config_fim)'
 falsepositives:
     - None known. High-confidence CI/CD compromise signal.
 level: critical

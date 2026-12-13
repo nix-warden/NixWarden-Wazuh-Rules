@@ -1,5 +1,6 @@
 title: TeamCity Critical Configuration File Modified via FIM
 id: a77ad1b9-2a7d-459b-bf19-991ea7e2eb05
+name: install_teamcity_config_fim
 status: experimental
 description: |
     Detects creation or modification of TeamCity build agent or authentication configuration
@@ -18,7 +19,7 @@ logsource:
     category: file_event
 detection:
     selection_path:
-        file.path|re: '(?i)(?:buildAgent\.properties|datadir(?:/|\\+)config(?:/|\\+)(?:auth-config\.xml|internal\.properties|main-config\.xml))$'
+        file.path|re: '(?i)(?:buildAgent\.properties|(?:datadir|\.BuildServer)(?:/|\\+)config(?:/|\\+)(?:auth-config\.xml|internal\.properties|main-config\.xml))$'
     selection_action:
         event.action:
             - 'created'

@@ -87,7 +87,7 @@
   <!-- Delivery / Audit: HTTP 200 OK on TeamCity agent registration / RPC2 endpoints -->
   <!-- Optional CDB hardening: populate /var/ossec/etc/lists/teamcity-build-agents with legitimate runner IPs
        and override in local_rules.xml with <list field="srcip" lookup="not_address_match_key">etc/lists/teamcity-build-agents</list> -->
-  <rule id="100127" level="5">
+  <rule id="100127" level="3">
     <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
     <id>^200$</id>
     <url type="pcre2">(?i)^/(?:RPC2|app/agents|app/agentServer|app/rest/agents)\b</url>
@@ -98,15 +98,26 @@
     <group>web,kill_chain_delivery,cve_2026_136858,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Actions on Objectives: Build agent lifecycle churn, IP change, or build assignment -->
+  <!-- Actions on Objectives: Build agent lifecycle churn, registration, IP change, or token reset -->
   <rule id="100126" level="6">
     <if_sid>100120</if_sid>
-    <regex type="pcre2">(?i)(?:Agent\s+"[^"]+"\s+\{id=\d+\}.*?(?:unregistered|registered\b|address changed|host\S*\s+changed)|(?:Starting build|Build\b.*?started)\s+.*?on agent\b|authorization\s+token\s+(?:changed|updated|replaced|reset))</regex>
-    <description>TeamCity audit: Build agent registration churn, IP change, or build execution started</description>
+    <regex type="pcre2">(?i)(?:Agent\s+"[^"]+"\s+(?:\{id=\d+\}.*?(?:unregistered|registered\b|address changed|host\S*\s+changed)|has been registered with id\s+\d+)|authorization\s+token\s+(?:changed|updated|replaced|reset))</regex>
+    <description>TeamCity audit: Build agent registration lifecycle, IP change, or authorization token update</description>
     <mitre>
       <id>T1552</id>
     </mitre>
     <group>kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Feeder: Routine build start on agent (correlated with prior CVE-2026-136858 hijack in 100128) -->
+  <rule id="100131" level="3">
+    <if_sid>100120</if_sid>
+    <regex type="pcre2">(?i)(?:Starting build|Build\b.*?started)\s+.*?on agent\b</regex>
+    <description>TeamCity triage: Build started on agent</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,nist_800_53_AU.14,</group>
   </rule>
 
   <!-- Post-Exploitation: Rapid agent unregister/re-register or IP churn for same agent ID (2 in 120s) -->
@@ -123,7 +134,7 @@
   <!-- Optional Defense-in-Depth (FIM): TeamCity buildAgent or Data Directory config modified -->
   <rule id="100130" level="9">
     <if_sid>554, 550</if_sid>
-    <field name="file" type="pcre2">(?i)(?:buildAgent\.properties|datadir(?:/|\\+)config(?:/|\\+)(?:auth-config\.xml|internal\.properties|main-config\.xml))$</field>
+    <field name="file" type="pcre2">(?i)(?:buildAgent\.properties|(?:datadir|\.BuildServer)(?:/|\\+)config(?:/|\\+)(?:auth-config\.xml|internal\.properties|main-config\.xml))$</field>
     <description>TeamCity FIM: Build agent or Data Directory config file modified</description>
     <mitre>
       <id>T1078</id>
@@ -133,7 +144,7 @@
 
   <!-- Chained Escalation: Build execution or agent churn following CVE-2026-136858 hijack or probing -->
   <rule id="100128" level="14" frequency="2" timeframe="900">
-    <if_sid>100126, 100129</if_sid>
+    <if_sid>100126, 100129, 100131</if_sid>
     <if_matched_group>teamcity_compromise_precursor</if_matched_group>
     <description>TeamCity confirmed compromise: Build started or agent churn following CVE-2026-136858 hijack/probing</description>
     <mitre>

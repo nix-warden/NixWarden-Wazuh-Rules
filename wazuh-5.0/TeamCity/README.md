@@ -18,6 +18,7 @@ Detection and correlation suite for **JetBrains TeamCity Build Agent Auth Bypass
 | `100124` | `delivery_teamcity_http_agent_endpoint_err.yml` | `a455c842-...` | `ckc.delivery` | `T1190` | Low |
 | `100127` | `delivery_teamcity_http_agent_200_ok.yml` | `f8b7a932-...` | `ckc.delivery` | `T1190` | Low |
 | `100126`, `100129` | `actions_teamcity_agent_token_change.yml` | `58d9a415-...` | `ckc.actions_on_objectives` | `T1552` | Medium |
+| `100131` | `actions_teamcity_build_started.yml` | `a640f1fa-...` | `ckc.actions_on_objectives` | `T1190` | Low |
 | `100130` | `install_teamcity_config_fim.yml` | `a77ad1b9-...` | `ckc.installation` | `T1078` | High |
 
 ### Engine WCS Decoder (`wazuh-5.0/TeamCity/decoders/`)
@@ -29,7 +30,7 @@ Detection and correlation suite for **JetBrains TeamCity Build Agent Auth Bypass
 | :---: | :--- | :---: | :---: | :--- | :---: |
 | `100123` | `recon_teamcity_agent_mismatch_burst.yml` | `event_count` ($\ge 5$) | 60s | `host.name` | High |
 | `100125` | `recon_teamcity_http_agent_probe_burst.yml` | `event_count` ($\ge 10$) | 60s | `source.ip` | Medium |
-| `100128` | `correlation_teamcity_hijack_to_config_tamper.yml` | `temporal_extended` | 15m | `host.name` | Critical |
+| `100128` | `correlation_teamcity_hijack_to_config_tamper.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
 | *New* | `correlation_teamcity_full_killchain.yml` | `temporal_ordered` | 30m | `host.name` | Critical |
 
 ---

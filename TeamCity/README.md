@@ -12,7 +12,7 @@
 ## Vulnerability Overview
 
 - **CVE-2026-136858** (CWE-639): Unauthenticated attackers spoof a build agent registration request supplying an existing agent ID/name and a different, non-empty `authorization token`, hijacking an authorized build agent channel on the attacker's machine to intercept jobs, steal CI/CD secrets, and tamper with build artifacts.
-- **Namespace:** `100,120 - 100,130` (Containers & CI/CD Security `100,101 - 100,150`).
+- **Namespace:** `100,120 - 100,131` (Containers & CI/CD Security `100,101 - 100,150`).
 
 ---
 
@@ -26,10 +26,11 @@
 | `100123` | 10 | TeamCity Log / Recon | Repeated agent auth mismatches ($\ge 5$ in 60s) | `kill_chain_reconnaissance` | `T1190` |
 | `100124` | 5 | Access Log / Delivery | HTTP `401`/`403`/`500` on `/RPC2` or `/app/agents*` | `kill_chain_delivery` | `T1190` |
 | `100125` | 9 | Access Log / Recon | Burst HTTP probing on agent endpoints ($\ge 10$ in 60s) | `kill_chain_reconnaissance` | `T1190` |
-| `100127` | 5 | Access Log / Delivery | HTTP `200 OK` on `/RPC2` or `/app/agents*` (compare against CDB allowlist of runner IPs) | `kill_chain_delivery` | `T1190` |
-| `100126` | 6 | TeamCity Log / Actions | Agent lifecycle churn (`unregistered`/`registered`/`address changed`) or build started on agent | `kill_chain_actions_on_objectives` | `T1552` |
-| `100129` | 10 | TeamCity Log / Actions | Rapid lifecycle/IP churn on same agent ID ($\ge 2$ in 120s) | `kill_chain_actions_on_objectives` | `T1078` |
-| `100130` | 9 | FIM / Installation | Optional defense-in-depth: `buildAgent.properties` or Data Directory config modified | `kill_chain_installation` | `T1078` |
+| `100127` | 3 | Access Log / Triage | HTTP `200 OK` on `/RPC2` or `/app/agents*` (compare against CDB allowlist of runner IPs) | `kill_chain_delivery` | `T1190` |
+| `100126` | 6 | TeamCity Log / Actions | Agent lifecycle churn (`unregistered`/`registered`/`has been registered with id`/`address changed`) or token reset | `kill_chain_actions_on_objectives` | `T1552` |
+| `100131` | 3 | TeamCity Log / Feeder | Routine `Starting build` / `Build started on agent` (post-exploit feeder for `100128`) | `kill_chain_actions_on_objectives` | `T1190` |
+| `100129` | 10 | TeamCity Log / Actions | Rapid lifecycle/IP churn on same agent ID ($\ge 2$ in 120s, excluding normal builds) | `kill_chain_actions_on_objectives` | `T1078` |
+| `100130` | 9 | FIM / Installation | Optional defense-in-depth: `buildAgent.properties` or Data Directory (`datadir`/`.BuildServer`) config modified | `kill_chain_installation` | `T1078` |
 | `100128` | 14 | Chained Escalation | Build execution or agent churn following `CVE-2026-136858` hijack or probing | `kill_chain_actions_on_objectives` | `T1190`, `T1552` |
 
 ---
