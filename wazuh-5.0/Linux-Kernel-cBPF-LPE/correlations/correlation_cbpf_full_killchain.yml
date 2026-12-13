@@ -1,0 +1,32 @@
+title: Linux Kernel cBPF LPE Kill Chain - Volatile Exec to Setsockopt to Root LPE
+id: 6d444bd2-eb79-4249-bb68-866a553ff2b8
+name: correlation_cbpf_full_killchain
+status: experimental
+description: |
+    Tracks end-to-end ordered CVE-2026-52910 kernel LPE progression on the same host within
+    30 minutes: volatile staging execution followed by cBPF reuseport setsockopt followed by
+    interactive non-root-to-euid=0 shell transition.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.privilege_escalation
+    - attack.t1068
+    - ckc.actions_on_objectives
+    - cve_2026_52910
+correlation:
+    type: temporal_ordered
+    rules:
+        - delivery_auditd_volatile_exec
+        - exploit_auditd_cbpf_reuseport_setsockopt
+        - actions_auditd_nonroot_uid_to_euid0
+    group-by:
+        - host.name
+    timespan: 30m
+falsepositives:
+    - None. Definitive multi-stage kernel LPE incident.
+level: critical

@@ -1,0 +1,27 @@
+title: Linux Kernel Oops or BPF/UDP Instruction Fault
+id: 2f0860e2-3d37-4ab4-9d6f-4e57b9c22697
+name: delivery_kernel_softirq_oops
+status: experimental
+description: |
+    Detects kernel NULL pointer dereferences, Oops events, or RIP faults in BPF/UDP/reuseport
+    paths that commonly surface during failed LPE race attempts.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.privilege_escalation
+    - attack.t1068
+    - ckc.delivery
+    - cve_2026_52910
+logsource:
+    product: linux
+    service: kernel
+detection:
+    selection:
+        message|re: '(?i)\bOops:\s*[0-9a-f]{4}\b'
+    condition: selection
+falsepositives:
+    - Unrelated kernel driver crashes on unstable kernels.
+level: medium

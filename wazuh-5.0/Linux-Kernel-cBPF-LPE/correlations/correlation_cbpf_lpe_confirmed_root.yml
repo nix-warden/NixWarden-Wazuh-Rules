@@ -1,0 +1,36 @@
+title: Linux Kernel Confirmed LPE - Root Privilege Escalation After Fault or Staging
+id: fa360dde-b10c-42a6-bd01-5446d068f214
+name: correlation_cbpf_lpe_confirmed_root
+status: experimental
+description: |
+    Correlates kernel cBPF/KASAN/Oops faults or volatile execution with anomalous non-root to
+    euid=0 shell/interpreter transitions or root execution in volatile paths within 15 minutes.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.privilege_escalation
+    - attack.t1068
+    - attack.execution
+    - attack.t1059
+    - ckc.actions_on_objectives
+    - cve_2026_52910
+correlation:
+    type: temporal
+    rules:
+        - exploit_kernel_cbpf_reuseport_uaf
+        - exploit_kernel_kasan_gpf_network
+        - exploit_kernel_oops_retry_burst
+        - exploit_auditd_cbpf_reuseport_setsockopt
+        - delivery_auditd_volatile_exec
+        - actions_auditd_nonroot_uid_to_euid0
+        - actions_auditd_root_exec_volatile
+    group-by:
+        - host.name
+    timespan: 15m
+    condition: '(exploit_kernel_cbpf_reuseport_uaf or exploit_kernel_kasan_gpf_network or exploit_kernel_oops_retry_burst or exploit_auditd_cbpf_reuseport_setsockopt or delivery_auditd_volatile_exec) and (actions_auditd_nonroot_uid_to_euid0 or actions_auditd_root_exec_volatile)'
+falsepositives:
+    - None known. High-confidence kernel LPE compromise.
+level: critical

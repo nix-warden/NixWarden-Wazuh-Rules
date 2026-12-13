@@ -1,0 +1,165 @@
+<!--
+  NixWarden - Wazuh Ruleset
+  Category: Linux Kernel & Local Privilege Escalation (LPE)
+  Vulnerability: Linux Kernel cBPF reuseport Race Condition / UAF LPE (CVE-2026-52910) [CISA KEV]
+
+  MITRE ATT&CK:
+    - T1068 (Exploitation for Privilege Escalation)
+    - T1059 (Command and Scripting Interpreter)
+
+  Cyber Kill Chain:
+    - kill_chain_delivery (softirq/kernel oops or unprivileged binary exec in /tmp, /dev/shm, /var/tmp)
+    - kill_chain_exploitation (reuseport_select_sock UAF, KASAN/GPF/IRQ panic, repeated kernel oops)
+    - kill_chain_actions_on_objectives (non-root uid -> euid=0 transition or root exec from volatile path)
+
+  Environment Adaptation Note:
+  Built strictly on native Linux kernel syslog (decoded_as kernel) and Linux Auditd (80792).
+  Requires Linux-Kernel-cBPF-LPE/auditd.rules loaded and audit-wazuh-c:command in etc/lists/audit-keys.
+-->
+<group name="linux,kernel,lpe,cve_2026_52910,attack,">
+
+  <!-- Exploitation: Direct cBPF reuseport UAF / race symbols or BPF/UDP RIP trace -->
+  <rule id="100350" level="12">
+    <decoded_as>kernel</decoded_as>
+    <regex type="pcre2">(?i)(?:reuseport_select_sock|sock_reuseport\.c|sk_reuseport_prog_free|bpf_release_orig_filter|RIP:\s*0010:(?:bpf_|__udp|reuseport_|sk_reuseport))</regex>
+    <description>Linux Kernel (CVE-2026-52910): cBPF reuseport UAF or race trace detected in kernel log</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>kill_chain_exploitation,cbpf_exploit_precursor,cbpf_lpe_precursor,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: Single-line KASAN UAF, non-canonical GPF, or NULL pointer dereference -->
+  <rule id="100351" level="10">
+    <decoded_as>kernel</decoded_as>
+    <regex type="pcre2">(?i)(?:BUG:\s*KASAN:\s*(?:vmalloc-out-of-bounds|use-after-free|slab-use-after-free)|general protection fault,\s*probably for non-canonical address|BUG:\s*kernel NULL pointer dereference)</regex>
+    <description>Linux Kernel LPE indicator: KASAN UAF, general protection fault, or NULL dereference</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>kill_chain_exploitation,cbpf_exploit_precursor,cbpf_lpe_precursor,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: Single per-Oops header line (avoids matching BUG + Oops + RIP lines from one crash) -->
+  <rule id="100352" level="7">
+    <decoded_as>kernel</decoded_as>
+    <regex type="pcre2">(?i)\bOops:\s*[0-9a-f]{4}\b</regex>
+    <description>Linux Kernel delivery: Kernel Oops header logged</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>kill_chain_delivery,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: Repeated kernel Oops/faults indicating race-condition exploit retries (3 in 120s) -->
+  <rule id="100353" level="11" frequency="3" timeframe="120">
+    <if_matched_sid>100352</if_matched_sid>
+    <same_location />
+    <description>Linux Kernel (CVE-2026-52910): Repeated kernel Oops/faults indicating LPE race retries</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>kill_chain_exploitation,cbpf_exploit_precursor,cbpf_lpe_precursor,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: Non-root setsockopt(SOL_SOCKET=1, SO_ATTACH_REUSEPORT_CBPF=0x33 / SO_DETACH_REUSEPORT_BPF=0x44) -->
+  <rule id="100359" level="12" ignore="10">
+    <if_sid>80792</if_sid>
+    <field name="audit.syscall" type="pcre2">^(?:54|208|366)$</field>
+    <field name="audit.uid" type="pcre2" negate="yes">^0$</field>
+    <regex type="pcre2">\ba1=1\s+a2=(?:33|44)\b</regex>
+    <description>Linux Kernel (CVE-2026-52910): Non-root UID ($(audit.uid)) invoked cBPF reuseport attach/detach setsockopt via $(audit.exe)</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>audit,kill_chain_exploitation,cbpf_exploit_precursor,cbpf_lpe_precursor,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: Execution of binary from volatile directory (/tmp, /dev/shm, /var/tmp, /memfd:) -->
+  <rule id="100354" level="8">
+    <if_sid>80792</if_sid>
+    <field name="audit.exe" type="pcre2">^(?:/tmp/|/dev/shm/|/var/tmp/|/?memfd:)</field>
+    <description>Linux LPE delivery: Binary executed from volatile directory ($(audit.exe))</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,kill_chain_delivery,cbpf_lpe_precursor,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Feeder: Interactive session (auid>=1000) spawning shell/interpreter with euid=0 outside setuid helpers -->
+  <rule id="100355" level="3">
+    <if_sid>80792</if_sid>
+    <field name="audit.euid">^0$</field>
+    <field name="audit.auid" type="pcre2">^[1-9]\d{3,}$</field>
+    <field name="audit.auid" type="pcre2" negate="yes">^4294967295$</field>
+    <field name="audit.exe" type="pcre2">/(?:sh|bash|dash|zsh|ksh|python3?|perl|ruby)$</field>
+    <field name="audit.exe" type="pcre2" negate="yes">^/(?:usr/)?(?:bin|sbin)/(?:sudo|su|pkexec|doas|passwd|chsh|gpasswd|newgrp|mount|umount|unix_chkpwd|crontab|ping|fusermount3?|chfn|ssh-keysign|snap-confine|polkit-agent-helper-1)$</field>
+    <description>Linux LPE precursor: Interactive session (auid=$(audit.auid)) spawned root shell/interpreter $(audit.exe)</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Actions on Objectives: Root execution (euid=0) from volatile directory or memfd -->
+  <rule id="100356" level="11">
+    <if_sid>80792</if_sid>
+    <field name="audit.euid">^0$</field>
+    <field name="audit.exe" type="pcre2">^(?:/tmp/|/dev/shm/|/var/tmp/|/?memfd:)</field>
+    <description>Linux LPE: Root process (euid=0) executed from volatile directory ($(audit.exe))</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,post_exploitation,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: memfd_create execution with space (" (deleted)") or hex-encoded exe= (bypasses stock audit.exe \S+ parser) -->
+  <rule id="100360" level="8">
+    <if_sid>80792</if_sid>
+    <regex type="pcre2">\bexe=(?:"/?memfd:|2[Ff]6[Dd]656[Dd]66643[Aa]|6[Dd]656[Dd]66643[Aa])</regex>
+    <description>Linux LPE delivery: In-memory memfd binary executed (deleted or hex-encoded path)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,kill_chain_delivery,cbpf_lpe_precursor,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Actions on Objectives: Root execution (euid=0) of memfd_create binary with space or hex-encoded exe= -->
+  <rule id="100361" level="11">
+    <if_sid>100360</if_sid>
+    <regex type="pcre2">\beuid=0\b</regex>
+    <description>Linux LPE: Root process (euid=0) executed in-memory memfd binary</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,post_exploitation,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Chained Escalation: Volatile execution following kernel cBPF/oops fault or setsockopt -->
+  <rule id="100357" level="13" frequency="2" timeframe="600">
+    <if_sid>100354, 100360</if_sid>
+    <if_matched_group>cbpf_exploit_precursor</if_matched_group>
+    <description>Linux Kernel LPE suspicion: Volatile binary executed following cBPF/kernel fault</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Chained Escalation: Confirmed root LPE following cBPF setsockopt, kernel fault, or volatile exec -->
+  <rule id="100358" level="14" frequency="2" timeframe="900">
+    <if_sid>100355, 100356, 100361</if_sid>
+    <if_matched_group>cbpf_lpe_precursor</if_matched_group>
+    <description>Linux Kernel (CVE-2026-52910) confirmed LPE: Root privilege escalation following kernel fault or volatile staging</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,post_exploitation,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+  </rule>
+
+</group>

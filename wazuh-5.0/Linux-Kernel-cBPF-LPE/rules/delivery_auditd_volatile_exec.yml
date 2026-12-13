@@ -1,0 +1,32 @@
+title: Linux Auditd Execution from Volatile Directory
+id: 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d
+name: delivery_auditd_volatile_exec
+status: experimental
+description: |
+    Detects execution of binaries located inside volatile staging directories (/tmp, /dev/shm,
+    /var/tmp) via Linux Auditd.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.execution
+    - attack.t1059
+    - ckc.delivery
+    - cve_2026_52910
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        process.executable|startswith:
+            - '/tmp/'
+            - '/dev/shm/'
+            - '/var/tmp/'
+            - 'memfd:'
+            - '/memfd:'
+    condition: selection
+falsepositives:
+    - Package installers or build scripts temporarily unpacking binaries into /tmp.
+level: medium

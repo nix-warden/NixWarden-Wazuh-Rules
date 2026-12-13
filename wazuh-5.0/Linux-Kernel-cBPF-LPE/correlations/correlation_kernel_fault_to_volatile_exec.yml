@@ -1,0 +1,34 @@
+title: Linux Kernel Fault Followed by Volatile Binary Execution
+id: 0848929c-1795-4da7-b74e-25ca46aa2a71
+name: correlation_kernel_fault_to_volatile_exec
+status: experimental
+description: |
+    Correlates kernel cBPF/KASAN/Oops exploitation signals with execution of a binary from
+    /tmp, /dev/shm, /var/tmp, or memfd on the same host within 10 minutes.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.privilege_escalation
+    - attack.t1068
+    - attack.execution
+    - attack.t1059
+    - ckc.exploitation
+    - cve_2026_52910
+correlation:
+    type: temporal
+    rules:
+        - exploit_kernel_cbpf_reuseport_uaf
+        - exploit_kernel_kasan_gpf_network
+        - exploit_kernel_oops_retry_burst
+        - exploit_auditd_cbpf_reuseport_setsockopt
+        - delivery_auditd_volatile_exec
+    group-by:
+        - host.name
+    timespan: 10m
+    condition: '(exploit_kernel_cbpf_reuseport_uaf or exploit_kernel_kasan_gpf_network or exploit_kernel_oops_retry_burst or exploit_auditd_cbpf_reuseport_setsockopt) and delivery_auditd_volatile_exec'
+falsepositives:
+    - None known.
+level: critical

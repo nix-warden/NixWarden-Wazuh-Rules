@@ -1,0 +1,46 @@
+title: Linux Auditd Interactive Session Escalated to Root Shell (euid=0)
+id: 65d9383c-3cd4-41eb-83bd-9b2e6fc18947
+name: actions_auditd_nonroot_uid_to_euid0
+status: experimental
+description: |
+    Quiet correlation feeder rule detecting interactive non-root login sessions (audit uid >= 1000
+    mapped to user.id by Wazuh 5.0 decoder/auditd/0, excluding unbound 4294967295) spawning Unix
+    shells or scripting interpreters with effective UID 0 (user.effective.id: '0') outside standard
+    privilege-elevation helpers.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.privilege_escalation
+    - attack.t1068
+    - attack.execution
+    - attack.t1059
+    - ckc.actions_on_objectives
+    - cve_2026_52910
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_interactive_lpe:
+        user.effective.id: '0'
+        user.id|re: '^[1-9]\d{3,}$'
+        process.executable|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/python'
+            - '/python3'
+            - '/perl'
+            - '/ruby'
+    filter_unbound_auid:
+        user.id: '4294967295'
+    filter_setuid:
+        process.executable|re: '^/(?:usr/)?(?:bin|sbin)/(?:sudo|su|pkexec|doas|passwd|chsh|gpasswd|newgrp|mount|umount|unix_chkpwd|crontab|ping|fusermount3?|chfn|ssh-keysign|snap-confine|polkit-agent-helper-1)$'
+    condition: selection_interactive_lpe and not filter_unbound_auid and not filter_setuid
+falsepositives:
+    - Interactive `sudo -i` / `sudo bash` root shell sessions (correlated with LPE precursors before escalating).
+level: low
