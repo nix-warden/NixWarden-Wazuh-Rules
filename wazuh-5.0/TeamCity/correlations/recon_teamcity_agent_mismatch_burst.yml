@@ -1,0 +1,29 @@
+title: TeamCity Recon - Repeated Build Agent Auth Mismatches
+id: 3c3a4044-7bf1-4354-9d2e-6df1801738a0
+name: recon_teamcity_agent_mismatch_burst
+status: experimental
+description: |
+    Correlates 5 or more TeamCity build agent authorization mismatches on the same host within
+    60 seconds, indicating automated agent ID enumeration (CVE-2026-136858).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.reconnaissance
+    - teamcity
+correlation:
+    type: event_count
+    rules:
+        - delivery_teamcity_agent_auth_mismatch
+    group-by:
+        - host.name
+    timespan: 60s
+    condition:
+        gte: 5
+falsepositives:
+    - Multiple misconfigured build agents restarting simultaneously after a network outage.
+level: high

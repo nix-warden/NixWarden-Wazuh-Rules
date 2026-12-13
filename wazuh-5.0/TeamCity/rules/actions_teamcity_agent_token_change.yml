@@ -1,0 +1,28 @@
+title: TeamCity Build Agent Lifecycle, Registration, IP Change, or Token Reset
+id: 58d9a415-b690-4954-91d7-97f565d00de2
+name: actions_teamcity_agent_token_change
+status: experimental
+description: |
+    Detects TeamCity build agent lifecycle events (registered, unregistered, IP/host changed,
+    has been registered with id) or authorization token updates in teamcity-server.log without
+    triggering on routine build start lines.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.credential_access
+    - attack.t1552
+    - ckc.actions_on_objectives
+    - teamcity
+logsource:
+    category: application
+    product: teamcity
+detection:
+    selection:
+        message|re: '(?i)(?:Agent\s+"[^"]+"\s+(?:\{id=\d+\}.*?(?:unregistered|registered\b|address changed|host\S*\s+changed)|has been registered with id\s+\d+)|authorization\s+token\s+(?:changed|updated|replaced|reset))'
+    condition: selection
+falsepositives:
+    - Planned CI/CD autoscaling agent registration or authorized IP changes.
+level: medium

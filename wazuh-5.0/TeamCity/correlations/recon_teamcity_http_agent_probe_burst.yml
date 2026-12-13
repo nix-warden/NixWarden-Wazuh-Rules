@@ -1,0 +1,29 @@
+title: TeamCity Recon - HTTP Probing Burst on Agent Endpoints
+id: d4b00a94-21da-49ef-b452-6291c4b41659
+name: recon_teamcity_http_agent_probe_burst
+status: experimental
+description: |
+    Correlates 10 or more HTTP 401/403/500 responses on TeamCity build agent endpoints from the
+    same source IP within 60 seconds.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.reconnaissance
+    - teamcity
+correlation:
+    type: event_count
+    rules:
+        - delivery_teamcity_http_agent_endpoint_err
+    group-by:
+        - source.ip
+    timespan: 60s
+    condition:
+        gte: 10
+falsepositives:
+    - Unhealthy build agent retry loops from a single CI runner IP.
+level: medium

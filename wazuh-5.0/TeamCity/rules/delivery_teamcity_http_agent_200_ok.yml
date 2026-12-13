@@ -1,0 +1,27 @@
+title: TeamCity HTTP 200 OK on Build Agent Registration or RPC2 Endpoint
+id: f8b7a932-441b-4c6e-9d2a-81e305f11b7c
+name: delivery_teamcity_http_agent_200_ok
+status: experimental
+description: |
+    Detects successful HTTP 200 OK responses on TeamCity build agent endpoints (/RPC2, /app/agents,
+    /app/agentServer, /app/rest/agents) for perimeter correlation against non-allowlisted runner IPs.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/13
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - teamcity
+logsource:
+    category: webserver
+detection:
+    selection:
+        http.response.status_code: 200
+        url.path|re: '(?i)^/(?:RPC2|app/agents|app/agentServer|app/rest/agents)\b'
+    condition: selection
+falsepositives:
+    - Routine polling and artifact uploads from authorized CI/CD build agent IPs; exclude trusted runner CIDRs via filter_authorized_agents.
+level: low

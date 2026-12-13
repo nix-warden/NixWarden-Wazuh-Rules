@@ -1,0 +1,34 @@
+title: TeamCity Multi-Stage Exploitation Chain (Probing to Hijack to Tampering)
+id: 9558d9fc-30f3-45ae-b943-fab60e13caf7
+name: correlation_teamcity_full_killchain
+status: experimental
+description: |
+    Tracks ordered TeamCity CVE-2026-136858 exploitation on the same host within 30 minutes:
+    agent auth mismatch/probing, followed by agent token hijack, followed by agent lifecycle
+    churn or build execution.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - attack.persistence
+    - attack.t1078
+    - attack.credential_access
+    - attack.t1552
+    - ckc.actions_on_objectives
+    - teamcity
+correlation:
+    type: temporal_ordered
+    rules:
+        - delivery_teamcity_agent_auth_mismatch
+        - exploit_teamcity_agent_token_hijack
+        - actions_teamcity_agent_token_change
+    group-by:
+        - host.name
+    timespan: 30m
+falsepositives:
+    - None. Definitive multi-stage TeamCity agent takeover.
+level: critical

@@ -1,0 +1,157 @@
+<!--
+  NixWarden - Wazuh Ruleset
+  Category: CI/CD & DevSecOps Security
+  Vulnerability: JetBrains TeamCity On-Premises Build Agent Auth Bypass (CVE-2026-136858) [CISA KEV]
+
+  MITRE ATT&CK:
+    - T1190 (Exploit Public-Facing Application)
+    - T1078 (Valid Accounts)
+    - T1552 (Unsecured Credentials)
+
+  Cyber Kill Chain:
+    - kill_chain_delivery (agent auth/token mismatch or HTTP agent endpoint anomalies)
+    - kill_chain_reconnaissance (repeated agent registration failures / ID enumeration)
+    - kill_chain_exploitation (existing agent re-registered with non-empty/different token)
+    - kill_chain_installation (FIM changes to TeamCity agent/auth configuration)
+    - kill_chain_actions_on_objectives (token/agent authorization changes, confirmed compromise)
+
+  Environment Adaptation Note:
+  Requires TeamCity/decoders/100120-teamcity_decoder.xml deployed in /var/ossec/etc/decoders/.
+  Web access rules attach to 31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123.
+-->
+<group name="teamcity,cicd,appsec,attack,">
+
+  <!-- Base grouping rule for TeamCity server and auth logs -->
+  <rule id="100120" level="0">
+    <decoded_as>teamcity-server</decoded_as>
+    <description>TeamCity server and auth log messages grouped</description>
+  </rule>
+
+  <!-- Exploitation: Existing build agent re-registered with a different, non-empty authorization token -->
+  <rule id="100121" level="12">
+    <if_sid>100120</if_sid>
+    <regex type="pcre2">(?i)(?:of the existing agent,\s*but different authorization token\s+"[^"]+"|registered with a different authorization\s*token:?\s*"[^"]+")</regex>
+    <description>TeamCity (CVE-2026-136858): Existing build agent registered with different non-empty authorization token</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1078</id>
+    </mitre>
+    <group>kill_chain_exploitation,teamcity_compromise_precursor,cve_2026_136858,pci_dss_10.2.4,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: Build agent authentication or authorization token mismatch -->
+  <rule id="100122" level="7">
+    <if_sid>100120</if_sid>
+    <regex type="pcre2">(?i)(?:authorization\s*token\s*(?:mismatch|differs|rejected)|unable to authorize agent|unauthorized agent|failed to authenticate agent)</regex>
+    <description>TeamCity (CVE-2026-136858) delivery: Build agent registration or authorization token mismatch</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_delivery,cve_2026_136858,pci_dss_10.2.4,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: Repeated agent auth failures (5 events in 60s on host) -->
+  <rule id="100123" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>100122</if_matched_sid>
+    <same_location />
+    <description>TeamCity (CVE-2026-136858) recon: Repeated build agent auth mismatches indicating ID enumeration</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_reconnaissance,teamcity_compromise_precursor,cve_2026_136858,pci_dss_10.2.4,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery: HTTP 401/403/500 on TeamCity agent registration endpoints -->
+  <rule id="100124" level="5">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <id>^401$|^403$|^500$</id>
+    <url type="pcre2">(?i)^/(?:RPC2|app/agents|app/agentServer|app/rest/agents)\b</url>
+    <description>TeamCity delivery: HTTP 401/403/500 on build agent registration or RPC2 endpoint</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,kill_chain_delivery,cve_2026_136858,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: Repeated HTTP probing on TeamCity agent endpoints (10 events in 60s) -->
+  <rule id="100125" level="9" frequency="10" timeframe="60">
+    <if_matched_sid>100124</if_matched_sid>
+    <same_source_ip />
+    <description>TeamCity (CVE-2026-136858) recon: Burst probing of build agent HTTP endpoints from same IP</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,kill_chain_reconnaissance,teamcity_compromise_precursor,cve_2026_136858,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Delivery / Audit: HTTP 200 OK on TeamCity agent registration / RPC2 endpoints -->
+  <!-- Optional CDB hardening: populate /var/ossec/etc/lists/teamcity-build-agents with legitimate runner IPs
+       and override in local_rules.xml with <list field="srcip" lookup="not_address_match_key">etc/lists/teamcity-build-agents</list> -->
+  <rule id="100127" level="3">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <id>^200$</id>
+    <url type="pcre2">(?i)^/(?:RPC2|app/agents|app/agentServer|app/rest/agents)\b</url>
+    <description>TeamCity triage: HTTP 200 OK on build agent registration or RPC2 endpoint (compare against authorized agent IPs)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,kill_chain_delivery,cve_2026_136858,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Actions on Objectives: Build agent lifecycle churn, registration, IP change, or token reset -->
+  <rule id="100126" level="6">
+    <if_sid>100120</if_sid>
+    <regex type="pcre2">(?i)(?:Agent\s+"[^"]+"\s+(?:\{id=\d+\}.*?(?:unregistered|registered\b|address changed|host\S*\s+changed)|has been registered with id\s+\d+)|authorization\s+token\s+(?:changed|updated|replaced|reset))</regex>
+    <description>TeamCity audit: Build agent registration lifecycle, IP change, or authorization token update</description>
+    <mitre>
+      <id>T1552</id>
+    </mitre>
+    <group>kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Feeder: Routine build start on agent (correlated with prior CVE-2026-136858 hijack in 100128) -->
+  <rule id="100131" level="3">
+    <if_sid>100120</if_sid>
+    <regex type="pcre2">(?i)(?:Starting build|Build\b.*?started)\s+.*?on agent\b</regex>
+    <description>TeamCity triage: Build started on agent</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,nist_800_53_AU.14,</group>
+  </rule>
+
+  <!-- Post-Exploitation: Rapid agent unregister/re-register or IP churn for same agent ID (2 in 120s) -->
+  <rule id="100129" level="10" frequency="2" timeframe="120">
+    <if_matched_sid>100126</if_matched_sid>
+    <same_field>teamcity.agent_id</same_field>
+    <description>TeamCity (CVE-2026-136858): Rapid lifecycle or IP churn on same build agent ID</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>post_exploitation,kill_chain_actions_on_objectives,cve_2026_136858,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Optional Defense-in-Depth (FIM): TeamCity buildAgent or Data Directory config modified -->
+  <rule id="100130" level="9">
+    <if_sid>554, 550</if_sid>
+    <field name="file" type="pcre2">(?i)(?:buildAgent\.properties|(?:datadir|\.BuildServer)(?:/|\\+)config(?:/|\\+)(?:auth-config\.xml|internal\.properties|main-config\.xml))$</field>
+    <description>TeamCity FIM: Build agent or Data Directory config file modified</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>syscheck,kill_chain_installation,pci_dss_11.5,pci_dss_10.6.1,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Chained Escalation: Build execution or agent churn following CVE-2026-136858 hijack or probing -->
+  <rule id="100128" level="14" frequency="2" timeframe="900">
+    <if_sid>100126, 100129, 100131</if_sid>
+    <if_matched_group>teamcity_compromise_precursor</if_matched_group>
+    <description>TeamCity confirmed compromise: Build started or agent churn following CVE-2026-136858 hijack/probing</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1552</id>
+    </mitre>
+    <group>post_exploitation,kill_chain_actions_on_objectives,cve_2026_136858,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+  </rule>
+
+</group>

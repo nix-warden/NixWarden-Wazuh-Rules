@@ -1,0 +1,36 @@
+title: TeamCity Confirmed Compromise - Agent Hijack Followed by Build or Lifecycle Churn
+id: df40fe44-33e5-4891-b4ff-d512afb7acb3
+name: correlation_teamcity_hijack_to_config_tamper
+status: experimental
+description: |
+    Correlates TeamCity CVE-2026-136858 hijack or probing indicators with subsequent build
+    assignments, agent unregister/re-register churn, or Data Directory/buildAgent config edits
+    on the same host within 15 minutes.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - attack.credential_access
+    - attack.t1552
+    - ckc.actions_on_objectives
+    - teamcity
+correlation:
+    type: temporal
+    rules:
+        - exploit_teamcity_agent_token_hijack
+        - recon_teamcity_agent_mismatch_burst
+        - recon_teamcity_http_agent_probe_burst
+        - actions_teamcity_agent_token_change
+        - actions_teamcity_build_started
+        - install_teamcity_config_fim
+    group-by:
+        - host.name
+    timespan: 15m
+    condition: '(exploit_teamcity_agent_token_hijack or recon_teamcity_agent_mismatch_burst or recon_teamcity_http_agent_probe_burst) and (actions_teamcity_agent_token_change or actions_teamcity_build_started or install_teamcity_config_fim)'
+falsepositives:
+    - None known. High-confidence CI/CD compromise signal.
+level: critical

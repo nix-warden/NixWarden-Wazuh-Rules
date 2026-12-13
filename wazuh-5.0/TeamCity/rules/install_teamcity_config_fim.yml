@@ -1,0 +1,33 @@
+title: TeamCity Critical Configuration File Modified via FIM
+id: a77ad1b9-2a7d-459b-bf19-991ea7e2eb05
+name: install_teamcity_config_fim
+status: experimental
+description: |
+    Detects creation or modification of TeamCity build agent or authentication configuration
+    files via Wazuh File Integrity Monitoring (FIM / Syscheck).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.persistence
+    - attack.t1078
+    - ckc.installation
+    - teamcity
+logsource:
+    category: file_event
+detection:
+    selection_path:
+        file.path|re: '(?i)(?:buildAgent\.properties|(?:datadir|\.BuildServer)(?:/|\\+)config(?:/|\\+)(?:auth-config\.xml|internal\.properties|main-config\.xml))$'
+    selection_action:
+        event.action:
+            - 'created'
+            - 'modified'
+            - 'file_created'
+            - 'file_modified'
+            - 'added'
+    condition: selection_path and selection_action
+falsepositives:
+    - Scheduled TeamCity server upgrades or planned configuration management changes.
+level: high

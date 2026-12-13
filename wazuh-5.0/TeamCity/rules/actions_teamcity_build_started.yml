@@ -1,0 +1,27 @@
+title: TeamCity Build Started on Agent (Correlation Feeder)
+id: a640f1fa-e1fe-425d-8d18-45b85480d238
+name: actions_teamcity_build_started
+status: experimental
+description: |
+    Quiet correlation feeder matching routine TeamCity build execution starts on build agents,
+    used to correlate hijack/auth-mismatch indicators with subsequent secret-exposing builds.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/13
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.actions_on_objectives
+    - teamcity
+logsource:
+    category: application
+    product: teamcity
+detection:
+    selection:
+        message|re: '(?i)(?:Starting build|Build\b.*?started)\s+.*?on agent\b'
+    condition: selection
+falsepositives:
+    - Routine CI/CD build activity (escalates only when correlated with prior hijack/mismatch).
+level: low

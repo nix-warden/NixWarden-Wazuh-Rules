@@ -1,0 +1,42 @@
+# Wazuh 5.0 (RC) Engine Decoder — JetBrains TeamCity Server & Auth Logs to WCS
+name: decoder/teamcity-server/0
+enabled: true
+metadata:
+  module: teamcity
+  title: JetBrains TeamCity Server & Auth Log Decoder
+  description: Normalizes TeamCity Log4j logs (with or without [thread] and truncated class names) to WCS.
+  compatibility: Wazuh 5.0 (RC)
+parents:
+  - decoder/core-wazuh-message/0
+
+check:
+  - contains($event.original, 'buildServer.')
+
+normalize:
+  - map:
+      - _tmp_level: regex_extract($event.original, '^\[[^\]]+\]\s+(\S+)\s+(?:\[[^\]]+\]\s+)?-\s+\S*buildServer\.\S+\s+-')
+      - _tmp_component: regex_extract($event.original, '^\[[^\]]+\]\s+\S+\s+(?:\[[^\]]+\]\s+)?-\s+(\S*buildServer\.\S+)\s+-')
+      - _tmp_msg: regex_extract($event.original, '^\[[^\]]+\]\s+\S+\s+(?:\[[^\]]+\]\s+)?-\s+\S*buildServer\.\S+\s+-\s+(.*)$')
+      - _tmp_srcip: regex_extract($event.original, '(?:from|remote address|client ip|ip:|address:\s*/?)\s*(\d{1,3}(?:\.\d{1,3}){3})')
+      - _tmp_agent_id: regex_extract($event.original, 'Agent\s+"[^"]+"\s+(?:\{id=|has been registered with id\s+)(\d+)')
+  - check:
+      - exists($_tmp_component) AND exists($_tmp_msg)
+    map:
+      - service.name: teamcity
+      - event.dataset: teamcity-server
+      - log.level: $_tmp_level
+      - message: $_tmp_msg
+  - check:
+      - exists($_tmp_srcip)
+    map:
+      - source.ip: $_tmp_srcip
+  - check:
+      - exists($_tmp_agent_id)
+    map:
+      - teamcity.agent_id: $_tmp_agent_id
+  - map:
+      - _tmp_level: delete()
+      - _tmp_component: delete()
+      - _tmp_msg: delete()
+      - _tmp_srcip: delete()
+      - _tmp_agent_id: delete()
