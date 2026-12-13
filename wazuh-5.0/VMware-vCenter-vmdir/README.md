@@ -42,3 +42,13 @@ Detection and correlation suite for **VMware vCenter `vmdir` Auth Bypass (`CVE-2
 | `destination.port` | Firewall logs | Detects DCE/RPC traffic targeting TCP port `2012` |
 | `http.request.method`, `url.path` | `endpoint-access.log` | Tracks vAPI local account creation, SSH/shell enablement, and CIS session calls |
 | `host.name`, `source.ip` | All sources | Correlation grouping keys |
+
+
+---
+
+## 🔗 References & Advisories
+
+- **NVD Vulnerability Entry:** [CVE-2026-123890](https://nvd.nist.gov/vuln/detail/CVE-2026-123890) — VMware vCenter Directory Service (`vmdir`) SRP-6a Authentication Bypass
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- **Vendor Advisory:** Broadcom / VMware Security Advisory **VMSA-2026-0009**
+- **Threat Context:** TCP/`2012` SRP-6a auth bypass, SSO administrator creation (`vsphere.local`), SAML signing key exfiltration, and `data.mdb` replication abuse

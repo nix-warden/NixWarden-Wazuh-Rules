@@ -45,3 +45,13 @@
 3. Validate and restart manager: `/var/ossec/bin/wazuh-analysisd -t && systemctl restart wazuh-manager`.
 4. **False Positive Tuning:** Exclude legitimate Enhanced Linked Mode (ELM) replication partner IPs from `100401`/`100403` in `local_rules.xml`, and restrict TCP port `2012` to trusted management/vCenter subnets only.
 5. **Remediation:** Apply Broadcom **VMSA-2026-0009** patches (**vCenter `9.1.1.0200`**, **`9.0.2.0200`**, **`8.0 U3m+`**) and audit `cn=Administrators,cn=Builtin,dc=vsphere,dc=local`.
+
+
+---
+
+## 🔗 References & Advisories
+
+- **NVD Vulnerability Entry:** [CVE-2026-123890](https://nvd.nist.gov/vuln/detail/CVE-2026-123890) — VMware vCenter Directory Service (`vmdir`) SRP-6a Authentication Bypass
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- **Vendor Advisory:** Broadcom / VMware Security Advisory **VMSA-2026-0009** (patching vCenter `9.1.1.0200`, `9.0.2.0200`, `8.0 U3m+`)
+- **Threat Context:** In-the-wild exploitation over TCP port `2012` (including ARMORY CASTLE activity: passwordless admin session, SSO admin creation, SAML token signing key theft, and `data.mdb` / `vmdir` replication abuse)
