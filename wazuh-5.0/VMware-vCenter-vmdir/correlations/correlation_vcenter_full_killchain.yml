@@ -1,15 +1,15 @@
-title: VMware vCenter Multi-Stage Compromise Chain (Port 2012 to DB Dump to SSH)
+title: VMware vCenter Multi-Stage Compromise Chain (vmdir DB Dump to Persistence)
 id: bd60479b-714d-461b-adae-f05fc492feb0
 status: experimental
 description: |
     Tracks ordered vCenter CVE-2026-123890 compromise progression on the same host within
-    30 minutes: TCP 2012 access, followed by remote data.mdb dump, followed by vAPI SSH/shell
-    enablement.
+    30 minutes without requiring perimeter firewall logs (which often bypass 4100/4101 on
+    vendor NGFWs): remote data.mdb dump followed by SSO admin creation or vAPI SSH/shell enablement.
 references:
     - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
 author: NixWarden / Wazuh Ruleset
 date: 2026/12/11
-modified: 2026/12/11
+modified: 2026/12/13
 tags:
     - attack.initial_access
     - attack.t1190
@@ -20,14 +20,19 @@ tags:
     - ckc.actions_on_objectives
     - cve_2026_123890
 correlation:
-    type: temporal_ordered
+    type: temporal_extended
     rules:
-        - 7bc85ee3-0299-4fea-bc6f-5e795848d771 # delivery_vcenter_port_2012_access
         - 12d868b5-f0ed-4966-8594-f256bda68116 # exploit_vcenter_vmdir_remote_db_transfer
+        - 518bbe05-95fb-4b4a-8d37-0205b53f726c # install_vcenter_sso_admin_addition
         - e841b3c2-8970-4077-8858-bd7ffc36ab09 # install_vcenter_vapi_ssh_shell_enable
+    aliases:
+        vmdir_db_transfer: 12d868b5-f0ed-4966-8594-f256bda68116
+        sso_admin_add: 518bbe05-95fb-4b4a-8d37-0205b53f726c
+        vapi_ssh_shell: e841b3c2-8970-4077-8858-bd7ffc36ab09
     group-by:
         - host.name
     timespan: 30m
+    condition: "vmdir_db_transfer and (sso_admin_add or vapi_ssh_shell)"
 falsepositives:
     - None. Definitive multi-stage vCenter takeover.
 level: critical

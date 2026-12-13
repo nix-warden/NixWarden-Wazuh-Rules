@@ -1,0 +1,39 @@
+# Wazuh 5.0 (RC) Engine Decoder — VMware vCenter vmdird & vAPI endpoint-access.log to WCS
+name: decoder/vcenter-vmdir/0
+enabled: true
+metadata:
+  module: vmware-vcenter
+  title: VMware vCenter vmdird and vAPI Access Decoder
+  description: Normalizes VCSA vmdird-syslog.log, vmware-identity-sts.log, and vAPI endpoint-access.log into WCS fields.
+  compatibility: Wazuh 5.0 (RC)
+parents:
+  - decoder/core-wazuh-message/0
+
+parse|event.original:
+  - regex: '(?:^|\s)vmdird\s+t@\d+:\s*(?<_tmp_vmdir_msg>.*)$'
+  - regex: '(?:from|client|peer|remote|src|ip|host)[\s:=]+(?<_tmp_srcip>\d{1,3}(?:\.\d{1,3}){3})'
+  - regex: '\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|(?:\s*[0-9a-fA-F-]+\s*\|)?\s*(?<_tmp_vapi_ip>\d{1,3}(?:\.\d{1,3}){3})\s+\S+\s+\S+\s+\[[^\]]+\]\s+"(?<_tmp_method>\S+)\s+(?<_tmp_path>\S+)\s+HTTP/[^"]+"\s+(?<_tmp_status>\d{3})'
+
+check:
+  - exists($_tmp_vmdir_msg) OR exists($_tmp_vapi_ip)
+
+normalize:
+  - check:
+      - exists($_tmp_vmdir_msg)
+    map:
+      - service.name: vmdir
+      - event.dataset: vcenter-vmdird
+      - message: $_tmp_vmdir_msg
+  - check:
+      - exists($_tmp_srcip)
+    map:
+      - source.ip: $_tmp_srcip
+  - check:
+      - exists($_tmp_vapi_ip)
+    map:
+      - service.name: vapi-endpoint
+      - event.dataset: vcenter-endpoint-access
+      - source.ip: $_tmp_vapi_ip
+      - http.request.method: $_tmp_method
+      - url.path: $_tmp_path
+      - http.response.status_code: to_int($_tmp_status)

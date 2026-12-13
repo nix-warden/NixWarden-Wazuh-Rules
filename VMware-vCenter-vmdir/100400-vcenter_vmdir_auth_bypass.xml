@@ -11,25 +11,41 @@
   Cyber Kill Chain:
     - kill_chain_delivery (TCP 2012 DCE/RPC vmdir traffic, CIS session token calls)
     - kill_chain_reconnaissance (TCP 2012 connection burst)
-    - kill_chain_exploitation (Remote DB transfer of data.mdb, vmdir SRP-6a anomalies)
-    - kill_chain_installation (vAPI local account creation, SSH/shell enablement, SSO Administrators addition)
+    - kill_chain_exploitation (Remote DB transfer of data.mdb, vmdir VmDirSrp/RpcVmDir/SASL anomalies)
+    - kill_chain_installation (vAPI local account creation, SSH/shell enablement, SSO Administrators / Golden SAML)
     - kill_chain_actions_on_objectives (confirmed vCenter takeover following vmdir/port-2012 precursor)
 
   Environment Adaptation Note:
-  Requires VMware-vCenter-vmdir/decoders/100400-vcenter_vmdir_decoder.xml for bare "vmdird" syslog streams;
+  Requires VMware-vCenter-vmdir/decoders/100400-vcenter_vmdir_decoder.xml for remote "vmdird",
+  local vmdird-syslog.log, endpoint-access.log, and Java vmware-identity-sts.log;
   "vmware-*" syslog streams route through stock rule 19101.
 -->
 <group name="vmware,vcenter,vmdir,cve_2026_123890,attack,">
 
-  <!-- Base grouping rule for standalone vmdird syslog -->
+  <!-- Base grouping rules -->
   <rule id="100400" level="0">
     <decoded_as>vcenter-vmdird</decoded_as>
-    <description>VMware vCenter vmdird syslog messages grouped</description>
+    <description>VMware vCenter remote vmdird syslog messages grouped</description>
+  </rule>
+
+  <rule id="100410" level="0">
+    <decoded_as>vcenter-vmdird-local</decoded_as>
+    <description>VMware vCenter local vmdird-syslog.log messages grouped</description>
+  </rule>
+
+  <rule id="100411" level="0">
+    <decoded_as>vcenter-endpoint-access</decoded_as>
+    <description>VMware vCenter vAPI endpoint-access.log messages grouped</description>
+  </rule>
+
+  <rule id="100412" level="0">
+    <decoded_as>vcenter-identity-sts</decoded_as>
+    <description>VMware vCenter Java vmware-identity-sts.log messages grouped</description>
   </rule>
 
   <!-- Exploitation: Remote vmdir database transfer (data.mdb extraction) -->
   <rule id="100401" level="13">
-    <if_sid>100400, 19101</if_sid>
+    <if_sid>100400, 100410, 100412, 19101</if_sid>
     <regex type="pcre2">(?i)Remote DB transfer\s*\([^)]*data\.mdb\)\s*granted</regex>
     <description>VMware vCenter (CVE-2026-123890): Remote vmdir database transfer (data.mdb) granted</description>
     <mitre>
@@ -39,18 +55,19 @@
     <group>kill_chain_exploitation,vcenter_compromise_precursor,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Exploitation: vmdird SRP-6a or vmdirdbcp RPC session anomaly -->
+  <!-- Exploitation: vmdird VmDirSrp, RpcVmDir, SASL, or vmdirdbcp RPC session anomaly -->
   <rule id="100402" level="10">
-    <if_sid>100400, 19101</if_sid>
-    <regex type="pcre2">(?i)(?:vmdirdbcp|VmDirSrp|SRP-6a|srp.*?(?:session|auth|failed|error))</regex>
-    <description>VMware vCenter (CVE-2026-123890): vmdir SRP-6a or vmdirdbcp RPC anomaly detected</description>
+    <if_sid>100400, 100410, 100412, 19101</if_sid>
+    <regex type="pcre2">(?i)(?:vmdirdbcp|VmDirSrp|RpcVmDir|VmDirSASL|SASL.*?\bSRP\b|srp.*?(?:session|auth|failed|error))</regex>
+    <description>VMware vCenter (CVE-2026-123890): vmdir SRP, SASL, or vmdirdbcp RPC anomaly detected</description>
     <mitre>
       <id>T1190</id>
     </mitre>
     <group>kill_chain_exploitation,vcenter_compromise_precursor,pci_dss_10.2.4,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Delivery: Perimeter/host firewall event targeting vmdir DCE/RPC TCP port 2012 -->
+  <!-- Delivery: Host/generic firewall event targeting vmdir DCE/RPC TCP port 2012 -->
+  <!-- Note: Vendor NGFWs (Palo Alto, FortiGate) use dedicated decoders/rules rather than 4100/4101. -->
   <rule id="100403" level="8">
     <if_sid>4100, 4101</if_sid>
     <dstport>^2012$</dstport>
@@ -72,10 +89,10 @@
     <group>firewall,kill_chain_reconnaissance,vcenter_compromise_precursor,pci_dss_1.4,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SC.7,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Installation: vAPI local appliance account creation -->
+  <!-- Installation: vAPI local appliance account creation (/api/* and legacy /rest/*) -->
   <rule id="100405" level="12">
-    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
-    <regex type="pcre2">(?i)"POST\s+/rest/appliance/local-accounts/</regex>
+    <if_sid>100411, 31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)"POST\s+/(?:api|rest)/appliance/local-accounts(?:/|\?|\s|$)</regex>
     <description>VMware vCenter post-exploitation: Local appliance account created via vAPI</description>
     <mitre>
       <id>T1136</id>
@@ -83,10 +100,10 @@
     <group>web,kill_chain_installation,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Installation: vAPI appliance SSH or Bash shell enabled -->
+  <!-- Installation: vAPI appliance SSH or Bash shell enabled (/api/* and legacy /rest/*) -->
   <rule id="100406" level="11">
-    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
-    <regex type="pcre2">(?i)"PUT\s+/rest/appliance/access/(?:ssh|shell)\b</regex>
+    <if_sid>100411, 31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)"PUT\s+/(?:api|rest)/appliance/access/(?:ssh|shell)(?:/|\?|\s|$)</regex>
     <description>VMware vCenter post-exploitation: SSH or appliance shell configuration modified via vAPI</description>
     <mitre>
       <id>T1136</id>
@@ -94,21 +111,21 @@
     <group>web,kill_chain_installation,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Installation: SSO Administrators group or user creation in vsphere.local -->
+  <!-- Installation: SSO Administrators group, user creation, or STS signing cert export -->
   <rule id="100407" level="11">
-    <if_sid>100400, 19101</if_sid>
-    <regex type="pcre2">(?i)(?:cn=Administrators,cn=Builtin,dc=vsphere,dc=local|AddUser.*vsphere\.local|CreateUser.*vsphere\.local|added\s+to\s+group\s+Administrators)</regex>
-    <description>VMware vCenter persistence: Account created or added to vsphere.local Administrators</description>
+    <if_sid>100400, 100410, 100412, 19101</if_sid>
+    <regex type="pcre2">(?i)(?:cn=Administrators,cn=Builtin,dc=vsphere,dc=local|AddUser.*vsphere\.local|CreateUser.*vsphere\.local|added\s+to\s+group\s+Administrators|Export.*SigningCert|Tenant.*signing.*cert)</regex>
+    <description>VMware vCenter persistence: Account created, added to vsphere.local Administrators, or STS signing cert accessed</description>
     <mitre>
       <id>T1136</id>
     </mitre>
     <group>kill_chain_installation,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Delivery: vAPI CIS session authentication call -->
+  <!-- Delivery: vAPI CIS session authentication call (/api/session and /rest/com/vmware/cis/session) -->
   <rule id="100408" level="7">
-    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
-    <regex type="pcre2">(?i)"POST\s+/rest/com/vmware/cis/session\b</regex>
+    <if_sid>100411, 31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)"POST\s+/(?:api/session|rest/com/vmware/cis/session)(?:/|\?|\s|$)</regex>
     <description>VMware vCenter API: CIS session authentication token requested via vAPI</description>
     <mitre>
       <id>T1552</id>
@@ -116,11 +133,11 @@
     <group>web,kill_chain_delivery,pci_dss_10.2.5,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Chained Escalation: vAPI/SSO persistence or session abuse following vmdir/port-2012 precursor -->
-  <rule id="100409" level="14">
-    <if_sid>100405, 100406, 100407, 100408</if_sid>
+  <!-- Chained Escalation: vAPI/SSO persistence following vmdir/port-2012 precursor (100408 excluded to prevent routine session FPs) -->
+  <rule id="100409" level="14" frequency="2" timeframe="900">
+    <if_sid>100405, 100406, 100407</if_sid>
     <if_matched_group>vcenter_compromise_precursor</if_matched_group>
-    <description>VMware vCenter (CVE-2026-123890) confirmed compromise: Persistence or vAPI session following vmdir/2012 precursor</description>
+    <description>VMware vCenter (CVE-2026-123890) confirmed compromise: Persistence created following vmdir/2012 precursor</description>
     <mitre>
       <id>T1190</id>
       <id>T1136</id>

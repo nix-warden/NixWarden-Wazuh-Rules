@@ -19,7 +19,7 @@ logsource:
 detection:
     selection:
         http.request.method: 'POST'
-        url.path|startswith: '/rest/appliance/local-accounts/'
+        url.path|re: '(?i)^/(?:api|rest)/appliance/local-accounts(?:/|$)'
     condition: selection
 falsepositives:
     - Authorized vCenter administrative provisioning scripts.

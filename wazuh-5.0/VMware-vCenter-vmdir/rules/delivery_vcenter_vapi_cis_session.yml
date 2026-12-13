@@ -19,7 +19,9 @@ logsource:
 detection:
     selection:
         http.request.method: 'POST'
-        url.path: '/rest/com/vmware/cis/session'
+        url.path:
+            - '/api/session'
+            - '/rest/com/vmware/cis/session'
     condition: selection
 falsepositives:
     - Normal Terraform, Ansible, backup, or monitoring integrations authenticating to vAPI.

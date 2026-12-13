@@ -19,7 +19,7 @@ logsource:
     service: vmdir
 detection:
     selection:
-        message|re: '(?i)(?:cn=Administrators,cn=Builtin,dc=vsphere,dc=local|AddUser.*vsphere\.local|CreateUser.*vsphere\.local|added\s+to\s+group\s+Administrators)'
+        message|re: '(?i)(?:cn=Administrators,cn=Builtin,dc=vsphere,dc=local|AddUser.*vsphere\.local|CreateUser.*vsphere\.local|added\s+to\s+group\s+Administrators|Export.*SigningCert|Tenant.*signing.*cert)'
     condition: selection
 falsepositives:
     - Legitimate SSO administrator onboarding by IAM engineers.

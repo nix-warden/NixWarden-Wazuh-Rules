@@ -1,22 +1,70 @@
 <!--
-  NixWarden - Custom Wazuh Decoder for VMware vCenter Directory Service (vmdird)
+  NixWarden - Custom Wazuh Decoders for VMware vCenter (vmdird, endpoint-access.log, vmware-identity-sts.log)
   Destination on Manager: /var/ossec/etc/decoders/100400-vcenter_vmdir_decoder.xml
   Note: Daemons prefixed with "vmware-" (vmware-vmdird, vmware-sts-idmd, vmware-vpxd)
   are already decoded by stock 0360-vmware_decoders.xml (vmware-syslog -> rule 19101).
-  This decoder handles standalone "vmdird" syslog streams.
 -->
+
+<!-- 1. Remote RFC5424/BSD syslog streams with program_name=vmdird -->
 <decoder name="vcenter-vmdird">
   <program_name type="pcre2">^vmdird$</program_name>
 </decoder>
 
-<decoder name="vcenter-vmdird-srcip">
+<decoder name="vcenter-vmdird">
   <parent>vcenter-vmdird</parent>
-  <regex type="pcre2">(\d{1,3}(?:\.\d{1,3}){3})</regex>
+  <regex type="pcre2">(?:from|client|peer|remote|src|ip|host)[\s:=]+(\d{1,3}(?:\.\d{1,3}){3})</regex>
   <order>srcip</order>
 </decoder>
 
-<decoder name="vcenter-vmdird-user">
+<decoder name="vcenter-vmdird">
   <parent>vcenter-vmdird</parent>
+  <regex type="pcre2">([^\s@]+@vsphere\.local)</regex>
+  <order>user</order>
+</decoder>
+
+<!-- 2. Local /var/log/vmware/vmdird/vmdird-syslog.log ("TIMESTAMP severity vmdird t@tid: ...") -->
+<decoder name="vcenter-vmdird-local">
+  <prematch type="pcre2">(?:^|\s)vmdird\s+t@\d+:</prematch>
+</decoder>
+
+<decoder name="vcenter-vmdird-local">
+  <parent>vcenter-vmdird-local</parent>
+  <regex type="pcre2">(?:from|client|peer|remote|src|ip|host)[\s:=]+(\d{1,3}(?:\.\d{1,3}){3})</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="vcenter-vmdird-local">
+  <parent>vcenter-vmdird-local</parent>
+  <regex type="pcre2">([^\s@]+@vsphere\.local)</regex>
+  <order>user</order>
+</decoder>
+
+<!-- 3. Local /var/log/vmware/vapi/endpoint/endpoint-access.log
+     Note: Stock 0375-web-accesslog_decoders.xml grabs the log header first and puts
+     "dispatcher-0" in srcip; attach under <parent>web-accesslog</parent> with use_own_name
+     to re-extract the real client IP, HTTP method (protocol), URL, and status code. -->
+<decoder name="vcenter-endpoint-access">
+  <parent>web-accesslog</parent>
+  <type>web-log</type>
+  <use_own_name>true</use_own_name>
+  <prematch type="pcre2">\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|</prematch>
+  <regex type="pcre2">\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|(?:\s*[0-9a-fA-F-]+\s*\|)?\s*(\d{1,3}(?:\.\d{1,3}){3})\s+\S+\s+\S+\s+\[[^\]]+\]\s+"(\S+)\s+(\S+)\s+HTTP/[^"]+"\s+(\d{3})</regex>
+  <order>srcip, protocol, url, id</order>
+</decoder>
+
+<!-- 4. Java-formatted /var/log/vmware/sso/vmware-identity-sts.log -->
+<decoder name="vcenter-identity-sts">
+  <prematch type="pcre2">(?:com\.vmware\.identity\.(?:sts|idm)|vmware-sts-idmd)</prematch>
+</decoder>
+
+<decoder name="vcenter-identity-sts">
+  <parent>vcenter-identity-sts</parent>
+  <regex type="pcre2">(?:from|client|peer|remote|src|ip|host)[\s:=]+(\d{1,3}(?:\.\d{1,3}){3})</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="vcenter-identity-sts">
+  <parent>vcenter-identity-sts</parent>
   <regex type="pcre2">([^\s@]+@vsphere\.local)</regex>
   <order>user</order>
 </decoder>

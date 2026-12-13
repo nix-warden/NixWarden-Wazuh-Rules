@@ -19,9 +19,7 @@ logsource:
 detection:
     selection:
         http.request.method: 'PUT'
-        url.path:
-            - '/rest/appliance/access/ssh'
-            - '/rest/appliance/access/shell'
+        url.path|re: '(?i)^/(?:api|rest)/appliance/access/(?:ssh|shell)(?:/|$)'
     condition: selection
 falsepositives:
     - Scheduled VCSA maintenance windows where administrators temporarily enable SSH.
