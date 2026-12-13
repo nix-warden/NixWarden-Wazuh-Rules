@@ -25,9 +25,9 @@ logsource:
 detection:
     selection_user_id:
         user.effective.id:
-            - 33
-            - 48
-            - 82
+            - '33'
+            - '48'
+            - '82'
     selection_user_name:
         user.effective.name:
             - 'www-data'

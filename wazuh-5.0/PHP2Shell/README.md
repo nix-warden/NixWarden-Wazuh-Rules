@@ -80,7 +80,7 @@ All Sigma rules evaluate directly against normalized fields in the indexer:
 | `message` | `text` | `Allowed memory size of 134217728 bytes exhausted` | PHP-FPM, Syslog, Dmesg |
 | `file.path` | `keyword` | `/var/www/html/uploads/payload.php` | Wazuh FIM (Syscheck) |
 | `event.action` | `keyword` | `created`, `modified`, `file_created` | Wazuh FIM events |
-| `user.effective.id` | `long` | `33` (`www-data`), `48` (`apache`), `82` (`nginx`) | Auditd process execution |
+| `user.effective.id` | `keyword` | `'33'` (`www-data`), `'48'` (`apache`), `'82'` (`nginx`) | Auditd process execution |
 | `user.effective.name` | `keyword` | `www-data`, `apache`, `nginx` | Auditd process execution |
 | `process.executable` | `keyword` | `/usr/bin/nc`, `/bin/bash`, `/usr/bin/python3` | Auditd process execution |
 | `host.name` | `keyword` | `web-prod-01.domain.internal` | Correlation grouping key |
