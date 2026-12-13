@@ -128,9 +128,8 @@
 
   <!-- Actions on Objectives: Root execution (euid=0) of memfd_create binary with space or hex-encoded exe= -->
   <rule id="100361" level="11">
-    <if_sid>80792</if_sid>
-    <field name="audit.euid">^0$</field>
-    <regex type="pcre2">\bexe=(?:"/?memfd:|2[Ff]6[Dd]656[Dd]66643[Aa]|6[Dd]656[Dd]66643[Aa])</regex>
+    <if_sid>100360</if_sid>
+    <regex type="pcre2">\beuid=0\b</regex>
     <description>Linux LPE: Root process (euid=0) executed in-memory memfd binary</description>
     <mitre>
       <id>T1068</id>
