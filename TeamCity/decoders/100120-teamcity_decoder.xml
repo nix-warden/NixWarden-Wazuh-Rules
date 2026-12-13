@@ -25,7 +25,7 @@
 
 <decoder name="teamcity-server">
   <parent>teamcity-server</parent>
-  <regex type="pcre2">Agent\s+"?([^"\s]+)"?\s+has been registered with id\s+(\d+)</regex>
+  <regex type="pcre2">Agent\s+"([^"]+)"\s+has been registered with id\s+(\d+)</regex>
   <order>teamcity.agent_name, teamcity.agent_id</order>
 </decoder>
 
