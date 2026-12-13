@@ -43,3 +43,12 @@ Detection and correlation suite for **JetBrains TeamCity Build Agent Auth Bypass
 | `http.response.status_code`, `url.path` | Tomcat / Proxy Access Logs | Tracks HTTP `401`/`403`/`500` probes against `/RPC2` and `/app/agents*` |
 | `file.path`, `event.action` | Wazuh FIM (Syscheck) | Monitors `buildAgent.properties`, `auth-config.xml`, `internal.properties` |
 | `host.name`, `source.ip` | All sources | Correlation grouping keys |
+
+
+---
+
+## 🔗 References & Advisories
+
+- **NVD Vulnerability Entry:** [CVE-2026-136858](https://nvd.nist.gov/vuln/detail/CVE-2026-136858) — JetBrains TeamCity On-Premises Build Agent Authentication Bypass
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- **Vendor Advisory & Telemetry:** JetBrains TeamCity Security Advisory (`2026.1.7`, `2026.2.3`, `2026.3+`), `teamcity-server.log` / `teamcity-auth.log`, HTTP `/RPC2` & `/app/agents*` endpoints, and Wazuh FIM

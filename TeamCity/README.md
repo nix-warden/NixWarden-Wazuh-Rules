@@ -43,3 +43,14 @@
 4. Distribute [`agent.conf`](./agent.conf) (set Data Directory path, e.g. `/data/teamcity_server/datadir/config`).
 5. **Recommended CDB Allowlist (`100127`):** Populate `/var/ossec/etc/lists/teamcity-build-agents` with authorized runner IPs and add an override rule in `local_rules.xml` matching `<if_sid>100127</if_sid>` + `<list field="srcip" lookup="not_address_match_key">etc/lists/teamcity-build-agents</list>` at Level `10` to catch rogue agent connections returning `200 OK`.
 6. **Remediation:** Upgrade TeamCity On-Premises to **2026.1.7**, **2026.2.3**, **2026.3+**, or apply JetBrains' security patch plugin, and rotate all CI/CD secrets and build agent tokens if exposure is suspected.
+
+
+---
+
+## 🔗 References & Advisories
+
+- **NVD Vulnerability Entry:** [CVE-2026-136858](https://nvd.nist.gov/vuln/detail/CVE-2026-136858) — JetBrains TeamCity On-Premises Build Agent Authentication Bypass
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- **Vendor Advisory & Telemetry:**
+  - JetBrains TeamCity On-Premises Security Advisory (fixed in `2026.1.7`, `2026.2.3`, `2026.3+`)
+  - Native `teamcity-server.log`, `teamcity-auth.log`, Tomcat HTTP access logs (`/RPC2`, `/app/agents*`), and `buildAgent.properties` / `auth-config.xml` FIM monitoring
