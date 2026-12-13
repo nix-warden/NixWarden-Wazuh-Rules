@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "rule_id": "deb14d4b-6a86-4132-8b1f-006335fb0e81",
+      "name": "recon_artex_user_agents",
+      "positive": [
+        { "user_agent": { "original": "norma/0.4" } },
+        { "user_agent": { "original": "Mozilla/5.0 (ARTEX)" } }
+      ],
+      "negative": [
+        { "user_agent": { "original": "Mozilla/5.0 (X11; Linux x86_64) Firefox/132.0" } }
+      ]
+    },
+    {
+      "rule_id": "edd2ac58-a5b8-4746-90d0-f2ec182665e8",
+      "name": "recon_artex_probe_artifacts",
+      "positive": [
+        { "url": { "path": "/catalog?search=artex-probe-91823" }, "message": "" },
+        { "url": { "path": "/index.html" }, "message": "X-Artex-Auth: test" }
+      ],
+      "negative": [
+        { "url": { "path": "/catalog?search=laptop" }, "message": "GET /catalog HTTP/1.1" }
+      ]
+    },
+    {
+      "rule_id": "306adb0f-d61a-44f8-9e14-3e6095c50c15",
+      "name": "recon_artex_go_client_fuzzing",
+      "positive": [
+        { "user_agent": { "original": "Go-http-client/2.0" }, "http": { "response": { "status_code": 404 } } }
+      ],
+      "negative": [
+        { "user_agent": { "original": "Go-http-client/2.0" }, "http": { "response": { "status_code": 200 } } }
+      ]
+    },
+    {
+      "rule_id": "7e2b41db-9f12-486c-8d81-56cba87dab04",
+      "name": "actions_artex_victim_web_shell_exec",
+      "positive": [
+        { "user": { "effective": { "id": "33" } }, "process": { "executable": "/usr/bin/curl" } }
+      ],
+      "negative": [
+        { "user": { "effective": { "id": "1000" } }, "process": { "executable": "/usr/bin/curl" } }
+      ]
+    },
+    {
+      "rule_id": "d7aa5cab-172e-4252-8e4e-a7df139fca25",
+      "name": "install_artex_victim_webroot_fim",
+      "positive": [
+        { "file": { "path": "/var/www/html/uploads/shell.php" }, "event": { "action": "created" } }
+      ],
+      "negative": [
+        { "file": { "path": "/var/www/html/assets/logo.png" }, "event": { "action": "created" } }
+      ]
+    },
+    {
+      "rule_id": "d58a471c-dfd8-424a-a753-7861376830d0",
+      "name": "c2_artex_exposed_console",
+      "positive": [
+        { "url": { "path": "/api/sessions/active" }, "destination": { "port": 8787 }, "message": "" }
+      ],
+      "negative": [
+        { "url": { "path": "/api/health" }, "destination": { "port": 443 }, "message": "ok" }
+      ]
+    },
+    {
+      "rule_id": "ee9d6ddb-aac1-4c24-8c37-10294188f875",
+      "name": "host_artex_binary_execution",
+      "positive": [
+        { "process": { "executable": "/opt/artex/artex-global", "command_line": "/opt/artex/artex-global --config /opt/artex/config.yaml" } }
+      ],
+      "negative": [
+        { "process": { "executable": "/usr/bin/nginx", "command_line": "nginx -g daemon off;" } }
+      ]
+    },
+    {
+      "rule_id": "7db2eeca-600b-4cd0-9ddc-0ac299a2e1bc",
+      "name": "host_artex_docker_deployment",
+      "positive": [
+        { "process": { "executable": "/usr/bin/docker", "command_line": "docker run -p 8787:8787 jiwoochris/artex:latest" } },
+        { "process": { "executable": "/usr/bin/docker", "command_line": "docker compose up -d artex" } }
+      ],
+      "negative": [
+        { "process": { "executable": "/usr/bin/docker", "command_line": "docker run -p 8080:80 nginx:alpine" } }
+      ]
+    },
+    {
+      "rule_id": "d5842d33-9f5f-4592-882e-16d8944beb26",
+      "name": "host_artex_worker_automation",
+      "positive": [
+        { "process": { "executable": "/usr/bin/node", "command_line": "node worker.js --headless" } },
+        { "process": { "executable": "/usr/bin/nmap", "command_line": "nmap -sV 10.0.0.5" } }
+      ],
+      "negative": [
+        { "process": { "executable": "/usr/bin/node", "command_line": "node server.js --port 3000" } }
+      ]
+    },
+    {
+      "rule_id": "d2ef1927-60d2-498a-88fd-18c60e35c4ac",
+      "name": "install_artex_filesystem_artifacts",
+      "positive": [
+        { "file": { "path": "/opt/artex/artex.db" }, "event": { "action": "created" } },
+        { "file": { "path": "/opt/artex/cmd-output/output-123.txt" }, "event": { "action": "created" } },
+        { "file": { "path": "/opt/artex/artex-db-backup.sql.gz" }, "event": { "action": "modified" } },
+        { "file": { "path": "/opt/artex-global/drafts/note.md" }, "event": { "action": "created" } }
+      ],
+      "negative": [
+        { "file": { "path": "/var/log/syslog" }, "event": { "action": "modified" } },
+        { "file": { "path": "/var/www/blog/drafts/post.md" }, "event": { "action": "created" } }
+      ]
+    }
+  ]
+}

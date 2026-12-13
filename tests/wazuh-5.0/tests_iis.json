@@ -1,0 +1,233 @@
+{
+  "cases": [
+    {
+      "rule_id": "ae2e7470-f1fe-4a9f-a49c-03a3f4075738",
+      "name": "actions_w3wp_discovery_spawn",
+      "positive": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "executable": "C:\\Windows\\System32\\whoami.exe",
+            "command_line": "whoami /all"
+          }
+        },
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "executable": "C:\\Windows\\System32\\cmd.exe",
+            "command_line": "cmd.exe /c whoami & ipconfig /all"
+          }
+        }
+      ],
+      "negative": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\explorer.exe" },
+            "executable": "C:\\Windows\\System32\\whoami.exe",
+            "command_line": "whoami"
+          }
+        },
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "executable": "C:\\Windows\\System32\\cmd.exe",
+            "command_line": "cmd.exe /c echo ok"
+          }
+        }
+      ]
+    },
+    {
+      "rule_id": "6dd69d0a-3754-4c23-ba54-89e422020dc8",
+      "name": "actions_w3wp_metadata_or_machinekey_access",
+      "positive": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "command_line": "cmd.exe /c type C:\\inetpub\\wwwroot\\web.config"
+          }
+        }
+      ],
+      "negative": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "command_line": "csc.exe /out:app.dll"
+          }
+        }
+      ]
+    },
+    {
+      "rule_id": "c392bf68-0136-4032-afc9-1a7165cd3103",
+      "name": "actions_w3wp_shell_lolbin_spawn",
+      "positive": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "executable": "C:\\Windows\\System32\\cmd.exe"
+          }
+        }
+      ],
+      "negative": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\services.exe" },
+            "executable": "C:\\Windows\\System32\\cmd.exe"
+          }
+        }
+      ]
+    },
+    {
+      "rule_id": "36328768-6a62-488b-b460-1d52259f90a6",
+      "name": "delivery_aspnet_viewstate_failure",
+      "positive": [
+        {
+          "event": { "provider": "ASP.NET 4.0.30319.0", "code": "1316" },
+          "message": "Event code: 4009 Viewstate verification failed. Validation of viewstate MAC failed."
+        }
+      ],
+      "negative": [
+        {
+          "event": { "provider": "ASP.NET 4.0.30319.0", "code": "1309" },
+          "message": "Application pool recycled cleanly"
+        }
+      ]
+    },
+    {
+      "rule_id": "e3d14bb7-1232-49d0-809c-98a0415fd707",
+      "name": "delivery_iis_aspx_post_500",
+      "positive": [
+        {
+          "http": { "request": { "method": "POST" }, "response": { "status_code": 500 } },
+          "url": { "path": "/login.aspx" }
+        }
+      ],
+      "negative": [
+        {
+          "http": { "request": { "method": "GET" }, "response": { "status_code": 200 } },
+          "url": { "path": "/login.aspx" }
+        }
+      ]
+    },
+    {
+      "rule_id": "f4a167eb-8ba4-4fa0-9bce-a6d92004daeb",
+      "name": "delivery_iis_range_206_precursor",
+      "positive": [
+        {
+          "http": { "response": { "status_code": 206 } },
+          "url": { "path": "/favicon.ico" }
+        },
+        {
+          "http": { "response": { "status_code": 206 } },
+          "url": { "path": "/assets/site.css" }
+        }
+      ],
+      "negative": [
+        {
+          "http": { "response": { "status_code": 206 } },
+          "url": { "path": "/Default.aspx" }
+        },
+        {
+          "http": { "response": { "status_code": 206 } },
+          "url": { "path": "/media/training.mp4" }
+        }
+      ]
+    },
+    {
+      "rule_id": "a5b27b31-58be-45e7-b38f-1b018a2c45d4",
+      "name": "delivery_w3wp_compiler_spawn",
+      "positive": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "executable": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\vbc.exe"
+          }
+        },
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "executable": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\VBCSCompiler.exe"
+          }
+        }
+      ],
+      "negative": [
+        {
+          "process": {
+            "parent": { "executable": "C:\\Windows\\System32\\inetsrv\\w3wp.exe" },
+            "executable": "C:\\Windows\\System32\\werfault.exe"
+          }
+        }
+      ]
+    },
+    {
+      "rule_id": "d6d0b568-22cc-42e5-addf-a5c31297972f",
+      "name": "exploit_aspnet_compile_exception",
+      "positive": [
+        {
+          "event": { "provider": "ASP.NET 4.0.30319.0", "code": "1310" },
+          "message": "System.Web.HttpCompileException: ExternalSource compilation error has occurred"
+        }
+      ],
+      "negative": [
+        {
+          "event": { "provider": "ASP.NET 4.0.30319.0", "code": "1309" },
+          "message": "Thread was being aborted"
+        }
+      ]
+    },
+    {
+      "rule_id": "eb99d569-22dc-477f-a571-84db75dfa9ff",
+      "name": "exploit_iis_nemesiis_uri",
+      "positive": [
+        { "url": { "original": "/.../App_Code/exploit.aspx" } },
+        { "url": { "path": "/%2e%2e%2e/handler.ashx" } }
+      ],
+      "negative": [
+        { "url": { "original": "/Account/Login.aspx", "path": "/Account/Login.aspx" } }
+      ]
+    },
+    {
+      "rule_id": "1796a8f6-c97d-4c02-bb91-1b0c82d35c1d",
+      "name": "exploit_iis_path_equivalence_bypass",
+      "positive": [
+        { "url": { "original": "/(S(abc123))/../Admin/Users.aspx" } },
+        { "url": { "path": "/protected/(X(1)A(foo))/Default.aspx" } },
+        { "url": { "path": "/admin/default.aspx." } }
+      ],
+      "negative": [
+        { "url": { "original": "/(S(abc123))/Default.aspx", "path": "/(S(abc123))/Default.aspx" } }
+      ]
+    },
+    {
+      "rule_id": "4874fba1-61b7-44db-bc67-395ea6fd51b8",
+      "name": "install_iis_webshell_or_config_fim",
+      "positive": [
+        {
+          "file": { "path": "D:\\CustomSite\\shell.aspx" },
+          "event": { "action": "created" }
+        },
+        {
+          "file": { "path": "D:\\WebApps\\Portal\\bin\\drop.dll" },
+          "event": { "action": "created" }
+        }
+      ],
+      "negative": [
+        {
+          "file": { "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\Temporary ASP.NET Files\\root\\app.dll" },
+          "event": { "action": "created" }
+        },
+        {
+          "file": { "path": "C:\\Windows\\System32\\kernel32.dll" },
+          "event": { "action": "modified" }
+        },
+        {
+          "file": { "path": "C:\\Program Files\\App\\updater.exe" },
+          "event": { "action": "created" }
+        },
+        {
+          "file": { "path": "D:\\WebApps\\portal\\logo.png" },
+          "event": { "action": "created" }
+        }
+      ]
+    }
+  ]
+}

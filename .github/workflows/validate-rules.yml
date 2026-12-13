@@ -1,0 +1,72 @@
+name: Validate Wazuh Rules (4.x & 5.0 RC)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-wazuh-4x-static:
+    name: Wazuh 4.x Static XML, Decoders & Auditd
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install --no-cache-dir pyyaml
+
+      - name: Run Wazuh 4.x static validation & Rule ID uniqueness check
+        run: python3 scripts/run_ci_checks.py --mode 4x
+
+  validate-wazuh-4x-manager:
+    name: Wazuh 4.14.9 Manager Config & Rule Load Test
+    runs-on: ubuntu-latest
+    needs: validate-wazuh-4x-static
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stage tracked 4.x rules and decoders
+        run: python3 scripts/run_ci_checks.py --mode stage-4x --stage-dir /tmp/wazuh-bundle
+
+      - name: Verify full ruleset loads cleanly in wazuh/wazuh-manager:4.14.9
+        run: |
+          docker run --rm \
+            -v /tmp/wazuh-bundle:/mnt/bundle:ro \
+            wazuh/wazuh-manager:4.14.9 \
+            bash -c '
+              cp /mnt/bundle/decoders/*.xml /var/ossec/etc/decoders/
+              cp /mnt/bundle/rules/*.xml /var/ossec/etc/rules/
+              /var/ossec/bin/wazuh-analysisd -t
+            '
+
+  validate-wazuh-50-rc:
+    name: Wazuh 5.0 RC Sigma, Correlations & WCS Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install --no-cache-dir pyyaml
+
+      - name: Run Wazuh 5.0 RC Sigma, WCS & RC2 schema validation
+        run: python3 scripts/run_ci_checks.py --mode 50

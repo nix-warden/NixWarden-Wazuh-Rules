@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "rule_id": "7bc85ee3-0299-4fea-bc6f-5e795848d771",
+      "name": "delivery_vcenter_port_2012_access",
+      "positive": [
+        { "destination": { "port": 2012 } }
+      ],
+      "negative": [
+        { "destination": { "port": 443 } }
+      ]
+    },
+    {
+      "rule_id": "3a19405d-74e3-42cd-9f06-7d126248f425",
+      "name": "delivery_vcenter_vapi_cis_session",
+      "positive": [
+        { "http": { "request": { "method": "POST" } }, "url": { "path": "/api/session" } },
+        { "http": { "request": { "method": "POST" } }, "url": { "path": "/rest/com/vmware/cis/session" } }
+      ],
+      "negative": [
+        { "http": { "request": { "method": "GET" } }, "url": { "path": "/api/session" } }
+      ]
+    },
+    {
+      "rule_id": "12d868b5-f0ed-4966-8594-f256bda68116",
+      "name": "exploit_vcenter_vmdir_remote_db_transfer",
+      "positive": [
+        { "message": "Remote DB transfer (/storage/db/vmware-vmdir/data.mdb) granted." }
+      ],
+      "negative": [
+        { "message": "vmdird startup complete in 120ms" }
+      ]
+    },
+    {
+      "rule_id": "789948ef-26f7-4330-97bf-c6268e8f9e8c",
+      "name": "exploit_vcenter_vmdir_srp_anomaly",
+      "positive": [
+        { "message": "VmDirSrpSessionInit failed for bind dn from 198.51.100.22" },
+        { "message": "RpcVmDirReplAuth failed with error 49" }
+      ],
+      "negative": [
+        { "message": "Health check passed for directory service" }
+      ]
+    },
+    {
+      "rule_id": "518bbe05-95fb-4b4a-8d37-0205b53f726c",
+      "name": "install_vcenter_sso_admin_addition",
+      "positive": [
+        { "message": "User rogue@vsphere.local added to group Administrators" },
+        { "message": "ExportTenantSigningCertificate executed by administrator@vsphere.local" }
+      ],
+      "negative": [
+        { "message": "User alice@vsphere.local logged out cleanly" }
+      ]
+    },
+    {
+      "rule_id": "f12b4b67-be93-497b-8021-9f255ea7c268",
+      "name": "install_vcenter_vapi_local_account",
+      "positive": [
+        { "http": { "request": { "method": "POST" } }, "url": { "path": "/api/appliance/local-accounts" } },
+        { "http": { "request": { "method": "POST" } }, "url": { "path": "/rest/appliance/local-accounts/" } }
+      ],
+      "negative": [
+        { "http": { "request": { "method": "GET" } }, "url": { "path": "/api/appliance/local-accounts" } }
+      ]
+    },
+    {
+      "rule_id": "e841b3c2-8970-4077-8858-bd7ffc36ab09",
+      "name": "install_vcenter_vapi_ssh_shell_enable",
+      "positive": [
+        { "http": { "request": { "method": "PUT" } }, "url": { "path": "/api/appliance/access/ssh" } },
+        { "http": { "request": { "method": "PUT" } }, "url": { "path": "/rest/appliance/access/shell" } }
+      ],
+      "negative": [
+        { "http": { "request": { "method": "GET" } }, "url": { "path": "/api/appliance/access/ssh" } }
+      ]
+    }
+  ]
+}

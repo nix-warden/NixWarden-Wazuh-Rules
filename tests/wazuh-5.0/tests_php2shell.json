@@ -1,0 +1,143 @@
+{
+  "cases": [
+    {
+      "rule_id": "5d155b03-67e9-4f18-8d43-bd95d26eb3b1",
+      "name": "actions_auditd_shell_execution",
+      "positive": [
+        {
+          "user": { "effective": { "id": "33", "name": "www-data" } },
+          "process": { "executable": "/bin/bash" }
+        }
+      ],
+      "negative": [
+        {
+          "user": { "effective": { "id": "0", "name": "root" } },
+          "process": { "executable": "/bin/bash" }
+        },
+        {
+          "user": { "effective": { "id": "33", "name": "www-data" } },
+          "process": { "executable": "/usr/bin/convert" }
+        }
+      ]
+    },
+    {
+      "rule_id": "f1b33ff9-a82f-47c2-9d51-682f6032b261",
+      "name": "c2_auditd_reverse_shell",
+      "positive": [
+        {
+          "user": { "effective": { "id": "33", "name": "www-data" } },
+          "process": { "executable": "/usr/bin/nc" }
+        }
+      ],
+      "negative": [
+        {
+          "user": { "effective": { "id": "1000", "name": "admin" } },
+          "process": { "executable": "/usr/bin/curl" }
+        }
+      ]
+    },
+    {
+      "rule_id": "7c131c82-9c4c-4871-bc59-3496d664e88f",
+      "name": "c2_web_shell_interaction_200",
+      "positive": [
+        {
+          "http": { "response": { "status_code": 200 } },
+          "url": { "path": "/wp-content/uploads/2026/10/cache.php" }
+        }
+      ],
+      "negative": [
+        {
+          "http": { "response": { "status_code": 404 } },
+          "url": { "path": "/wp-content/uploads/2026/10/cache.php" }
+        },
+        {
+          "http": { "response": { "status_code": 200 } },
+          "url": { "path": "/index.php" }
+        }
+      ]
+    },
+    {
+      "rule_id": "d95b7dc1-c690-4404-940f-c615ee6cef52",
+      "name": "delivery_fastcgi_backend_crash",
+      "positive": [
+        { "http": { "response": { "status_code": 502 } } },
+        { "http": { "response": { "status_code": 504 } } }
+      ],
+      "negative": [
+        { "http": { "response": { "status_code": 200 } } }
+      ]
+    },
+    {
+      "rule_id": "91414b3d-eded-46e7-abe2-edaba1580b7c",
+      "name": "delivery_php_memory_exhaustion",
+      "positive": [
+        { "message": "PHP Fatal error: Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes)" }
+      ],
+      "negative": [
+        { "message": "PHP Notice: Undefined index: id" }
+      ]
+    },
+    {
+      "rule_id": "7df01780-4672-4c37-b16f-58cedc6026aa",
+      "name": "delivery_php_timeout",
+      "positive": [
+        { "message": "PHP Fatal error: Maximum execution time of 30 seconds exceeded" }
+      ],
+      "negative": [
+        { "message": "PHP Warning: Invalid argument supplied" }
+      ]
+    },
+    {
+      "rule_id": "7f9c05d4-0bf7-4b7f-a16c-ceb3b8f11c23",
+      "name": "delivery_php_upload_http_500",
+      "positive": [
+        {
+          "http": { "response": { "status_code": 500 } },
+          "url": { "path": "/upload.php" }
+        }
+      ],
+      "negative": [
+        {
+          "http": { "response": { "status_code": 500 } },
+          "url": { "path": "/static/app.js" }
+        }
+      ]
+    },
+    {
+      "rule_id": "b17504fc-55e9-48ef-9a1e-2b1a8d451d3e",
+      "name": "exploit_kernel_php_segfault",
+      "positive": [
+        { "message": "[ 4512.189012] php-fpm8.2[14208]: segfault at 7fff12345678 ip 00007f9876543210 sp 00007fff12345600 error 4" }
+      ],
+      "negative": [
+        { "message": "[ 4512.189012] nginx[14208]: segfault at 7fff12345678" }
+      ]
+    },
+    {
+      "rule_id": "a01b2fa5-d615-4a62-8d73-ebe7a039de7c",
+      "name": "exploit_php_fpm_worker_crash",
+      "positive": [
+        { "message": "[pool www] child 5678 exited on signal 11 (SIGSEGV) after 12.345678 seconds from start" }
+      ],
+      "negative": [
+        { "message": "[pool www] child 5678 exited cleanly with code 0" }
+      ]
+    },
+    {
+      "rule_id": "96292cfd-9c84-48bd-8beb-31109ed52f4b",
+      "name": "install_webshell_drop_fim",
+      "positive": [
+        {
+          "file": { "path": "/var/www/html/uploads/shell.php" },
+          "event": { "action": "created" }
+        }
+      ],
+      "negative": [
+        {
+          "file": { "path": "/var/www/html/index.html" },
+          "event": { "action": "created" }
+        }
+      ]
+    }
+  ]
+}

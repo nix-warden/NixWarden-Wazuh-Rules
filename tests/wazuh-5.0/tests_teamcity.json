@@ -1,0 +1,105 @@
+{
+  "cases": [
+    {
+      "rule_id": "920c3b4b-c7d4-4522-94a1-e1560fb8ef08",
+      "name": "exploit_teamcity_agent_token_hijack",
+      "positive": [
+        {
+          "message": "Agent \"linux-builder-01\" {id=42} from 198.51.100.77 has same name as of the existing agent, but different authorization token \"a1b2c3d4e5f6\""
+        }
+      ],
+      "negative": [
+        {
+          "message": "Agent \"linux-builder-01\" {id=42} from 10.0.1.50 has same name as of the existing agent, but different authorization token \"\""
+        },
+        {
+          "message": "Agent \"linux-builder-01\" {id=42} registered with AuthorizationToken='abc123def456'"
+        }
+      ]
+    },
+    {
+      "rule_id": "18ca946a-d8ee-4be7-9675-c5435469c29d",
+      "name": "delivery_teamcity_agent_auth_mismatch",
+      "positive": [
+        { "message": "Unable to authorize agent linux-builder-01 due to authorization token mismatch" }
+      ],
+      "negative": [
+        { "message": "Agent linux-builder-01 successfully authorized" }
+      ]
+    },
+    {
+      "rule_id": "a455c842-ccfa-4e96-91db-3adcc3789cfb",
+      "name": "delivery_teamcity_http_agent_endpoint_err",
+      "positive": [
+        {
+          "http": { "response": { "status_code": 401 } },
+          "url": { "path": "/RPC2" }
+        }
+      ],
+      "negative": [
+        {
+          "http": { "response": { "status_code": 401 } },
+          "url": { "path": "/login.html" }
+        }
+      ]
+    },
+    {
+      "rule_id": "f8b7a932-441b-4c6e-9d2a-81e305f11b7c",
+      "name": "delivery_teamcity_http_agent_200_ok",
+      "positive": [
+        {
+          "http": { "response": { "status_code": 200 } },
+          "url": { "path": "/RPC2" }
+        }
+      ],
+      "negative": [
+        {
+          "http": { "response": { "status_code": 200 } },
+          "url": { "path": "/overview.html" }
+        }
+      ]
+    },
+    {
+      "rule_id": "58d9a415-b690-4954-91d7-97f565d00de2",
+      "name": "actions_teamcity_agent_token_change",
+      "positive": [
+        { "message": "Agent \"linux-builder-01\" has been registered with id 42" },
+        { "message": "Agent \"linux-builder-01\" {id=42} has been unregistered (connection timeout)" }
+      ],
+      "negative": [
+        { "message": "Build #1042 started on agent \"linux-builder-01\" {id=42}" },
+        { "message": "Server cleanup finished in 1200ms" }
+      ]
+    },
+    {
+      "rule_id": "a640f1fa-e1fe-425d-8d18-45b85480d238",
+      "name": "actions_teamcity_build_started",
+      "positive": [
+        { "message": "Build #1042 started on agent \"linux-builder-01\" {id=42}" }
+      ],
+      "negative": [
+        { "message": "Agent \"linux-builder-01\" has been registered with id 42" }
+      ]
+    },
+    {
+      "rule_id": "a77ad1b9-2a7d-459b-bf19-991ea7e2eb05",
+      "name": "install_teamcity_config_fim",
+      "positive": [
+        {
+          "file": { "path": "/data/teamcity_server/datadir/config/auth-config.xml" },
+          "event": { "action": "modified" }
+        },
+        {
+          "file": { "path": "/home/teamcity/.BuildServer/config/internal.properties" },
+          "event": { "action": "modified" }
+        }
+      ],
+      "negative": [
+        {
+          "file": { "path": "/opt/TeamCity/conf/server.xml" },
+          "event": { "action": "modified" }
+        }
+      ]
+    }
+  ]
+}
