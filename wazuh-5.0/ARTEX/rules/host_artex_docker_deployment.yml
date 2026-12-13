@@ -1,0 +1,36 @@
+title: ARTEX Infrastructure - Docker Deployment of Containerized Framework
+id: 7db2eeca-600b-4cd0-9ddc-0ac299a2e1bc
+name: host_artex_docker_deployment
+status: experimental
+description: |
+    Detects container runtime invocations (docker, docker-compose, podman) instantiating ARTEX
+    containers (artex-global, jiwoochris/artex, compose up ... artex) or exposing default management ports (8787, 8788).
+    Note: Plain `docker compose up -d` inside a project directory omits image names on the CLI; monitor FIM artifacts alongside.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/11/28
+tags:
+    - attack.execution
+    - attack.t1610
+    - attack.resource_development
+    - attack.t1588.002
+    - ckc.installation
+    - artex
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_runtime:
+        process.executable|endswith:
+            - '/docker'
+            - '/docker-compose'
+            - '/podman'
+    selection_image:
+        process.command_line|re: '(?i)(?:artex-global|artex:latest|jiwoochris/artex|8787:8787|8788:8788|compose\s+up[^\n]*artex)'
+    condition: selection_runtime and selection_image
+falsepositives:
+    - Authorized test environment setups.
+level: high

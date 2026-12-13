@@ -1,0 +1,70 @@
+# NixWarden — ARTEX Detection Suite for Wazuh 5.0 (RC)
+
+Detection and role-separated behavioral correlation suite for **ARTEX** (LLM-driven autonomous offensive and pentest framework, including `jiwoochris/artex-global`) built natively for **Wazuh 5.0 (Sigma YAML / Wazuh Common Schema - WCS)**.
+
+> [!NOTE]
+> Looking for Wazuh 4.14 XML rules? See [`ARTEX/`](../../ARTEX/README.md).
+
+---
+
+## 1. Rule Catalog & 4.14 Mapping Matrix (Role-Separated)
+
+### Atomic Sigma Rules (`wazuh-5.0/ARTEX/rules/`)
+
+| 4.x SID | Role | Wazuh 5.0 File | Sigma UUID | Kill Chain Phase | MITRE ATT&CK | Level |
+| :---: | :---: | :--- | :--- | :--- | :--- | :---: |
+| `100251` | Victim | `recon_artex_user_agents.yml` | `deb14d4b-...` | `ckc.reconnaissance` | `T1595`, `T1071` | High |
+| `100252` | Victim | `recon_artex_probe_artifacts.yml` | `edd2ac58-...` | `ckc.reconnaissance` | `T1595`, `T1190` | High |
+| `100261` | Victim | `recon_artex_go_client_fuzzing.yml` | `306adb0f-...` | `ckc.reconnaissance` | `T1595` | Low |
+| `100262` | Victim | `actions_artex_victim_web_shell_exec.yml` | `7e2b41db-...` | `ckc.exploitation` | `T1059`, `T1190` | High |
+| `100263` | Victim | `install_artex_victim_webroot_fim.yml` | `d7aa5cab-...` | `ckc.installation` | `T1505`, `T1190` | High |
+| `100254` | Operator | `c2_artex_exposed_console.yml` | `d58a471c-...` | `ckc.command_and_control` | `T1071`, `T1190` | High |
+| `100255` | Operator | `host_artex_binary_execution.yml` | `ee9d6ddb-...` | `ckc.exploitation` | `T1059`, `T1588` | High |
+| `100256` | Operator | `host_artex_docker_deployment.yml` | `7db2eeca-...` | `ckc.installation` | `T1610`, `T1588` | High |
+| `100257` | Operator | `host_artex_worker_automation.yml` | `d5842d33-...` | `ckc.exploitation` | `T1595`, `T1059` | Medium |
+| `100259` | Operator | `install_artex_filesystem_artifacts.yml` | `d2ef1927-...` | `ckc.installation` | `T1074`, `T1588` | High |
+
+### Sigma Correlation Rules (`wazuh-5.0/ARTEX/correlations/`)
+
+| 4.x SID | Role | Correlation File | Type | Window | Group By | Level |
+| :---: | :---: | :--- | :---: | :---: | :--- | :---: |
+| `100253`, `100265`, `100266` | Victim | `recon_artex_burst_probing.yml` | `event_count` ($\ge 15$) | 30s | `source.ip` | High |
+| `100260` | Victim | `correlation_artex_victim_compromise.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
+| `100258` | Operator | `correlation_artex_agentic_surge.yml` | `event_count` ($\ge 5$) | 30s | `host.name` | High |
+| `100264` | Operator | `correlation_artex_operator_killchain.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
+
+---
+
+## 2. WCS Field Mapping
+
+| Field Name | Purpose |
+| :--- | :--- |
+| `user_agent.original` | Detects `norma/0.4`, `Mozilla/5.0 (ARTEX)`, `spa-api-recon`, and `Go-http-client` |
+| `url.path` / `message` | Captures `artex-probe-*`, `X-Artex-Auth`, and `/api/health` |
+| `destination.port` | Identifies management/proxy consoles on `8787`, `8788`, `8790` |
+| `process.executable` / `process.command_line` | Tracks ARTEX binaries, Docker/Compose launches, headless Playwright workers, and offensive recon tools (`nmap`, `nuclei`, `ffuf`, `sqlmap`, `subfinder`, `httpx`, `katana`) |
+| `user.effective.id` | Tracks web-service user (`33`, `48`, `82`) shell/tool spawning on victim web servers |
+| `file.path` / `event.action` | Monitors `artex.db`, `.artex_sessions`, `/cmd-output/output-*`, `/artex*/drafts/*`, `artex-db-*.sql.gz`, and victim webroot drops via FIM |
+
+---
+
+## 3. Deployment via Wazuh 5.0 API
+
+```bash
+WAZUH_API="https://wazuh-manager.example.com:55000"
+TOKEN="YOUR_AUTH_BEARER_TOKEN"
+
+for rule in wazuh-5.0/ARTEX/rules/*.yml; do
+  curl -k -X POST "$WAZUH_API/api/v1/content/rules" \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/yaml" \
+    --data-binary "@$rule"
+done
+
+for corr in wazuh-5.0/ARTEX/correlations/*.yml; do
+  curl -k -X POST "$WAZUH_API/api/v1/content/correlations" \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/yaml" \
+    --data-binary "@$corr"
+done
+```

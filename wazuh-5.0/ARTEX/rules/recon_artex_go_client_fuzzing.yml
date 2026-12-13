@@ -1,0 +1,32 @@
+title: ARTEX Inbound Reconnaissance - Automated Go HTTP Client Scanning
+id: 306adb0f-d61a-44f8-9e14-3e6095c50c15
+name: recon_artex_go_client_fuzzing
+status: experimental
+description: |
+    Detects automated reconnaissance and directory fuzzing utilizing Go HTTP Client user-agents
+    targeting non-existent or restricted endpoints (HTTP 400, 403, 404), typical of ARTEX worker enumeration.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/11/28
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - ckc.reconnaissance
+    - artex
+logsource:
+    category: webserver
+detection:
+    selection_ua:
+        user_agent.original|startswith: 'Go-http-client'
+    selection_status:
+        http.response.status_code:
+            - 400
+            - 403
+            - 404
+    condition: selection_ua and selection_status
+falsepositives:
+    - Legitimate Go-based monitoring tools or microservice communication with broken endpoints.
+level: low

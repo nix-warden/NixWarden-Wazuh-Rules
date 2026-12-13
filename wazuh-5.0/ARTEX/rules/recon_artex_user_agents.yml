@@ -1,0 +1,35 @@
+title: ARTEX Inbound Reconnaissance - Autonomous Agent User-Agent
+id: deb14d4b-6a86-4132-8b1f-006335fb0e81
+name: recon_artex_user_agents
+status: experimental
+description: |
+    Detects inbound HTTP requests originating from known User-Agent strings associated with the ARTEX
+    autonomous penetration testing and agentic attack framework (norma/0.4, Mozilla/5.0 (ARTEX), spa-api-recon).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+    - https://github.com/jiwoochris/artex-global
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/11/28
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.command_and_control
+    - attack.t1071.001
+    - ckc.reconnaissance
+    - artex
+logsource:
+    category: webserver
+detection:
+    selection:
+        user_agent.original|contains:
+            - 'norma/0.4'
+            - 'Mozilla/5.0 (ARTEX)'
+            - 'Mozilla/5.0 (spa-api-recon)'
+            - 'artex-enrich/1.0'
+            - 'spa-api-recon spider'
+    condition: selection
+falsepositives:
+    - Legitimate penetration testing engagements utilizing unmasked ARTEX frameworks.
+level: high

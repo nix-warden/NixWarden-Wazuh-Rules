@@ -1,0 +1,39 @@
+title: ARTEX C2 - Interaction with Exposed Web Console or Management API
+id: d58a471c-dfd8-424a-a753-7861376830d0
+name: c2_artex_exposed_console
+status: experimental
+description: |
+    Detects inbound requests or traffic targeting exposed ARTEX web console dashboards
+    or unauthenticated status endpoints (/api/health, /api/sessions/active) on default ports (8787, 8788, 8790).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/11/28
+tags:
+    - attack.command_and_control
+    - attack.t1071.001
+    - attack.initial_access
+    - attack.t1190
+    - ckc.command_and_control
+    - artex
+logsource:
+    category: webserver
+detection:
+    selection_path:
+        url.path|contains:
+            - '/api/health'
+            - '/api/sessions/active'
+            - '/console/login'
+    selection_port:
+        destination.port:
+            - 8787
+            - 8788
+            - 8790
+    selection_header:
+        message|contains: 'X-Artex-Auth'
+    condition: (selection_path and selection_port) or selection_header
+falsepositives:
+    - Authorized administrative access to local ARTEX lab setups.
+level: high

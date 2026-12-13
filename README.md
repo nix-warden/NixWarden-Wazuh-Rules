@@ -16,6 +16,7 @@ To prevent `Wazuh-Manager` service failures due to duplicate Rule IDs, this repo
     - **100,030 - 100,100:** Reserved for **Custom AWS rules**
     - **100,101 - 100,150:** Reserved for **Containers & CI/CD rules** (Docker, Podman, Jenkins)
     - **100,200 - 100,250:** Reserved for **Web Application Security & CVE Exploits** (PHP2Shell, Apache, Nginx)
+    - **100,251 - 100,299:** Reserved for **AI & Agentic Offensive Frameworks** (ARTEX)
 - **200,000+:** Reserved for custom/local overrides and enterprise extensions.
 
 ### Out-of-the-Box Exceptions (> 100,000)
@@ -35,6 +36,16 @@ Wazuh strictly mandates unique Rule IDs across the entire manager instance. If d
 - **Rule Overwriting:** If you want to intentionally override an existing rule rather than define a new one, use the `overwrite="yes"` attribute within the `<rule>` tag.
 
 _Before deploying, always check your `/var/ossec/etc/rules/` directory to ensure no local collisions exist._
+## 📦 Detection Packs
+
+| Pack | Threat / Domain | Wazuh 4.x (XML) | Wazuh 5.0 RC (Sigma / WCS) |
+| :--- | :--- | :--- | :--- |
+| **PHP2Shell** | PHP engine OOM/memory corruption RCE (`CVE-2026-109618`, `CVE-2026-109619`) | [`PHP2Shell/`](PHP2Shell/README.md) (`100200–100215`) | [`wazuh-5.0/PHP2Shell/`](wazuh-5.0/PHP2Shell/README.md) |
+| **ARTEX** | Autonomous LLM pentest & agentic attack platform (`artex-global`, `FLASH-20261113-001`) | [`ARTEX/`](ARTEX/README.md) (`100251–100264`) | [`wazuh-5.0/ARTEX/`](wazuh-5.0/ARTEX/README.md) |
+| **AWS** | Amazon CloudWatch & SSM Agent telemetry | [`AWS/`](AWS/) (`100030–100048`) | — |
+| **Containers** | Docker/containerd ephemeral `veth` noise reduction | [`Containers/`](Containers/) (`100110`) | — |
+| **Wazuh Inventory** | Agent inventory checks | [`Wazuh Inventory/`](Wazuh%20Inventory/) (`200900`) | — |
+
 ## 🚀 Key Features
 
 - **Dual-Engine Architecture (Wazuh 4.x & 5.0):**

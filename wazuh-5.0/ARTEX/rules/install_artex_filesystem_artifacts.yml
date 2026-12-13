@@ -1,0 +1,36 @@
+title: ARTEX Staging - Framework Database or Probe File Drop
+id: d2ef1927-60d2-498a-88fd-18c60e35c4ac
+name: install_artex_filesystem_artifacts
+status: experimental
+description: |
+    Detects creation or modification of ARTEX framework operational artifacts (artex.db, .artex_sessions,
+    artex-probe-[digits], artex-report.json) via Wazuh File Integrity Monitoring (FIM / Syscheck).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/11/28
+tags:
+    - attack.collection
+    - attack.t1074
+    - attack.resource_development
+    - attack.t1588.002
+    - ckc.installation
+    - artex
+logsource:
+    category: file_event
+detection:
+    selection_path:
+        file.path|re: '(?i)(?:/(?:artex-global|\.artex_sessions|artex\.db|artex-probe-\d+|artex-report\.json|artex-db-[^/]+\.sql\.gz)$|/cmd-output/output-[^/]+$|/artex[^/]*/drafts/[^/]+$)'
+    selection_action:
+        event.action:
+            - 'created'
+            - 'modified'
+            - 'file_created'
+            - 'file_modified'
+            - 'added'
+    condition: selection_path and selection_action
+falsepositives:
+    - Authorized lab environment data exports.
+level: high

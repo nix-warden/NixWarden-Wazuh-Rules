@@ -1,0 +1,24 @@
+# NixWarden - Scoped Linux Auditd Rules for ARTEX Detection
+# Deploy to: /etc/audit/rules.d/artex.rules
+# Reload: augenrules --load
+#
+# Scoped to avoid global execve event storms in production while capturing
+# victim web-user post-exploitation, container socket access, and staging drops.
+
+# 1. Victim-side web-service process execution (www-data=33, apache=48, nginx/php-fpm/alpine=82)
+-a always,exit -F arch=b64 -S execve -S execveat -F euid=33 -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve -S execveat -F euid=33 -k audit-wazuh-c
+-a always,exit -F arch=b64 -S execve -S execveat -F euid=48 -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve -S execveat -F euid=48 -k audit-wazuh-c
+-a always,exit -F arch=b64 -S execve -S execveat -F euid=82 -k audit-wazuh-c
+-a always,exit -F arch=b32 -S execve -S execveat -F euid=82 -k audit-wazuh-c
+
+# 2. Optional Operator-host / Jumpbox hunting (interactive users; uncomment on jumpboxes):
+# -a always,exit -F arch=b64 -S execve -S execveat -F auid>=1000 -F auid!=4294967295 -k audit-wazuh-c
+# -a always,exit -F arch=b32 -S execve -S execveat -F auid>=1000 -F auid!=4294967295 -k audit-wazuh-c
+
+# 3. Specific file watches for Docker socket and staging areas
+-w /var/run/docker.sock -p rwxa -k audit-wazuh-c
+-w /opt/ -p wa -k audit-wazuh-c
+-w /tmp/ -p x -k audit-wazuh-c
+-w /dev/shm/ -p x -k audit-wazuh-c

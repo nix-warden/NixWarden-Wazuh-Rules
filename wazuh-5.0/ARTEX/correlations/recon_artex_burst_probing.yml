@@ -1,0 +1,32 @@
+title: ARTEX Recon Surge - High-Frequency Machine-Speed Web Probing
+id: bc2a1525-e14c-489f-9a3f-58d5a46a8b56
+name: recon_artex_burst_probing
+status: experimental
+description: |
+    Correlates high-velocity web probing bursts (15 or more events in 30 seconds from a single source IP)
+    triggered by ARTEX user agents, diagnostic probes, or automated Go HTTP client scanning.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/12/13
+tags:
+    - attack.reconnaissance
+    - attack.t1595
+    - ckc.reconnaissance
+    - artex
+correlation:
+    type: event_count
+    rules:
+        - recon_artex_user_agents
+        - recon_artex_probe_artifacts
+        - recon_artex_go_client_fuzzing
+    group-by:
+        - source.ip
+    timespan: 30s
+    condition:
+        gte: 15
+falsepositives:
+    - Authorized high-concurrency vulnerability scanners or load testing suites.
+level: high

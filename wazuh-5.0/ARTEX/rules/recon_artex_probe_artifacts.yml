@@ -1,0 +1,31 @@
+title: ARTEX Inbound Reconnaissance - Probing Tokens and Header Artifacts
+id: edd2ac58-a5b8-4746-90d0-f2ec182665e8
+name: recon_artex_probe_artifacts
+status: experimental
+description: |
+    Detects HTTP requests containing distinctive ARTEX agentic framework artifacts, such as diagnostic
+    probe parameters (artex-probe-[digits]), session identifiers, or custom headers (X-Artex-Auth, X-Artex-Token).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/11/28
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.initial_access
+    - attack.t1190
+    - ckc.reconnaissance
+    - artex
+logsource:
+    category: webserver
+detection:
+    selection_uri:
+        url.path|re: '(?i)(?:artex-probe-\d+|/\.artex_)'
+    selection_message:
+        message|re: '(?i)(?:X-Artex-Auth|X-Artex-Token|artex-session-id)'
+    condition: selection_uri or selection_message
+falsepositives:
+    - Authorized automated security audits.
+level: high

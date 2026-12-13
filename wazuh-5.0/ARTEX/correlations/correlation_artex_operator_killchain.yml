@@ -1,0 +1,36 @@
+title: ARTEX Confirmed Operator Host - Deployment to Worker Tool Surge or Staging Artifacts
+id: 37ee7658-68b5-442a-a314-9075be8fbc09
+name: correlation_artex_operator_killchain
+status: experimental
+description: |
+    Correlates ARTEX console access, core binary execution, or container deployment with subsequent
+    machine-speed worker tool surges or framework state/output drops on the same host within 15 minutes.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/13
+modified: 2026/12/13
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.t1610
+    - attack.collection
+    - attack.t1074
+    - ckc.actions_on_objectives
+    - artex
+correlation:
+    type: temporal
+    rules:
+        - c2_artex_exposed_console
+        - host_artex_binary_execution
+        - host_artex_docker_deployment
+        - correlation_artex_agentic_surge
+        - install_artex_filesystem_artifacts
+    group-by:
+        - host.name
+    timespan: 15m
+    condition: '(c2_artex_exposed_console or host_artex_binary_execution or host_artex_docker_deployment) and (correlation_artex_agentic_surge or install_artex_filesystem_artifacts)'
+falsepositives:
+    - Authorized red-team jumpboxes running ARTEX during active assessments.
+level: critical

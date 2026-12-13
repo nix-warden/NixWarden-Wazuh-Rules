@@ -1,0 +1,223 @@
+<!--
+  NixWarden - Wazuh Ruleset
+  Category: AI / Agentic Offensive Frameworks & APT Tools
+  Threat: ARTEX (Autonomous LLM Penetration Testing & C2 Platform)
+  Forks & Aliases: jiwoochris/artex-global, Autumn-27/artex, Agentic Attack Frameworks
+
+  References & Intelligence:
+    - SOC Prime: https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - ThreatDefence: https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+    - ThreatDefence Repo: ThreatDefence/agentic-attack-detections
+    - GitHub Fork: https://github.com/jiwoochris/artex-global
+    - FBI FLASH Advisory: FLASH-20261113-001 (Weaponized LLM Multi-Agent Intrusion Framework)
+
+  MITRE ATT&CK:
+    - T1595 (Active Scanning)
+    - T1190 (Exploit Public-Facing Application)
+    - T1071 (Application Layer Protocol)
+    - T1059 (Command and Scripting Interpreter)
+    - T1505 (Server Software Component)
+    - T1610 (Deploy Container)
+    - T1588 (Obtain Capabilities)
+    - T1074 (Data Staged)
+
+  Architecture Note (Victim vs. Operator Split):
+  Rules strictly separate two distinct telemetry roles:
+    - Victim Web Server Chain (100251-100253, 100261-100263 -> 100260):
+      Inbound agentic recon bursts correlated with web-user shell/tool execution or webroot drops.
+    - Operator / Jumpbox Chain (100254-100259 -> 100264):
+      Exposed console access, ARTEX binary/container deployment, offensive worker bursts, and artifacts.
+  Note: In Wazuh 4.x, cross-source <if_matched_group> (100260, 100264) evaluates manager-wide across
+  all agents; per-host correlation (group-by host.name) is natively enforced in wazuh-5.0/ARTEX/.
+-->
+<group name="artex,agentic_ai,offensive_framework,attack,">
+
+  <!-- =================================================================== -->
+  <!-- Role A (Victim): Inbound Reconnaissance & Bursts                    -->
+  <!-- =================================================================== -->
+
+  <!-- Reconnaissance: ARTEX Framework Specific User-Agent Signature -->
+  <rule id="100251" level="10">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)(?:norma/0\.4|Mozilla/5\.0 \(ARTEX\)|Mozilla/5\.0 \(spa-api-recon\)|artex-enrich/1\.0|spa-api-recon spider)</regex>
+    <description>ARTEX Agentic Recon: Inbound request from known ARTEX autonomous agent User-Agent</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1071.001</id>
+    </mitre>
+    <group>web,artex_recon,artex_victim_precursor,kill_chain_reconnaissance,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: ARTEX Probe Markers, Tokens, or Custom Auth Headers
+       Note: Custom HTTP headers (X-Artex-Auth, X-Artex-Token, artex-session-id) are only present
+       if Nginx/Apache access logs use a custom log_format that logs request headers. -->
+  <rule id="100252" level="9">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)(?:artex-probe-\d+|X-Artex-Auth|X-Artex-Token|artex-session-id|/\.artex_)</regex>
+    <description>ARTEX Agentic Recon: Request contains ARTEX diagnostic probe markers or auth header artifacts</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web,artex_recon,artex_victim_precursor,kill_chain_reconnaissance,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: Go-http-client Automated Scanning & Directory Fuzzing (Burst feeder only) -->
+  <rule id="100261" level="6">
+    <if_sid>31101, 31104, 31106, 31120, 31122, 31123</if_sid>
+    <match>Go-http-client</match>
+    <description>ARTEX Precursor: Automated Go HTTP client probing non-existent or restricted endpoints</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,artex_recon,kill_chain_reconnaissance,pci_dss_10.6.1,nist_800_53_SI.4,</group>
+  </rule>
+
+  <!-- Reconnaissance Surge: Machine-Speed Burst Probing (15 events in 30s from same IP) -->
+  <rule id="100253" level="12" frequency="15" timeframe="30">
+    <if_matched_sid>100261</if_matched_sid>
+    <same_source_ip />
+    <description>ARTEX Recon Surge: High-frequency machine-speed Go client probing burst from single source IP</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web,artex_burst,artex_victim_precursor,kill_chain_reconnaissance,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- =================================================================== -->
+  <!-- Role A (Victim): Post-Exploitation & Victim Compromise Correlation  -->
+  <!-- =================================================================== -->
+
+  <!-- Victim Post-Exploit: Web Server User Spawning Shell or Transfer Tool -->
+  <rule id="100262" level="10">
+    <if_sid>80792</if_sid>
+    <field name="audit.exe" type="pcre2">/(?:sh|bash|dash|zsh|curl|wget|python3?|perl|nc|ncat|socat)$</field>
+    <regex type="pcre2">\beuid=(?:33|48|82)\b</regex>
+    <description>ARTEX Victim Post-Exploit: Web server user executed shell or network utility</description>
+    <mitre>
+      <id>T1059</id>
+      <id>T1190</id>
+    </mitre>
+    <group>audit,artex_victim_postexploit,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Victim Post-Exploit: Webroot Script or Payload Dropped via FIM -->
+  <rule id="100263" level="10">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)/(?:var/www|srv/www|usr/share/nginx/html)/.*\.(?:php\d?|phtml|jsp|jspx|sh|py|cgi|pl)$</field>
+    <description>ARTEX Victim Post-Exploit: Executable script created or modified in webroot directory</description>
+    <mitre>
+      <id>T1505</id>
+      <id>T1190</id>
+    </mitre>
+    <group>syscheck,artex_victim_postexploit,kill_chain_installation,pci_dss_11.5,gdpr_IV_32.2,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Victim Correlation: Inbound ARTEX Recon Followed by Web-User Shell or Webroot Drop
+       Includes PHP2Shell 100203/100206/100209 in <if_sid> so co-deployed packs do not shadow 100260. -->
+  <rule id="100260" level="14" frequency="2" timeframe="900">
+    <if_sid>100262, 100263, 100203, 100206, 100209</if_sid>
+    <if_matched_group>artex_victim_precursor</if_matched_group>
+    <description>ARTEX Confirmed Victim Compromise: Web-user shell execution or webroot script drop following inbound ARTEX reconnaissance</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059</id>
+      <id>T1505</id>
+    </mitre>
+    <group>artex_victim_compromise,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <!-- =================================================================== -->
+  <!-- Role B (Operator / Jumpbox): C2, Deployment, Workers & Staging      -->
+  <!-- =================================================================== -->
+
+  <!-- C2: Exposed ARTEX Web Console or Unauthenticated API Health Probe
+       Note: ":8787/" and ":8788/" require host/port logging in web access logs. -->
+  <rule id="100254" level="10">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)(?:/api/health\b.*?artex|/api/sessions/active|:8787/|:8788/|/console/login.*?artex)</regex>
+    <description>ARTEX C2: Interaction with exposed ARTEX web console or unauthenticated management API</description>
+    <mitre>
+      <id>T1071.001</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web,artex_c2,artex_operator_deploy,kill_chain_c2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SC.7,tsc_CC6.6,tsc_CC7.3,</group>
+  </rule>
+
+  <!-- Host Telemetry: Execution of Core ARTEX Offensive Binary -->
+  <rule id="100255" level="12">
+    <if_sid>80792</if_sid>
+    <field name="audit.exe" type="pcre2">/(?:artex|artex-server|artex-global|artex_worker)$</field>
+    <description>ARTEX Host Activity: Execution of core ARTEX offensive agent binary</description>
+    <mitre>
+      <id>T1059.004</id>
+      <id>T1588.002</id>
+    </mitre>
+    <group>audit,artex_host,artex_operator_deploy,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Host Telemetry: Container Deployment of ARTEX Framework via Docker/Compose
+       Note: Plain `docker compose up -d` omits image/ports on CLI; rely on FIM 100259 for those runs. -->
+  <rule id="100256" level="11">
+    <if_sid>80792</if_sid>
+    <field name="audit.exe" type="pcre2">/(?:docker|docker-compose|podman)$</field>
+    <regex type="pcre2">(?i)(?:artex-global|artex:latest|jiwoochris/artex|8787:8787|8788:8788|compose\s+up[^\n]*artex)</regex>
+    <description>ARTEX Infrastructure: Docker/Podman deployment of ARTEX containerized framework</description>
+    <mitre>
+      <id>T1610</id>
+      <id>T1588.002</id>
+    </mitre>
+    <group>audit,docker,artex_host,artex_operator_deploy,kill_chain_installation,pci_dss_10.2.2,gdpr_IV_32.2,nist_800_53_CM.7,tsc_CC6.8,</group>
+  </rule>
+
+  <!-- Host Telemetry: Headless Browser Automation or Offensive Recon Tooling Spawned by Worker -->
+  <rule id="100257" level="9">
+    <if_sid>80792</if_sid>
+    <regex type="pcre2">(?is)(?:exe="[^"]*/(?:node|playwright|chromium|google-chrome)"[\s\S]*?(?:--headless|playwright|artex|--remote-debugging-port)|exe="[^"]*/(?:nmap|nuclei|ffuf|sqlmap|subfinder|httpx|katana)")</regex>
+    <description>ARTEX Worker Activity: Headless browser automation or offensive recon tool launched</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>audit,artex_worker,kill_chain_exploitation,pci_dss_10.2.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Agentic Surge: Machine-Speed Burst of Off-the-Shelf Recon/Exploitation Tools on Same Host -->
+  <rule id="100258" level="13" frequency="5" timeframe="30">
+    <if_matched_sid>100257</if_matched_sid>
+    <same_location />
+    <description>ARTEX Agentic Attack Surge: Rapid automated bursts of worker tasks executed within 30s</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>audit,artex_burst,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Staging: ARTEX Session DB, Working Graph, Output Logs, or DB Dump Artifacts Created -->
+  <rule id="100259" level="10">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)(?:/(?:artex-global|\.artex_sessions|artex\.db|artex-probe-\d+|artex-report\.json|artex-db-[^/]+\.sql\.gz)$|/cmd-output/output-[^/]+$|/artex[^/]*/drafts/[^/]+$)</field>
+    <description>ARTEX Staging: Framework state database, session cache, or output artifact dropped on host</description>
+    <mitre>
+      <id>T1074</id>
+      <id>T1588.002</id>
+    </mitre>
+    <group>syscheck,artex_host,kill_chain_installation,pci_dss_11.5,gdpr_IV_32.2,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Operator Correlation: ARTEX Console/Binary/Container Followed by Tool Surge or Staging Artifacts -->
+  <rule id="100264" level="14" frequency="2" timeframe="900">
+    <if_sid>100258, 100259</if_sid>
+    <if_matched_group>artex_operator_deploy</if_matched_group>
+    <description>ARTEX Confirmed Operator Host: Worker tool surge or framework artifact staging following ARTEX deployment</description>
+    <mitre>
+      <id>T1059</id>
+      <id>T1610</id>
+      <id>T1074</id>
+    </mitre>
+    <group>artex_operator_compromise,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+</group>

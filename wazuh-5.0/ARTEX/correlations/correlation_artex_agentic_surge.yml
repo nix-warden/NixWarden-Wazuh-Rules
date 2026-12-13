@@ -1,0 +1,32 @@
+title: ARTEX Agentic Attack Surge - Rapid Headless Worker Burst
+id: 009532e0-7046-42ca-babd-12e25b5aeec6
+name: correlation_artex_agentic_surge
+status: experimental
+description: |
+    Correlates machine-speed execution bursts of headless browsers and web automation workers
+    (5 or more executions in 30 seconds on the same host), characteristic of the ARTEX Planner/Worker loop.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/12/13
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.reconnaissance
+    - attack.t1595
+    - ckc.exploitation
+    - artex
+correlation:
+    type: event_count
+    rules:
+        - host_artex_worker_automation
+    group-by:
+        - host.name
+    timespan: 30s
+    condition:
+        gte: 5
+falsepositives:
+    - Parallelized CI/CD end-to-end browser test runners (Playwright/Cypress suites).
+level: high

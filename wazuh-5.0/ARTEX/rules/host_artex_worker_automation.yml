@@ -1,0 +1,51 @@
+title: ARTEX Worker Activity - Headless Browser or Offensive Tool Execution
+id: d5842d33-9f5f-4592-882e-16d8944beb26
+name: host_artex_worker_automation
+status: experimental
+description: |
+    Detects headless web browser automation binaries (node, playwright, chromium, chrome)
+    or classic offensive recon/exploitation tools (nmap, nuclei, ffuf, sqlmap, subfinder, httpx, katana)
+    launched by ARTEX worker agents.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/12/13
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.execution
+    - attack.t1059.004
+    - ckc.exploitation
+    - artex
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_browser:
+        process.executable|endswith:
+            - '/node'
+            - '/playwright'
+            - '/chromium'
+            - '/google-chrome'
+            - '/chrome'
+    selection_args:
+        process.command_line|contains:
+            - '--headless'
+            - 'playwright'
+            - 'artex'
+            - '--remote-debugging-port'
+    selection_offensive_tools:
+        process.executable|endswith:
+            - '/nmap'
+            - '/nuclei'
+            - '/ffuf'
+            - '/sqlmap'
+            - '/subfinder'
+            - '/httpx'
+            - '/katana'
+    condition: (selection_browser and selection_args) or selection_offensive_tools
+falsepositives:
+    - Legitimate QA automation suites (Cypress, Puppeteer, Selenium) or authorized vulnerability scans from designated jumpboxes.
+level: medium

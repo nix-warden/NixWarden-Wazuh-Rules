@@ -1,0 +1,42 @@
+title: ARTEX Host Activity - Execution of Core Offensive Agent Binary
+id: ee9d6ddb-aac1-4c24-8c37-10294188f875
+name: host_artex_binary_execution
+status: experimental
+description: |
+    Detects process execution of core ARTEX offensive agent binaries (artex, artex-server, artex-global, artex_worker)
+    or CLI invocations carrying explicit ARTEX configuration tokens. Note: Linux auditd execve telemetry captures CLI
+    arguments only, not inherited process environment variables unless surfaced via eBPF/application logs.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+    - https://github.com/jiwoochris/artex-global
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/11/28
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.resource_development
+    - attack.t1588.002
+    - ckc.exploitation
+    - artex
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_exe:
+        process.executable|endswith:
+            - '/artex'
+            - '/artex-server'
+            - '/artex-global'
+            - '/artex_worker'
+    selection_cmd:
+        process.command_line|contains:
+            - 'ARTEX_SETUP_TOKEN'
+            - 'ARTEX_ADMIN_PASSWORD'
+            - 'ARTEX_TARGET_USER_AGENT'
+            - 'artex-global'
+    condition: selection_exe or selection_cmd
+falsepositives:
+    - Authorized security testing team testing on designated jump boxes.
+level: high

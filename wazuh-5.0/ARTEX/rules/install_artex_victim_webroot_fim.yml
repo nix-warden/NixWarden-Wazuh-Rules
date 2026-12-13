@@ -1,0 +1,36 @@
+title: ARTEX Victim Post-Exploit - Webroot Executable Script Drop
+id: d7aa5cab-172e-4252-8e4e-a7df139fca25
+name: install_artex_victim_webroot_fim
+status: experimental
+description: |
+    Detects creation or modification of executable web scripts or shells inside Linux webroot
+    directories (/var/www, /srv/www, /usr/share/nginx/html) via Wazuh File Integrity Monitoring (FIM).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/13
+modified: 2026/12/13
+tags:
+    - attack.persistence
+    - attack.t1505
+    - attack.initial_access
+    - attack.t1190
+    - ckc.installation
+    - artex
+logsource:
+    category: file_event
+detection:
+    selection_path:
+        file.path|re: '(?i)/(?:var/www|srv/www|usr/share/nginx/html)/.*\.(?:php\d?|phtml|jsp|jspx|sh|py|cgi|pl)$'
+    selection_action:
+        event.action:
+            - 'created'
+            - 'modified'
+            - 'file_created'
+            - 'file_modified'
+            - 'added'
+    condition: selection_path and selection_action
+falsepositives:
+    - Authorized application deployments outside change windows or CMS plugin updates.
+level: high

@@ -1,0 +1,37 @@
+title: ARTEX Confirmed Victim Compromise - Inbound Recon to Web-User Shell or Drop
+id: b138536e-11fa-492d-affc-8b185f01f5c2
+name: correlation_artex_victim_compromise
+status: experimental
+description: |
+    Correlates inbound ARTEX reconnaissance or high-frequency probing bursts with web-user shell/tool
+    execution or webroot executable drops on the same victim host within 15 minutes.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/11/28
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - attack.execution
+    - attack.t1059
+    - attack.persistence
+    - attack.t1505
+    - ckc.actions_on_objectives
+    - artex
+correlation:
+    type: temporal
+    rules:
+        - recon_artex_user_agents
+        - recon_artex_probe_artifacts
+        - recon_artex_burst_probing
+        - actions_artex_victim_web_shell_exec
+        - install_artex_victim_webroot_fim
+    group-by:
+        - host.name
+    timespan: 15m
+    condition: '(recon_artex_user_agents or recon_artex_probe_artifacts or recon_artex_burst_probing) and (actions_artex_victim_web_shell_exec or install_artex_victim_webroot_fim)'
+falsepositives:
+    - Authorized penetration testing simulations executing web-shell payloads on staging servers.
+level: critical
