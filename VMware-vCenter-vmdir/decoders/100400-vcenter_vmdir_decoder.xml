@@ -41,11 +41,16 @@
   <order>user</order>
 </decoder>
 
-<!-- 3. Local /var/log/vmware/vapi/endpoint/endpoint-access.log (via <out_format>vcenter-endpoint-access: $(log)</out_format>)
-     Matched via prematch instead of <parent>web-accesslog</parent> to bypass stock 0375-web-accesslog_decoders.xml. -->
+<!-- 3. Local /var/log/vmware/vapi/endpoint/endpoint-access.log (via <out_format>$(timestamp) $(hostname) vcenter-endpoint-access: $(log)</out_format>)
+     Matched via <program_name> (evaluated before prematch-based stock 0375-web-accesslog_decoders.xml). -->
 <decoder name="vcenter-endpoint-access">
   <type>web-log</type>
-  <prematch type="pcre2">^vcenter-endpoint-access:\s</prematch>
+  <program_name>^vcenter-endpoint-access$</program_name>
+</decoder>
+
+<decoder name="vcenter-endpoint-access">
+  <parent>vcenter-endpoint-access</parent>
+  <type>web-log</type>
   <regex type="pcre2">\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|(?:\s*[0-9a-fA-F-]+\s*\|)?\s*(\d{1,3}(?:\.\d{1,3}){3})\s+\S+\s+\S+\s+\[[^\]]+\]\s+"(\S+)\s+(\S+)\s+HTTP/[^"]+"\s+(\d{3})</regex>
   <order>srcip, protocol, url, id</order>
 </decoder>
