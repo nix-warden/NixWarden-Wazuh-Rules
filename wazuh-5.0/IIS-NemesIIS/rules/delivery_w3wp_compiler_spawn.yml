@@ -1,0 +1,32 @@
+title: IIS Worker Process Spawned .NET Compiler (vbc.exe / csc.exe)
+id: a5b27b31-58be-45e7-b38f-1b018a2c45d4
+name: delivery_w3wp_compiler_spawn
+status: experimental
+description: |
+    Detects w3wp.exe spawning the VB.NET or C# command-line compiler (vbc.exe or csc.exe)
+    via native Windows Event ID 4688, serving as a delivery signal for NemesIIS dynamic compilation.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.execution
+    - attack.t1059
+    - ckc.delivery
+    - iis_nemesiis
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        process.parent.executable|endswith: '\w3wp.exe'
+        process.executable|endswith:
+            - '\vbc.exe'
+            - '\csc.exe'
+            - '\VBCSCompiler.exe'
+            - '\cvtres.exe'
+    condition: selection
+falsepositives:
+    - Legitimate first-hit ASP.NET dynamic page compilation after IIS application pool recycle or deployment.
+level: low

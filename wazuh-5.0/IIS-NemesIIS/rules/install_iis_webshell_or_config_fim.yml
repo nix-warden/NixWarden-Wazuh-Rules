@@ -1,0 +1,38 @@
+title: IIS Installation - ASP.NET Script, Binary, or web.config Changed in Web Root
+id: 4874fba1-61b7-44db-bc67-395ea6fd51b8
+name: install_iis_webshell_or_config_fim
+status: experimental
+description: |
+    Detects creation or modification of ASP.NET web shells or web.config globally (excluding
+    Temporary ASP.NET Files), or compiled binaries (.dll/.exe) inside IIS web directories
+    via Wazuh File Integrity Monitoring (FIM / Syscheck).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-105519
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.persistence
+    - attack.t1505
+    - ckc.installation
+    - iis_nemesiis
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_path:
+        file.path|re: '(?i)(?:\.(?:aspx?|ashx|asmx|ascx|cshtml|vbhtml)|(?:\\+|/)web\.config|(?:inetpub|wwwroot|webroot|webapps)[^\n]*\.(?:dll|exe))$'
+    selection_action:
+        event.action:
+            - 'created'
+            - 'modified'
+            - 'file_created'
+            - 'file_modified'
+            - 'added'
+    filter_system_dirs:
+        file.path|re: '(?i)(?:Temporary ASP\.NET Files|\\+Windows\\+|\\+Program Files(?: \(x86\))?\\+)'
+    condition: selection_path and selection_action and not filter_system_dirs
+falsepositives:
+    - Scheduled CI/CD web application deployments or manual web.config maintenance.
+level: high

@@ -1,0 +1,53 @@
+title: IIS Worker or Compiler Spawned Discovery Utility
+id: ae2e7470-f1fe-4a9f-a49c-03a3f4075738
+name: actions_w3wp_discovery_spawn
+status: experimental
+description: |
+    Detects IIS worker processes (w3wp.exe) or .NET compilers (vbc.exe, csc.exe) spawning
+    native Windows host and network discovery utilities via Windows Event ID 4688.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-105519
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.execution
+    - attack.t1059
+    - ckc.actions_on_objectives
+    - iis_nemesiis
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        process.parent.executable|endswith:
+            - '\w3wp.exe'
+            - '\vbc.exe'
+            - '\csc.exe'
+            - '\VBCSCompiler.exe'
+            - '\cvtres.exe'
+    selection_child_binary:
+        process.executable|endswith:
+            - '\whoami.exe'
+            - '\hostname.exe'
+            - '\ipconfig.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\nltest.exe'
+            - '\tasklist.exe'
+            - '\netstat.exe'
+            - '\systeminfo.exe'
+            - '\route.exe'
+            - '\quser.exe'
+            - '\arp.exe'
+    selection_shell_child:
+        process.executable|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        process.command_line|re: '(?i)\b(?:whoami|hostname|ipconfig|nltest|net1?\s+(?:user|localgroup|group|view|share)|tasklist|netstat|systeminfo|quser|arp\s+-a)\b'
+    condition: selection_parent and (selection_child_binary or selection_shell_child)
+falsepositives:
+    - Custom diagnostic web pages running host telemetry commands.
+level: high

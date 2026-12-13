@@ -1,0 +1,31 @@
+title: IIS2bleed Precursor - HTTP 206 Partial Content on Small Static Asset
+id: f4a167eb-8ba4-4fa0-9bce-a6d92004daeb
+name: delivery_iis_range_206_precursor
+status: experimental
+description: |
+    Detects HTTP 206 Partial Content responses on small static or cached IIS assets (.ico, .css, .js, .htm, .html, .png, .svg, /)
+    as a Stage-1 triage signal for HTTP.sys out-of-bounds read probing (IIS2bleed / CVE-2026-145705).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-145705
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - iis_nemesiis
+logsource:
+    category: webserver
+    product: windows
+detection:
+    selection_status:
+        http.response.status_code: 206
+    selection_path:
+        url.path|re: '(?i)(?:\.(?:ico|css|js|htm|html|png|svg|gif|jpe?g|txt|xml|json)\b|^/$)'
+    filter_media_or_archives:
+        url.path|re: '(?i)\.(?:mp4|mkv|avi|mov|webm|mp3|wav|zip|gz|tar|7z|rar|iso|pdf|msi|exe|cab|whl|pkg)\b'
+    condition: selection_status and selection_path and not filter_media_or_archives
+falsepositives:
+    - Legitimate byte-range pre-fetching of static web assets by proxies, browsers, or CDNs.
+level: low

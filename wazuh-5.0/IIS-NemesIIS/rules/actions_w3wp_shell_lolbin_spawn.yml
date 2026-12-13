@@ -1,0 +1,47 @@
+title: IIS Worker or Compiler Spawned Shell or LOLBin
+id: c392bf68-0136-4032-afc9-1a7165cd3103
+name: actions_w3wp_shell_lolbin_spawn
+status: experimental
+description: |
+    Detects IIS worker processes (w3wp.exe) or .NET compilers (vbc.exe, csc.exe) spawning
+    command shells, script engines, or living-off-the-land binaries via Windows Event ID 4688.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-105519
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-145705
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.execution
+    - attack.t1059
+    - ckc.actions_on_objectives
+    - iis_nemesiis
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        process.parent.executable|endswith:
+            - '\w3wp.exe'
+            - '\vbc.exe'
+            - '\csc.exe'
+            - '\VBCSCompiler.exe'
+            - '\cvtres.exe'
+    selection_child:
+        process.executable|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\mshta.exe'
+            - '\certutil.exe'
+            - '\bitsadmin.exe'
+            - '\curl.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+    condition: selection_parent and selection_child
+falsepositives:
+    - Legacy IIS applications explicitly designed to invoke external batch or PowerShell helpers.
+level: high
