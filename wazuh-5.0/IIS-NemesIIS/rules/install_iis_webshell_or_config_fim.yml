@@ -20,7 +20,7 @@ logsource:
     product: windows
 detection:
     selection_path:
-        file.path|re: '(?i)(?:\\+|/)inetpub(?:\\+|/).*?(?:\.(?:aspx?|ashx|asmx|ascx|cshtml|vbhtml|dll|exe)|web\.config)$'
+        file.path|re: '(?i)(?:\.(?:aspx?|ashx|asmx|ascx|cshtml|vbhtml|dll|exe)|(?:\\+|/)web\.config)$'
     selection_action:
         event.action:
             - 'created'
@@ -28,7 +28,9 @@ detection:
             - 'file_created'
             - 'file_modified'
             - 'added'
-    condition: selection_path and selection_action
+    filter_temp_aspnet:
+        file.path|contains: 'Temporary ASP.NET Files'
+    condition: selection_path and selection_action and not filter_temp_aspnet
 falsepositives:
     - Scheduled CI/CD web application deployments or manual web.config maintenance.
 level: high

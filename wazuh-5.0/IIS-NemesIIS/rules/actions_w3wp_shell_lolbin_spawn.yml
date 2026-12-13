@@ -25,6 +25,8 @@ detection:
             - '\w3wp.exe'
             - '\vbc.exe'
             - '\csc.exe'
+            - '\VBCSCompiler.exe'
+            - '\cvtres.exe'
     selection_child:
         process.executable|endswith:
             - '\cmd.exe'

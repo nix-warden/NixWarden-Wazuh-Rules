@@ -20,10 +20,10 @@ Detection and correlation suite for **NemesIIS (`CVE-2026-142748`)**, **IIS Path
 | `100226` | `delivery_aspnet_viewstate_failure.yml` | `36328768-...` | `ckc.delivery` | `T1190` | Medium |
 | `100228` | `exploit_aspnet_compile_exception.yml` | `d6d0b568-...` | `ckc.exploitation` | `T1190` | Medium |
 | `100229` | `install_iis_webshell_or_config_fim.yml` | `4874fba1-...` | `ckc.installation` | `T1505` | High |
-| `100231` | `delivery_w3wp_compiler_spawn.yml` | `a5b27b31-...` | `ckc.delivery` | `T1059` | Low |
+| `100231`, `100237` | `delivery_w3wp_compiler_spawn.yml` | `a5b27b31-...` | `ckc.delivery` | `T1059` | Low |
 | `100233` | `actions_w3wp_shell_lolbin_spawn.yml` | `c392bf68-...` | `ckc.actions_on_objectives` | `T1059` | High |
 | `100234` | `actions_w3wp_metadata_or_machinekey_access.yml` | `6dd69d0a-...` | `ckc.actions_on_objectives` | `T1059` | Critical |
-| `100235` | `actions_w3wp_discovery_spawn.yml` | `ae2e7470-...` | `ckc.actions_on_objectives` | `T1059` | High |
+| `100235`, `100238` | `actions_w3wp_discovery_spawn.yml` | `ae2e7470-...` | `ckc.actions_on_objectives` | `T1059` | High |
 
 ### Sigma Correlation Rules (`wazuh-5.0/IIS-NemesIIS/correlations/`)
 
@@ -32,9 +32,9 @@ Detection and correlation suite for **NemesIIS (`CVE-2026-142748`)**, **IIS Path
 | `100223` | `recon_iis2bleed_range_burst.yml` | `event_count` ($\ge 15$) | 30s | `source.ip` | Medium |
 | `100225` | `exploit_iis_post_500_burst.yml` | `event_count` ($\ge 5$) | 60s | `source.ip` | High |
 | `100227` | `exploit_aspnet_viewstate_burst.yml` | `event_count` ($\ge 5$) | 120s | `host.name` | High |
-| `100232` | `correlation_exploit_to_compiler_spawn.yml` | `temporal` | 5m | `host.name` | Critical |
-| `100230` | `correlation_exploit_to_webshell_install.yml` | `temporal` | 10m | `host.name` | Critical |
-| `100236` | `correlation_exploit_to_w3wp_execution.yml` | `temporal` | 15m | `host.name` | Critical |
+| `100232` | `correlation_exploit_to_compiler_spawn.yml` | `temporal_extended` | 5m | `host.name` | Critical |
+| `100230` | `correlation_exploit_to_webshell_install.yml` | `temporal_extended` | 10m | `host.name` | Critical |
+| `100236` | `correlation_exploit_to_w3wp_execution.yml` | `temporal_extended` | 15m | `host.name` | Critical |
 | *New* | `correlation_iis_full_killchain.yml` | `temporal_ordered` | 30m | `host.name` | Critical |
 
 ---
@@ -52,9 +52,12 @@ Detection and correlation suite for **NemesIIS (`CVE-2026-142748`)**, **IIS Path
 
 ---
 
-## 3. Deployment via Wazuh 5.0 API
+## 3. Deployment via Wazuh 5.0 (RC)
+
+Sigma detection rules and findings run on the **Wazuh Indexer / Ruleset Management / Security Analytics** layer (`wazuh-findings-v5-*`), where temporal correlations can be imported or mapped to Security Analytics correlation rules / OpenSearch Alerting bucket monitors. Verify exact RC REST endpoint paths against your running Wazuh 5.0 Dashboard/Indexer build before automating `curl` imports:
 
 ```bash
+# Example (verify endpoint paths against your target 5.0 RC build)
 WAZUH_API="https://wazuh-manager.example.com:55000"
 TOKEN="YOUR_AUTH_BEARER_TOKEN"
 

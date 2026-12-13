@@ -24,6 +24,8 @@ detection:
             - '\w3wp.exe'
             - '\vbc.exe'
             - '\csc.exe'
+            - '\VBCSCompiler.exe'
+            - '\cvtres.exe'
     selection_cmdline:
         process.command_line|contains:
             - '169.254.169.254'

@@ -1,0 +1,14 @@
+<!--
+  NixWarden - Custom Wazuh Child Decoder for IIS W3C HEAD Requests
+  Destination on Manager: /var/ossec/etc/decoders/100220-iis_head_decoder.xml
+  Fixes blind spot in stock 0380-windows_decoders.xml (web-accesslog-iis-default),
+  whose prematch only matches GET and POST requests.
+-->
+<decoder name="web-accesslog-iis-head">
+  <parent>windows-date-format</parent>
+  <type>web-log</type>
+  <use_own_name>true</use_own_name>
+  <prematch offset="after_parent">^\S+ HEAD </prematch>
+  <regex offset="after_parent">^\S+ (\w+) (\S+ \S+) (\S+) \S+ (\S+) (\S+) \.*(\d\d\d) </regex>
+  <order>action, url, srcport, srcip, user_agent, id</order>
+</decoder>

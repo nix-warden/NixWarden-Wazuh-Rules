@@ -13,9 +13,9 @@
 
 | Vulnerability | CVE | CISA KEV | Detection Strategy |
 |---|---|---|---|
-| **NemesIIS** | `CVE-2026-142748` | **Yes** | Crafted ASP.NET dynamic compilation URIs, `HttpCompileException`, `w3wp.exe -> vbc/csc/shell` (`4688`), FIM (`inetpub`) |
-| **IIS Path Equivalence** | `CVE-2026-105519` | **Yes** | Cookieless ASP.NET token + traversal (`/([a-z](...))/../`) in IIS W3C logs + `w3wp.exe` post-exploitation |
-| **IIS2bleed** | `CVE-2026-145705` | **No** | Stage 1: HTTP `206` range-request bursts (`100222`/`100223`). Stage 2: ViewState/`machineKey` abuse (`1309`/`1316`) + `w3wp.exe` RCE |
+| **NemesIIS** | `CVE-2026-142748` | **Yes** | Crafted ASP.NET dynamic compilation URIs (`GET`/`POST`/`HEAD`), `HttpCompileException`, `w3wp.exe -> vbc/csc/VBCSCompiler/shell` (`4688`), FIM web roots |
+| **IIS Path Equivalence** | `CVE-2026-105519` | **Yes** | Cookieless ASP.NET token + path-equivalence tricks (`/([a-z](...))/../`, `/./`, `;`, trailing dots/spaces) in IIS W3C logs + `w3wp.exe` post-exploitation |
+| **IIS2bleed** | `CVE-2026-145705` | **No** | Stage 1: HTTP `206` range-request bursts on small static/cached assets (`100222`/`100223`). Stage 2: ViewState/`machineKey` failures (`1309`/`1316`) + `w3wp.exe` RCE |
 
 ---
 
@@ -27,30 +27,37 @@
    Stock `0955-WEF-baseline_rules.xml` defines rule `67027` (`level="3"`) for `Microsoft-Windows-Security-Auditing` Event ID `4688`. Attaching directly to `60103` gets shadowed by `67027`, so rules `100231`–`100235` inherit from `<if_sid>67027</if_sid>`. *(If you prefer Sysmon Event ID 1, adapt `<if_sid>67027</if_sid>` to `61603` and `parentProcessName`/`newProcessName` to `parentImage`/`image`.)*
 3. **Double-Escaped Windows Backslashes:**
    Wazuh EventChannel and FIM paths may arrive with single (`\`) or double (`\\`) backslashes depending on agent/forwarder settings. All path patterns use `\\+` in PCRE2.
+4. **HTTP `HEAD` Requests in IIS W3C Logs:**
+   Stock `0380-windows_decoders.xml` (`web-accesslog-iis-default`) only matches `GET` and `POST`. Deploy [`decoders/100220-iis_head_decoder.xml`](./decoders/100220-iis_head_decoder.xml) so `HEAD` probes carrying NemesIIS payloads still decode and trigger `100220`.
+5. **Known Blind Spots & 4.x Correlation Scope:**
+   - *IIS2bleed Valid `machineKey` Forgery:* Once an attacker leaks the real `machineKey` via `HTTP.sys` OOB read, a properly signed `__VIEWSTATE` passes MAC verification on the first attempt (`1316` / `4009` only fire during malformed or brute-forced attempts). Monitor `HTTP_RANGE` in IIS W3C custom fields and System Event ID `1001`/`41` (`HTTP.sys` BugCheck `0x3B`) if full `HTTP.sys` visibility is needed.
+   - *Wazuh 4.x Cross-Source Correlation:* Rules `100230`, `100232`, and `100236` use pack-scoped groups (`iis_exploit_precursor`, `iis_compromise_precursor`) with `frequency="2"`. Because `<same_location />` only matches identical log files, 4.x cross-source chains evaluate manager-wide; per-host (`host.name`) isolation is provided natively in [`wazuh-5.0/IIS-NemesIIS/`](../wazuh-5.0/IIS-NemesIIS/README.md).
 
 ---
 
-## Rule Catalog (`100,220 - 100,236`)
+## Rule Catalog (`100,220 - 100,238`)
 
 | Rule ID | Level | Vector / Stage | Description | Kill Chain | MITRE ATT&CK |
 |---|---|---|---|---|---|
-| `100220` | 12 | IIS W3C / Exploit | NemesIIS (`CVE-2026-142748`) dynamic compilation URI | `kill_chain_exploitation` | `T1190` |
-| `100221` | 11 | IIS W3C / Exploit | IIS path equivalence (`CVE-2026-105519`) cookieless bypass | `kill_chain_exploitation` | `T1190` |
-| `100222` | 5 | IIS W3C / Delivery | IIS2bleed (`CVE-2026-145705`) HTTP `206` triage precursor | `kill_chain_delivery` | `T1190` |
+| `100220` | 12 | IIS W3C / Exploit | NemesIIS (`CVE-2026-142748`) dynamic compilation URI (`GET`/`POST`/`HEAD`) | `kill_chain_exploitation` | `T1190` |
+| `100221` | 11 | IIS W3C / Exploit | IIS path equivalence (`CVE-2026-105519`) cookieless/normalization bypass | `kill_chain_exploitation` | `T1190` |
+| `100222` | 5 | IIS W3C / Delivery | IIS2bleed (`CVE-2026-145705`) HTTP `206` triage on small static/cached assets | `kill_chain_delivery` | `T1190` |
 | `100223` | 8 | IIS W3C / Recon | High-frequency HTTP `206` range burst ($\ge 15$ in 30s) | `kill_chain_reconnaissance` | `T1190` |
 | `100224` | 5 | IIS W3C / Delivery | `POST` HTTP `500` on `.aspx` endpoint | `kill_chain_delivery` | `T1190` |
 | `100225` | 9 | IIS W3C / Exploit | Repeated `POST` HTTP `500` on `.aspx` ($\ge 5$ in 60s) | `kill_chain_exploitation` | `T1190` |
 | `100226` | 6 | App Event / Delivery | ASP.NET ViewState MAC / verification failure (`1309`/`1316`) | `kill_chain_delivery` | `T1190` |
 | `100227` | 11 | App Event / Exploit | Repeated ViewState failures on host ($\ge 5$ in 120s, `machineKey` abuse) | `kill_chain_exploitation` | `T1190` |
 | `100228` | 7 | App Event / Exploit | ASP.NET `HttpCompileException` (`1309`/`1310`) | `kill_chain_exploitation` | `T1190` |
-| `100229` | 10 | FIM / Install | Script, binary, or `web.config` created/modified in `inetpub` | `kill_chain_installation` | `T1505` |
-| `100230` | 13 | FIM / Escalation | Web shell or `web.config` changed after exploitation | `kill_chain_installation` | `T1505`, `T1190` |
-| `100231` | 5 | Security `4688` / Delivery | `w3wp.exe` spawned `vbc.exe` or `csc.exe` | `kill_chain_delivery` | `T1059` |
-| `100232` | 13 | Security `4688` / Exploit | `w3wp.exe -> vbc/csc` following exploitation | `kill_chain_exploitation` | `T1190`, `T1059` |
+| `100229` | 10 | FIM / Install | Script, binary, or `web.config` created/modified in IIS web roots | `kill_chain_installation` | `T1505` |
+| `100230` | 13 | FIM / Escalation | Web shell or `web.config` changed after `iis_exploit_precursor` | `kill_chain_installation` | `T1505`, `T1190` |
+| `100231` | 5 | Security `4688` / Delivery | `w3wp.exe` spawned `vbc`, `csc`, `VBCSCompiler`, or `cvtres` | `kill_chain_delivery` | `T1059` |
+| `100237` | 8 | Security `4688` / Delivery | High-priority NemesIIS indicator: `w3wp.exe` spawned `vbc.exe` | `kill_chain_delivery` | `T1059` |
+| `100232` | 13 | Security `4688` / Exploit | `w3wp.exe -> compiler` following `iis_exploit_precursor` | `kill_chain_exploitation` | `T1190`, `T1059` |
 | `100233` | 12 | Security `4688` / Actions | `w3wp.exe` or compiler spawned shell or LOLBin | `kill_chain_actions_on_objectives` | `T1059` |
 | `100234` | 13 | Security `4688` / Actions | `w3wp.exe` child accessing cloud metadata or `web.config`/`machineKey` | `kill_chain_actions_on_objectives` | `T1059` |
-| `100235` | 10 | Security `4688` / Actions | `w3wp.exe` or compiler spawned discovery utility | `kill_chain_actions_on_objectives` | `T1059` |
-| `100236` | 14 | Security `4688` / Escalation | `w3wp.exe` child execution following exploit or web shell drop | `kill_chain_actions_on_objectives` | `T1059`, `T1190` |
+| `100238` | 12 | Security `4688` / Actions | `w3wp.exe` spawned shell running native discovery commands (`commandLine`) | `kill_chain_actions_on_objectives` | `T1059` |
+| `100235` | 10 | Security `4688` / Actions | `w3wp.exe` or compiler directly spawned discovery utility | `kill_chain_actions_on_objectives` | `T1059` |
+| `100236` | 14 | Security `4688` / Escalation | `w3wp.exe` child execution following `iis_compromise_precursor` | `kill_chain_actions_on_objectives` | `T1059`, `T1190` |
 
 ---
 
@@ -65,8 +72,8 @@ On IIS Windows Servers (via GPO or local policy):
 - Enable **Include command line in process creation events** (required for `100234`):
   - GPO: *Computer Configuration -> Administrative Templates -> System -> Audit Process Creation -> Include command line in process creation events = Enabled*.
 
-### 2. Deploy Ruleset & Agent Config
-1. Copy [`100220-iis_nemesiis_suite.xml`](./100220-iis_nemesiis_suite.xml) to `/var/ossec/etc/rules/` on the Wazuh Manager (`chown root:wazuh`, `chmod 640`).
+### 2. Deploy Decoders, Ruleset & Agent Config
+1. Copy [`decoders/100220-iis_head_decoder.xml`](./decoders/100220-iis_head_decoder.xml) to `/var/ossec/etc/decoders/` and [`100220-iis_nemesiis_suite.xml`](./100220-iis_nemesiis_suite.xml) to `/var/ossec/etc/rules/` on the Wazuh Manager (`chown root:wazuh`, `chmod 640`).
 2. Validate syntax and reload:
    ```bash
    /var/ossec/bin/wazuh-analysisd -t

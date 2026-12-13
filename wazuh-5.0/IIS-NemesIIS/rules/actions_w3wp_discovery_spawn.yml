@@ -24,7 +24,9 @@ detection:
             - '\w3wp.exe'
             - '\vbc.exe'
             - '\csc.exe'
-    selection_child:
+            - '\VBCSCompiler.exe'
+            - '\cvtres.exe'
+    selection_child_binary:
         process.executable|endswith:
             - '\whoami.exe'
             - '\hostname.exe'
@@ -38,7 +40,13 @@ detection:
             - '\route.exe'
             - '\quser.exe'
             - '\arp.exe'
-    condition: selection_parent and selection_child
+    selection_shell_child:
+        process.executable|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        process.command_line|re: '(?i)\b(?:whoami|hostname|ipconfig|nltest|net1?\s+(?:user|localgroup|group|view|share)|tasklist|netstat|systeminfo|quser|arp\s+-a)\b'
+    condition: selection_parent and (selection_child_binary or selection_shell_child)
 falsepositives:
     - Custom diagnostic web pages running host telemetry commands.
 level: high

@@ -23,6 +23,8 @@ detection:
         process.executable|endswith:
             - '\vbc.exe'
             - '\csc.exe'
+            - '\VBCSCompiler.exe'
+            - '\cvtres.exe'
     condition: selection
 falsepositives:
     - Legitimate first-hit ASP.NET dynamic page compilation after IIS application pool recycle or deployment.
