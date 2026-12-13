@@ -42,10 +42,10 @@ Enterprise detection suite for **PHP2Shell Remote Code Execution** ([CVE-2026-10
 | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
 | `100204` | `recon_delivery_probing_frequency.yml` | `event_count` | 60s | `source.ip` | Medium | $\ge 3$ delivery anomalies from same IP |
 | `100202` | `exploit_memory_exhaustion_frequency.yml`| `event_count` | 120s | `source.ip` | High | $\ge 5$ memory exhaustions from same IP |
-| `100207` | `correlation_exploit_to_webshell_install.yml` | `temporal` | 10m | `host.name` | Critical | Worker crash/segfault $\to$ Web shell dropped (FIM) |
-| `100210` | `correlation_exploit_to_c2_reverse_shell.yml` | `temporal` | 15m | `host.name` | Critical | Exploit/Drop $\to$ Outbound reverse shell (Auditd) |
-| `100212` | `correlation_exploit_to_webshell_access.yml` | `temporal` | 15m | `host.name` | Critical | Exploit/Drop $\to$ HTTP 200 upload execution |
-| `100208` | `correlation_exploit_to_actions_shell_exec.yml` | `temporal` | 15m | `host.name` | Critical | Exploit/Drop/C2 $\to$ Shell command execution |
+| `100207` | `correlation_exploit_to_webshell_install.yml` | `temporal` (SEP #198) | 10m | `host.name` | Critical | Worker crash/segfault $\to$ Web shell dropped (FIM) |
+| `100210` | `correlation_exploit_to_c2_reverse_shell.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical | Exploit/Drop $\to$ Outbound reverse shell (Auditd) |
+| `100212` | `correlation_exploit_to_webshell_access.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical | Exploit/Drop $\to$ HTTP 200 upload execution |
+| `100208` | `correlation_exploit_to_actions_shell_exec.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical | Exploit/Drop/C2 $\to$ Shell command execution |
 | *New* | `correlation_php2shell_full_killchain.yml` | `temporal_ordered` | 30m | `host.name` | Critical | Complete Kill Chain progression |
 
 ---
@@ -80,7 +80,7 @@ All Sigma rules evaluate directly against normalized fields in the indexer:
 | `message` | `text` | `Allowed memory size of 134217728 bytes exhausted` | PHP-FPM, Syslog, Dmesg |
 | `file.path` | `keyword` | `/var/www/html/uploads/payload.php` | Wazuh FIM (Syscheck) |
 | `event.action` | `keyword` | `created`, `modified`, `file_created` | Wazuh FIM events |
-| `user.effective.id` | `long` | `33` (`www-data`), `48` (`apache`), `82` (`nginx`) | Auditd process execution |
+| `user.effective.id` | `keyword` | `'33'` (`www-data`), `'48'` (`apache`), `'82'` (`nginx`) | Auditd process execution |
 | `user.effective.name` | `keyword` | `www-data`, `apache`, `nginx` | Auditd process execution |
 | `process.executable` | `keyword` | `/usr/bin/nc`, `/bin/bash`, `/usr/bin/python3` | Auditd process execution |
 | `host.name` | `keyword` | `web-prod-01.domain.internal` | Correlation grouping key |
@@ -98,7 +98,8 @@ All Sigma rules evaluate directly against normalized fields in the indexer:
 5. Upload correlation files from `wazuh-5.0/PHP2Shell/correlations/`.
 6. Click **Apply Changes** to hot-reload the indexer detection engine.
 
-### Method B: Via Wazuh 5.0 REST API
+### Deployment Note (Wazuh 5.0 RC)
+Sigma detection rules and findings run on the **Wazuh Indexer / Ruleset Management / Security Analytics** layer (`wazuh-findings-v5-*`), where multi-event/temporal chaining can also be executed via Security Analytics correlation rules or OpenSearch Alerting bucket monitors. Always verify exact RC REST endpoint paths against your running Wazuh 5.0 Dashboard/Indexer API before automating imports.
 ```bash
 # Set your Wazuh 5.0 Manager URL and Token
 WAZUH_API="https://wazuh-manager.example.com:55000"
@@ -151,3 +152,14 @@ sigma check wazuh-5.0/PHP2Shell/correlations/
    - Both events occur on host `webserver` within 10 minutes.
    - **Expectation:** Temporal correlation engine fires `d69b9850-fff9-49cd-bfcb-74a93fe4a7b8` (`correlation_exploit_to_webshell_install.yml`, Level **Critical**).
 
+
+
+---
+
+## 🔗 References & Advisories
+
+- **Wazuh Blog:** [Detecting PHP2Shell remote code execution with Wazuh](https://wazuh.com/blog/detecting-php2shell-remote-code-execution-with-wazuh/)
+- **NVD Vulnerability Entries:**
+  - [CVE-2026-109618](https://nvd.nist.gov/vuln/detail/CVE-2026-109618) — PHP2Shell Remote Code Execution
+  - [CVE-2026-109619](https://nvd.nist.gov/vuln/detail/CVE-2026-109619) — PHP2Shell Remote Code Execution
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)

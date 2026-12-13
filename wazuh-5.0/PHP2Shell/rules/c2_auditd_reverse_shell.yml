@@ -1,5 +1,6 @@
 title: PHP2Shell C2 - Outbound Network or Reverse Shell Utility Spawned by Web User
 id: f1b33ff9-a82f-47c2-9d51-682f6032b261
+name: c2_auditd_reverse_shell
 status: experimental
 description: |
     Detects outbound network communication, reverse shell listeners, or remote file transfer utilities
@@ -24,9 +25,9 @@ logsource:
 detection:
     selection_user_id:
         user.effective.id:
-            - 33
-            - 48
-            - 82
+            - '33'
+            - '48'
+            - '82'
     selection_user_name:
         user.effective.name:
             - 'www-data'

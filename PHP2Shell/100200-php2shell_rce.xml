@@ -57,7 +57,7 @@
       <id>T1190</id>
       <id>T1499.003</id>
     </mitre>
-    <group>kill_chain_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>kill_chain_delivery,php2shell_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Delivery: PHP Maximum Execution Time Exceeded (Triage Level) -->
@@ -69,7 +69,7 @@
     <mitre>
       <id>T1190</id>
     </mitre>
-    <group>kill_chain_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>kill_chain_delivery,php2shell_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Delivery: Web Server FastCGI Backend Death or Timeout (502/504) -->
@@ -80,7 +80,7 @@
     <mitre>
       <id>T1190</id>
     </mitre>
-    <group>system_error,kill_chain_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>system_error,kill_chain_delivery,php2shell_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Delivery: Web Server 500/503 Crash on PHP or API Upload Route -->
@@ -92,7 +92,7 @@
     <mitre>
       <id>T1190</id>
     </mitre>
-    <group>system_error,kill_chain_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>system_error,kill_chain_delivery,php2shell_delivery,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- =================================================================== -->
@@ -101,7 +101,7 @@
 
   <!-- Probing: Repeated Delivery Anomalies (3 events in 60s from same IP) -->
   <rule id="100204" level="8" frequency="3" timeframe="60">
-    <if_matched_group>kill_chain_delivery</if_matched_group>
+    <if_matched_group>php2shell_delivery</if_matched_group>
     <same_source_ip />
     <description>PHP2Shell probing: Repeated delivery anomalies from same IP</description>
     <mitre>
@@ -124,7 +124,7 @@
       <id>T1190</id>
       <id>T1499.003</id>
     </mitre>
-    <group>kill_chain_exploitation,pci_dss_6.5.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>kill_chain_exploitation,php2shell_exploit_precursor,php2shell_exploit_or_install,php2shell_compromise_precursor,pci_dss_6.5.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Exploitation: PHP-FPM Pool Worker Crash (Signal 11 SIGSEGV or Signal 6 SIGABRT) -->
@@ -137,7 +137,7 @@
       <id>T1190</id>
       <id>T1499.003</id>
     </mitre>
-    <group>kill_chain_exploitation,pci_dss_6.5.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>kill_chain_exploitation,php2shell_exploit_precursor,php2shell_exploit_or_install,php2shell_compromise_precursor,pci_dss_6.5.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Exploitation: Linux Kernel Segfault of PHP / PHP-FPM Worker (Child of Stock Rule 1010) -->
@@ -150,7 +150,7 @@
       <id>T1190</id>
       <id>T1499.003</id>
     </mitre>
-    <group>kill_chain_exploitation,pci_dss_6.5.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>kill_chain_exploitation,php2shell_exploit_precursor,php2shell_exploit_or_install,php2shell_compromise_precursor,pci_dss_6.5.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SC.5,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- =================================================================== -->
@@ -166,24 +166,24 @@
     <mitre>
       <id>T1505.003</id>
     </mitre>
-    <group>syscheck,post_exploitation,webshell,kill_chain_installation,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>syscheck,post_exploitation,webshell,kill_chain_installation,php2shell_exploit_or_install,php2shell_compromise_precursor,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Chained Escalation: Web shell created/modified following exploitation -->
-  <rule id="100207" level="14">
+  <rule id="100207" level="13" frequency="2" timeframe="600">
     <if_sid>100206</if_sid>
-    <if_matched_group>kill_chain_exploitation</if_matched_group>
+    <if_matched_group>php2shell_exploit_precursor</if_matched_group>
     <description>PHP2Shell confirmed compromise: Web shell created or modified following exploitation attempts</description>
     <mitre>
       <id>T1505.003</id>
       <id>T1190</id>
     </mitre>
-    <group>syscheck,post_exploitation,webshell,kill_chain_installation,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>syscheck,post_exploitation,webshell,kill_chain_installation,php2shell_exploit_or_install,php2shell_compromise_precursor,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- =================================================================== -->
   <!-- Phase 5: Kill Chain - Command and Control (C2: Host & Web Access)   -->
-  <!-- Note: Placed above Phase 6 so analysisd links group kill_chain_c2.  -->
+  <!-- Note: Placed above Phase 6 so analysisd links history groups.       -->
   <!-- =================================================================== -->
 
   <!-- Standalone: Outbound Network/C2 Utility Spawned by Web Server User -->
@@ -197,13 +197,13 @@
       <id>T1105</id>
       <id>T1571</id>
     </mitre>
-    <group>audit,post_exploitation,c2,kill_chain_c2,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>audit,post_exploitation,c2,kill_chain_c2,php2shell_compromise_precursor,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Chained Escalation: C2 tool spawned following exploitation or installation -->
-  <rule id="100210" level="14">
+  <rule id="100210" level="14" frequency="2" timeframe="600">
     <if_sid>100209</if_sid>
-    <if_matched_group>kill_chain_exploitation,kill_chain_installation</if_matched_group>
+    <if_matched_group>php2shell_exploit_or_install</if_matched_group>
     <description>PHP2Shell confirmed C2: Reverse shell or network utility spawned following exploitation or webshell drop</description>
     <mitre>
       <id>T1071</id>
@@ -211,12 +211,12 @@
       <id>T1190</id>
       <id>T1571</id>
     </mitre>
-    <group>audit,post_exploitation,c2,kill_chain_c2,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>audit,post_exploitation,c2,kill_chain_c2,php2shell_compromise_precursor,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Standalone: Direct HTTP 200 Execution of PHP Script in Upload/Static Directory -->
   <rule id="100211" level="11">
-    <if_sid>31100, 31108</if_sid>
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
     <id>^200$</id>
     <url type="pcre2">/(?:uploads?|wp-content/uploads|images?|media|tmp|cache)/.*?\.(?:php|phtml|phar)\b</url>
     <description>PHP2Shell C2: Direct HTTP 200 execution of script in upload or static directory</description>
@@ -225,20 +225,20 @@
       <id>T1071.001</id>
       <id>T1190</id>
     </mitre>
-    <group>web,accesslog,c2,webshell,kill_chain_c2,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>web,accesslog,c2,webshell,kill_chain_c2,php2shell_compromise_precursor,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- Chained Escalation: HTTP 200 web shell interaction following exploitation or drop -->
-  <rule id="100212" level="14">
+  <rule id="100212" level="14" frequency="2" timeframe="600">
     <if_sid>100211</if_sid>
-    <if_matched_group>kill_chain_exploitation,kill_chain_installation</if_matched_group>
+    <if_matched_group>php2shell_exploit_or_install</if_matched_group>
     <description>PHP2Shell confirmed C2: HTTP 200 interaction with web shell following exploitation or file drop</description>
     <mitre>
       <id>T1505.003</id>
       <id>T1071.001</id>
       <id>T1190</id>
     </mitre>
-    <group>web,accesslog,c2,webshell,kill_chain_c2,pci_dss_6.5,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>web,accesslog,c2,webshell,kill_chain_c2,php2shell_compromise_precursor,pci_dss_6.5,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
   <!-- =================================================================== -->
@@ -257,9 +257,9 @@
   </rule>
 
   <!-- Chained Escalation: Command execution following exploitation, installation, or C2 -->
-  <rule id="100208" level="14">
+  <rule id="100208" level="14" frequency="2" timeframe="900">
     <if_sid>100203</if_sid>
-    <if_matched_group>kill_chain_exploitation,kill_chain_installation,kill_chain_c2</if_matched_group>
+    <if_matched_group>php2shell_compromise_precursor</if_matched_group>
     <description>PHP2Shell confirmed compromise: Shell command spawned by web server user following exploit, webshell drop, or C2 channel</description>
     <mitre>
       <id>T1059.004</id>

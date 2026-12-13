@@ -1,5 +1,6 @@
 title: PHP2Shell C2 - Direct HTTP 200 Execution of Script in Upload Directory
 id: 7c131c82-9c4c-4871-bc59-3496d664e88f
+name: c2_web_shell_interaction_200
 status: experimental
 description: |
     Detects successful HTTP 200 responses to requests targeting PHP scripts residing inside designated

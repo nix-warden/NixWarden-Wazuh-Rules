@@ -1,5 +1,6 @@
 title: PHP2Shell Delivery - PHP Execution Timeout Exceeded
 id: 7df01780-4672-4c37-b16f-58cedc6026aa
+name: delivery_php_timeout
 status: experimental
 description: |
     Detects PHP maximum execution time exhaustion events resulting from complex regular expression

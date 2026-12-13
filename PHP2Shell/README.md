@@ -51,7 +51,7 @@ NixWarden bridges all major web server stacks natively through Wazuh's built-in 
 1. **Phase 1: Delivery (Web Error & Access Logs):** Catches single OOM (`100200`), timeout (`100201`), and HTTP 500/502/503/504 backend crashes (`100205`) via parent `31420` / `31120`. Triage level (Level 5).
 2. **Phase 2: Reconnaissance & Probing:** Correlates repeated delivery anomalies (3 events in 60s from same IP) into early warning probing alert (`100204`, Level 8).
 3. **Phase 3: Exploitation (Memory Corruption):** Correlates high-frequency heap exhaustion (5 OOM events in 120s, `100202`, Level 12) or PHP-FPM worker segmentation faults / aborts (`100213`, Level 10) confirming active memory corruption (CVE-2026-109618 / CVE-2026-109619).
-4. **Phase 4: Installation (File Integrity Monitoring):** Standalone web shell detection (`100206`, Level 10), escalating to Level 14 (`100207`) if preceded by active exploitation.
+4. **Phase 4: Installation (File Integrity Monitoring):** Standalone web shell detection (`100206`, Level 10), escalating to Level 13 (`100207`) if preceded by active exploitation.
 5. **Phase 5: Command and Control (Host Audit & Web Access):** 
    - *Host Telemetry:* Outbound reverse shell / network utility execution under web user (`100209`, Level 12), escalating to Level 14 (`100210`).
    - *Web Telemetry:* Direct HTTP 200 interaction with PHP scripts in upload/static directories (`100211`, Level 11), escalating to Level 14 (`100212`) if preceded by exploit or file drop.
@@ -64,7 +64,7 @@ NixWarden bridges all major web server stacks natively through Wazuh's built-in 
 > If your production environment uses custom adaptations, you must adjust these definitions to match your specific deployment:
 > 1. **Rule ID Allocation & Parent Hierarchy:** If your environment already occupies the `100200–100250` namespace, remap the `<rule id="...">` values. If your SIEM utilizes custom parent rules instead of stock Wazuh defaults (`1` for Syslog, `1010` for kernel segfaults, `31100`/`31120` for web access, `31420` for PHP fatal errors, `80792` for audit commands, `550`/`554` for FIM), update the corresponding `<if_sid>` references.
 > 2. **Custom & JSON Log Formats:** If your web servers emit JSON logs or custom log formats (e.g. custom Nginx `log_format`), or if logs pass through intermediate shippers (Fluentd, Vector, Logstash) that alter Syslog headers or strip `program_name`, pre-decoded fields (`program_name`, `url`, `id`) and decoder bindings will differ. Ensure rules point to your custom decoder fields.
-> 3. **Non-Standard Service Users & Document Roots:** If PHP-FPM pools execute under dedicated service accounts (e.g. `cpanel`, `webadmin`, or custom UIDs $\ge 1000$) or serve web applications from non-standard roots (e.g. `/opt/app`, `/home/site`), adapt the `audit.euid` regex in rules `100203` and `100209`, and the directory path pattern in rule `100206`.
+> 4. **Wazuh 4.x Cross-Source Correlation Scope:** Cross-source chained escalations (`100207`, `100210`, `100212`, `100208`) use pack-scoped `<if_matched_group>` tags (`php2shell_exploit_precursor`, `php2shell_exploit_or_install`, `php2shell_compromise_precursor`) with explicit `frequency="2"` and `timeframe="600"`/`"900"`. In Wazuh 4.x, `<if_matched_group>` without `<same_source_ip />` or `<same_location />` correlates manager-wide (because `<same_location />` only compares identical log files and cannot link Nginx/PHP logs with FIM or `auditd`); true per-host (`host.name`) cross-source correlation is natively provided by the Wazuh 5.0 Sigma correlations.
 
 ---
 
@@ -83,7 +83,7 @@ All rules are assigned to the **NixWarden Web Application Security namespace (`1
 | `100213` | 10 | Error / Syslog / Exploitation | PHP-FPM pool child crash on signal 11 (SIGSEGV) or signal 6 (SIGABRT) | `kill_chain_exploitation` | T1190<br>T1499.003 |
 | `100215` | 10 | Kernel / Syslog / Exploitation | Linux kernel segfault in PHP / PHP-FPM process (child of stock rule 1010) | `kill_chain_exploitation` | T1190<br>T1499.003 |
 | `100206` | 10 | FIM / Installation | Suspicious executable script created or modified in web/container directory | `kill_chain_installation` | T1505.003 |
-| `100207` | 14 | FIM / Chained Escalation | Web shell created or modified following active exploitation | `kill_chain_installation` | T1505.003<br>T1190 |
+| `100207` | 13 | FIM / Chained Escalation | Web shell created or modified following active exploitation | `kill_chain_installation` | T1505.003<br>T1190 |
 | `100209` | 12 | Auditd / Command & Control | Network communication or reverse shell tool spawned by web server user (`nc`, `socat`, `curl`) | `kill_chain_c2` | T1071<br>T1105<br>T1571 |
 | `100210` | 14 | Auditd / Chained Escalation | Reverse shell or network utility spawned following exploitation or webshell drop | `kill_chain_c2` | T1071<br>T1105<br>T1190<br>T1571 |
 | `100211` | 11 | Access Log / Command & Control | Direct HTTP 200 execution of PHP script located in upload or static directory | `kill_chain_c2` | T1505.003<br>T1071.001<br>T1190 |
@@ -160,7 +160,7 @@ real_ip_recursive on;
    ```
 
 ### 2. Wazuh Agent: Ingestion & FIM Configuration
-Distribute the configurations from [`agent.conf`](./agent.conf) centrally via `/var/ossec/etc/shared/default/agent.conf` or locally in `/var/ossec/etc/ossec.conf`:
+Distribute the configurations from [`agent.conf`](./agent.conf) (`<log_format>audit</log_format>` for Linux Audit) centrally via `/var/ossec/etc/shared/default/agent.conf` or locally in `/var/ossec/etc/ossec.conf`:
 
 ```bash
 systemctl restart wazuh-agent
@@ -313,3 +313,14 @@ In multi-tenant hosting environments (cPanel, Plesk, CloudLinux):
    ```ini
    session.upload_progress.enabled = 0
    ```
+
+
+---
+
+## 🔗 References & Advisories
+
+- **Wazuh Blog:** [Detecting PHP2Shell remote code execution with Wazuh](https://wazuh.com/blog/detecting-php2shell-remote-code-execution-with-wazuh/)
+- **NVD Vulnerability Entries:**
+  - [CVE-2026-109618](https://nvd.nist.gov/vuln/detail/CVE-2026-109618) — PHP2Shell Remote Code Execution
+  - [CVE-2026-109619](https://nvd.nist.gov/vuln/detail/CVE-2026-109619) — PHP2Shell Remote Code Execution
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
