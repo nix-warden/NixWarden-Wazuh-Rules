@@ -68,3 +68,12 @@ for corr in wazuh-5.0/ARTEX/correlations/*.yml; do
     --data-binary "@$corr"
 done
 ```
+
+
+---
+
+## 🔗 References & Threat Intelligence
+
+- **SOC Prime:** [ARTEX Detection: Hunting the AI Pentest Framework Turned Attack Platform](https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/)
+- **ThreatDefence:** [ARTEX Agentic Attack Framework: Detection and Hunting](https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting) & [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
+- **Community Fork & Artifact Reference:** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global)
