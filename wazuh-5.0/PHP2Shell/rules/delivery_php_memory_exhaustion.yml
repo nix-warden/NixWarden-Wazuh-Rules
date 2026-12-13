@@ -1,5 +1,6 @@
 title: PHP2Shell Delivery - Fatal PHP Memory Exhaustion
 id: 91414b3d-eded-46e7-abe2-edaba1580b7c
+name: delivery_php_memory_exhaustion
 status: experimental
 description: |
     Detects single fatal PHP memory exhaustion errors often triggered during initial heap spraying

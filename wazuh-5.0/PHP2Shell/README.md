@@ -42,10 +42,10 @@ Enterprise detection suite for **PHP2Shell Remote Code Execution** ([CVE-2026-10
 | :---: | :--- | :---: | :---: | :--- | :---: | :--- |
 | `100204` | `recon_delivery_probing_frequency.yml` | `event_count` | 60s | `source.ip` | Medium | $\ge 3$ delivery anomalies from same IP |
 | `100202` | `exploit_memory_exhaustion_frequency.yml`| `event_count` | 120s | `source.ip` | High | $\ge 5$ memory exhaustions from same IP |
-| `100207` | `correlation_exploit_to_webshell_install.yml` | `temporal_extended` | 10m | `host.name` | Critical | Worker crash/segfault $\to$ Web shell dropped (FIM) |
-| `100210` | `correlation_exploit_to_c2_reverse_shell.yml` | `temporal_extended` | 15m | `host.name` | Critical | Exploit/Drop $\to$ Outbound reverse shell (Auditd) |
-| `100212` | `correlation_exploit_to_webshell_access.yml` | `temporal_extended` | 15m | `host.name` | Critical | Exploit/Drop $\to$ HTTP 200 upload execution |
-| `100208` | `correlation_exploit_to_actions_shell_exec.yml` | `temporal_extended` | 15m | `host.name` | Critical | Exploit/Drop/C2 $\to$ Shell command execution |
+| `100207` | `correlation_exploit_to_webshell_install.yml` | `temporal` (SEP #198) | 10m | `host.name` | Critical | Worker crash/segfault $\to$ Web shell dropped (FIM) |
+| `100210` | `correlation_exploit_to_c2_reverse_shell.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical | Exploit/Drop $\to$ Outbound reverse shell (Auditd) |
+| `100212` | `correlation_exploit_to_webshell_access.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical | Exploit/Drop $\to$ HTTP 200 upload execution |
+| `100208` | `correlation_exploit_to_actions_shell_exec.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical | Exploit/Drop/C2 $\to$ Shell command execution |
 | *New* | `correlation_php2shell_full_killchain.yml` | `temporal_ordered` | 30m | `host.name` | Critical | Complete Kill Chain progression |
 
 ---

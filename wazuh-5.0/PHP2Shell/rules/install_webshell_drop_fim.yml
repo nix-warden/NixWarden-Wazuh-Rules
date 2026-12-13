@@ -1,5 +1,6 @@
 title: PHP2Shell Installation - Suspicious Script Created or Modified in Web Root
 id: 96292cfd-9c84-48bd-8beb-31109ed52f4b
+name: install_webshell_drop_fim
 status: experimental
 description: |
     Detects creation or modification of executable PHP/script files in web directories (/var/www, /usr/share/nginx/html)

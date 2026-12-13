@@ -1,5 +1,6 @@
 title: PHP2Shell Actions on Objectives - Command Shell Spawned by Web User
 id: 5d155b03-67e9-4f18-8d43-bd95d26eb3b1
+name: actions_auditd_shell_execution
 status: experimental
 description: |
     Detects command shell interpreters (sh, bash, dash, zsh, python, perl) executed directly

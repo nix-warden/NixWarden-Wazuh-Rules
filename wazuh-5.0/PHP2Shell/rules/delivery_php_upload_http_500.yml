@@ -1,5 +1,6 @@
 title: PHP2Shell Delivery - HTTP 500/503 Server Error on PHP or Upload Endpoints
 id: 7f9c05d4-0bf7-4b7f-a16c-ceb3b8f11c23
+name: delivery_php_upload_http_500
 status: experimental
 description: |
     Detects HTTP 500 (Internal Server Error) or 503 (Service Unavailable) status codes occurring
