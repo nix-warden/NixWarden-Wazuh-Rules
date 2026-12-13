@@ -11,8 +11,8 @@
 
 ## Vulnerability Overview
 
-- **CVE-2026-136858** (CWE-639): Unauthenticated attackers can spoof a build agent registration request supplying an existing agent ID and a mismatched/non-empty `authorizationToken`, hijacking an authorized agent channel to intercept builds, steal CI/CD secrets, and tamper with build artifacts.
-- **Namespace:** `100,120 - 100,128` (Containers & CI/CD Security `100,101 - 100,150`).
+- **CVE-2026-136858** (CWE-639): Unauthenticated attackers spoof a build agent registration request supplying an existing agent ID/name and a different, non-empty `authorization token`, hijacking an authorized build agent channel on the attacker's machine to intercept jobs, steal CI/CD secrets, and tamper with build artifacts.
+- **Namespace:** `100,120 - 100,130` (Containers & CI/CD Security `100,101 - 100,150`).
 
 ---
 
@@ -20,22 +20,25 @@
 
 | Rule ID | Level | Vector / Stage | Description | Kill Chain | MITRE ATT&CK |
 |---|---|---|---|---|---|
-| `100120` | 0 | TeamCity Log / Base | Grouping rule for `teamcity-server` decoder | — | — |
-| `100121` | 12 | TeamCity Log / Exploit | Existing agent registered with mismatched/non-empty `authorizationToken` | `kill_chain_exploitation` | `T1190`, `T1078` |
+| `100120` | 0 | TeamCity Log / Base | Grouping rule for `teamcity-server` decoder (standard & threaded Log4j) | — | — |
+| `100121` | 12 | TeamCity Log / Exploit | Existing agent connected with `different authorization token "<non-empty>"` | `kill_chain_exploitation` | `T1190`, `T1078` |
 | `100122` | 7 | TeamCity Log / Delivery | Build agent registration or authorization token mismatch | `kill_chain_delivery` | `T1190` |
 | `100123` | 10 | TeamCity Log / Recon | Repeated agent auth mismatches ($\ge 5$ in 60s) | `kill_chain_reconnaissance` | `T1190` |
 | `100124` | 5 | Access Log / Delivery | HTTP `401`/`403`/`500` on `/RPC2` or `/app/agents*` | `kill_chain_delivery` | `T1190` |
 | `100125` | 9 | Access Log / Recon | Burst HTTP probing on agent endpoints ($\ge 10$ in 60s) | `kill_chain_reconnaissance` | `T1190` |
-| `100126` | 7 | TeamCity Log / Actions | Agent authorization or access token modified | `kill_chain_actions_on_objectives` | `T1552` |
-| `100127` | 10 | FIM / Installation | Critical TeamCity config (`buildAgent.properties`, `auth-config.xml`, etc.) changed | `kill_chain_installation` | `T1078` |
-| `100128` | 14 | Chained Escalation | Token/config tampering following `CVE-2026-136858` hijack or probing | `kill_chain_actions_on_objectives` | `T1190`, `T1552` |
+| `100127` | 5 | Access Log / Delivery | HTTP `200 OK` on `/RPC2` or `/app/agents*` (compare against CDB allowlist of runner IPs) | `kill_chain_delivery` | `T1190` |
+| `100126` | 6 | TeamCity Log / Actions | Agent lifecycle churn (`unregistered`/`registered`/`address changed`) or build started on agent | `kill_chain_actions_on_objectives` | `T1552` |
+| `100129` | 10 | TeamCity Log / Actions | Rapid lifecycle/IP churn on same agent ID ($\ge 2$ in 120s) | `kill_chain_actions_on_objectives` | `T1078` |
+| `100130` | 9 | FIM / Installation | Optional defense-in-depth: `buildAgent.properties` or Data Directory config modified | `kill_chain_installation` | `T1078` |
+| `100128` | 14 | Chained Escalation | Build execution or agent churn following `CVE-2026-136858` hijack or probing | `kill_chain_actions_on_objectives` | `T1190`, `T1552` |
 
 ---
 
-## Deployment & Remediation
+## Deployment, Allowlisting & Remediation
 
 1. Copy [`decoders/100120-teamcity_decoder.xml`](./decoders/100120-teamcity_decoder.xml) to `/var/ossec/etc/decoders/`.
 2. Copy [`100120-teamcity_agent_auth_bypass.xml`](./100120-teamcity_agent_auth_bypass.xml) to `/var/ossec/etc/rules/`.
 3. Validate and restart: `/var/ossec/bin/wazuh-analysisd -t && systemctl restart wazuh-manager`.
-4. Distribute [`agent.conf`](./agent.conf) (adjusting `/opt/TeamCity/` if installed elsewhere).
-5. **Remediation:** Upgrade TeamCity On-Premises to **2026.1.7**, **2026.2.3**, **2026.3+**, or apply JetBrains' security patch plugin, and rotate all CI/CD secrets and build agent tokens if exposure is suspected.
+4. Distribute [`agent.conf`](./agent.conf) (set Data Directory path, e.g. `/data/teamcity_server/datadir/config`).
+5. **Recommended CDB Allowlist (`100127`):** Populate `/var/ossec/etc/lists/teamcity-build-agents` with authorized runner IPs and add an override rule in `local_rules.xml` matching `<if_sid>100127</if_sid>` + `<list field="srcip" lookup="not_address_match_key">etc/lists/teamcity-build-agents</list>` at Level `10` to catch rogue agent connections returning `200 OK`.
+6. **Remediation:** Upgrade TeamCity On-Premises to **2026.1.7**, **2026.2.3**, **2026.3+**, or apply JetBrains' security patch plugin, and rotate all CI/CD secrets and build agent tokens if exposure is suspected.

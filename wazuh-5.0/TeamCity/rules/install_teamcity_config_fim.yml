@@ -18,7 +18,7 @@ logsource:
     category: file_event
 detection:
     selection_path:
-        file.path|re: '(?i)(?:buildAgent\.properties|teamcity-auth|auth-config\.xml|internal\.properties)$'
+        file.path|re: '(?i)(?:buildAgent\.properties|datadir(?:/|\\+)config(?:/|\\+)(?:auth-config\.xml|internal\.properties|main-config\.xml))$'
     selection_action:
         event.action:
             - 'created'

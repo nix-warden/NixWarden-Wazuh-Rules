@@ -19,7 +19,7 @@ logsource:
     product: teamcity
 detection:
     selection:
-        message|re: '(?i)(?:authorizationToken\s*(?:mismatch|differs|rejected)|unable to authorize agent|unauthorized agent|failed to authenticate agent)'
+        message|re: '(?i)(?:authorization\s*token\s*(?:mismatch|differs|rejected)|unable to authorize agent|unauthorized agent|failed to authenticate agent)'
     condition: selection
 falsepositives:
     - Misconfigured newly provisioned build agents awaiting admin authorization.

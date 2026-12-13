@@ -1,0 +1,33 @@
+# Wazuh 5.0 (RC) Engine Decoder — JetBrains TeamCity Server & Auth Logs to WCS
+name: decoder/teamcity-server/0
+enabled: true
+metadata:
+  module: teamcity
+  title: JetBrains TeamCity Server & Auth Log Decoder
+  description: Normalizes TeamCity Log4j logs (with or without [thread] and truncated class names) to WCS.
+  compatibility: Wazuh 5.0 (RC)
+parents:
+  - decoder/core-wazuh-message/0
+
+parse|event.original:
+  - regex: '^\[[^\]]+\]\s+(?<_tmp_level>\S+)\s+(?:\[[^\]]+\]\s+)?-\s+(?<_tmp_component>\S*buildServer\.\S+)\s+-\s+(?<_tmp_msg>.*)$'
+  - regex: '(?:from|remote address|client ip|ip:|address:\s*/?)\s*(?<_tmp_srcip>\d{1,3}(?:\.\d{1,3}){3})'
+  - regex: 'Agent\s+"[^"]+"\s+\{id=(?<_tmp_agent_id>\d+)\}'
+
+check:
+  - exists($_tmp_component) AND exists($_tmp_msg)
+
+normalize:
+  - map:
+      - service.name: teamcity
+      - event.dataset: teamcity-server
+      - log.level: $_tmp_level
+      - message: $_tmp_msg
+  - check:
+      - exists($_tmp_srcip)
+    map:
+      - source.ip: $_tmp_srcip
+  - check:
+      - exists($_tmp_agent_id)
+    map:
+      - teamcity.agent_id: $_tmp_agent_id
