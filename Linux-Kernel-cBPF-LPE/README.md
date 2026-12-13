@@ -1,6 +1,6 @@
 # Linux Kernel cBPF Reuseport LPE Detection Ruleset (CVE-2026-52910)
 
-**NixWarden Golden Ruleset** for detecting exploitation attempts and local privilege escalation via **Linux Kernel `cBPF` `reuseport` UAF (`CVE-2026-52910`)** [CISA KEV] using native kernel syslog and Linux Auditd (zero Sysmon for Linux dependency).
+**NixWarden Golden Ruleset** for detecting exploitation attempts and local privilege escalation via **Linux Kernel `cBPF` `reuseport` UAF (`CVE-2026-52910`)** [CISA KEV] using native kernel syslog and Linux Auditd.
 
 > [!TIP]
 > **Wazuh 5.0 (RC) Support Available:**

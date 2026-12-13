@@ -1,6 +1,6 @@
 # NixWarden — Microsoft IIS & ASP.NET Detection Suite for Wazuh 5.0 (RC)
 
-Detection and correlation suite for **NemesIIS (`CVE-2026-142748`)**, **IIS Path Equivalence (`CVE-2026-105519`)**, and **IIS2bleed (`CVE-2026-145705`)** built natively for **Wazuh 5.0 (Sigma YAML / Wazuh Common Schema - WCS)** with zero Sysmon dependency.
+Detection and correlation suite for **NemesIIS (`CVE-2026-142748`)**, **IIS Path Equivalence (`CVE-2026-105519`)**, and **IIS2bleed (`CVE-2026-145705`)** built natively for **Wazuh 5.0 (Sigma YAML / Wazuh Common Schema - WCS)**.
 
 > [!NOTE]
 > Looking for Wazuh 4.x XML rules and `agent.conf`? See [`IIS-NemesIIS/`](../../IIS-NemesIIS/README.md).

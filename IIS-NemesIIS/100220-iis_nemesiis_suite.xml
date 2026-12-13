@@ -16,11 +16,13 @@
     - kill_chain_reconnaissance (IIS2bleed high-frequency 206 range probing)
     - kill_chain_exploitation (NemesIIS / path-equivalence URI, compile errors, ViewState bursts)
     - kill_chain_installation (web.config or ASP.NET script/binary drop in inetpub via FIM)
-    - kill_chain_actions_on_objectives (w3wp/compiler child shell, LOLBin, metadata, discovery via 4688)
+    - kill_chain_actions_on_objectives (w3wp/compiler child shell, LOLBin, metadata, discovery via
+4688)
 
   Environment Adaptation Note:
-  Built strictly on native Windows/Wazuh telemetry (no Sysmon required):
-    - IIS W3C logs (31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123 to bypass 31108 silent drops)
+  Built strictly on native Windows/Wazuh telemetry:
+    - IIS W3C logs (31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123 to bypass 31108
+silent drops)
     - Windows Application EventChannel (60600, 60601, 60602)
     - Wazuh FIM / Syscheck (550, 554)
     - Windows Security Event ID 4688 (67027 in 0955-WEF-baseline_rules.xml)
@@ -46,19 +48,22 @@
   <rule id="100221" level="11">
     <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
     <url type="pcre2">(?i)(?:[/\\]\([a-z]\([^/\s]*\)\)[^\s?]*[/\\](?:\.\.|%2e%2e|\.|%2e|;)(?:[/\\\s?]|$)|/(?:protected|admin|manage|app)/\([a-z]\([^/\s]*\)\)|;[/\\]?(?:\.\.|%2e%2e)?[/\\].*?\.(?:aspx?|ashx|asmx|config)|(?:\.|%20)+\.(?:aspx?|ashx|asmx|config)(?:[\s?]|$)|\.(?:aspx?|ashx|asmx|config)(?:\.|%20)+(?:[\s?]|$)|%e2%80%a[89])</url>
-    <description>IIS Path Equivalence (CVE-2026-105519): Cookieless or path-normalization bypass URI detected</description>
+    <description>IIS Path Equivalence (CVE-2026-105519): Cookieless or path-normalization bypass URI
+      detected</description>
     <mitre>
       <id>T1190</id>
     </mitre>
     <group>kill_chain_exploitation,iis_exploit_precursor,iis_compromise_precursor,cve_2026_105519,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Delivery: IIS2bleed (CVE-2026-145705) Stage-1 HTTP 206 Partial Content triage on small static assets -->
+  <!-- Delivery: IIS2bleed (CVE-2026-145705) Stage-1 HTTP 206 Partial Content triage on small static
+  assets -->
   <rule id="100222" level="5">
     <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
     <id>^206$</id>
     <url type="pcre2">(?i)(?:\.(?:ico|css|js|htm|html|png|svg|gif|jpe?g|txt|xml|json)(?:\s|\?|$)|^/(?:\s|$))</url>
-    <description>IIS2bleed (CVE-2026-145705) precursor: HTTP 206 Partial Content on small static/cached IIS asset</description>
+    <description>IIS2bleed (CVE-2026-145705) precursor: HTTP 206 Partial Content on small
+      static/cached IIS asset</description>
     <mitre>
       <id>T1190</id>
     </mitre>
@@ -69,7 +74,8 @@
   <rule id="100223" level="8" frequency="15" timeframe="30">
     <if_matched_sid>100222</if_matched_sid>
     <same_source_ip />
-    <description>IIS2bleed (CVE-2026-145705) probing: High-frequency HTTP 206 range requests from same IP</description>
+    <description>IIS2bleed (CVE-2026-145705) probing: High-frequency HTTP 206 range requests from
+      same IP</description>
     <mitre>
       <id>T1190</id>
     </mitre>
@@ -93,7 +99,8 @@
   <rule id="100225" level="9" frequency="5" timeframe="60">
     <if_matched_sid>100224</if_matched_sid>
     <same_source_ip />
-    <description>IIS exploitation: Repeated POST HTTP 500 errors on ASPX indicating ViewState or payload fuzzing</description>
+    <description>IIS exploitation: Repeated POST HTTP 500 errors on ASPX indicating ViewState or
+      payload fuzzing</description>
     <mitre>
       <id>T1190</id>
     </mitre>
@@ -105,9 +112,11 @@
     <if_sid>60600, 60601, 60602</if_sid>
     <field name="win.system.providerName" type="pcre2">^ASP\.NET</field>
     <field name="win.system.eventID">^1309$|^1316$</field>
-    <field name="win.system.message" type="pcre2">(?i)(?:viewstate verification failed|validation of viewstate mac failed|viewstateexception|losformatter|objectstateformatter|event code:\s*4009)</field>
+    <field name="win.system.message" type="pcre2">(?i)(?:viewstate verification failed|validation of
+      viewstate mac failed|viewstateexception|losformatter|objectstateformatter|event code:\s*4009)</field>
     <options>no_full_log</options>
-    <description>IIS2bleed/NemesIIS Stage 2: ASP.NET ViewState verification or deserialization failure</description>
+    <description>IIS2bleed/NemesIIS Stage 2: ASP.NET ViewState verification or deserialization
+      failure</description>
     <mitre>
       <id>T1190</id>
     </mitre>
@@ -119,7 +128,8 @@
     <if_matched_sid>100226</if_matched_sid>
     <same_field>win.system.computer</same_field>
     <options>no_full_log</options>
-    <description>IIS2bleed/NemesIIS Stage 2: Repeated ASP.NET ViewState failures indicating machineKey abuse</description>
+    <description>IIS2bleed/NemesIIS Stage 2: Repeated ASP.NET ViewState failures indicating
+      machineKey abuse</description>
     <mitre>
       <id>T1190</id>
     </mitre>
@@ -131,9 +141,11 @@
     <if_sid>60600, 60601, 60602</if_sid>
     <field name="win.system.providerName" type="pcre2">^ASP\.NET</field>
     <field name="win.system.eventID">^1309$|^1310$</field>
-    <field name="win.system.message" type="pcre2">(?i)(?:httpcompileexception|externalsource|compilation error has occurred)</field>
+    <field name="win.system.message" type="pcre2">(?i)(?:httpcompileexception|externalsource|compilation
+      error has occurred)</field>
     <options>no_full_log</options>
-    <description>NemesIIS (CVE-2026-142748): ASP.NET dynamic compilation exception logged in Application channel</description>
+    <description>NemesIIS (CVE-2026-142748): ASP.NET dynamic compilation exception logged in
+      Application channel</description>
     <mitre>
       <id>T1190</id>
     </mitre>
@@ -145,12 +157,15 @@
   <!-- Placed before Phase 4 so analysisd links kill_chain_installation.   -->
   <!-- =================================================================== -->
 
-  <!-- Standalone: ASP.NET scripts/web.config globally or .dll/.exe inside web roots (excludes system/cache dirs) -->
+  <!-- Standalone: ASP.NET scripts/web.config globally or .dll/.exe inside web roots (excludes
+  system/cache dirs) -->
   <rule id="100229" level="10">
     <if_sid>554, 550</if_sid>
     <field name="file" type="pcre2">(?i)(?:\.(?:aspx?|ashx|asmx|ascx|cshtml|vbhtml)|(?:\\+|/)web\.config|(?:inetpub|wwwroot|webroot|webapps)[^\n]*\.(?:dll|exe))$</field>
-    <field name="file" type="pcre2" negate="yes">(?i)(?:Temporary ASP\.NET Files|\\+Windows\\+|\\+Program Files(?: \(x86\))?\\+)</field>
-    <description>IIS post-exploitation: ASP.NET script, binary, or web.config created or modified in web root</description>
+    <field name="file" type="pcre2" negate="yes">(?i)(?:Temporary ASP\.NET
+      Files|\\+Windows\\+|\\+Program Files(?: \(x86\))?\\+)</field>
+    <description>IIS post-exploitation: ASP.NET script, binary, or web.config created or modified in
+      web root</description>
     <mitre>
       <id>T1505</id>
     </mitre>
@@ -161,7 +176,8 @@
   <rule id="100230" level="13" frequency="2" timeframe="600">
     <if_sid>100229</if_sid>
     <if_matched_group>iis_exploit_precursor</if_matched_group>
-    <description>IIS confirmed compromise: Web shell or web.config created or modified following exploitation</description>
+    <description>IIS confirmed compromise: Web shell or web.config created or modified following
+      exploitation</description>
     <mitre>
       <id>T1505</id>
       <id>T1190</id>
@@ -186,12 +202,14 @@
     <group>kill_chain_delivery,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Delivery (Higher Priority): w3wp.exe spawned VB.NET compiler vbc.exe (strong NemesIIS artifact) -->
+  <!-- Delivery (Higher Priority): w3wp.exe spawned VB.NET compiler vbc.exe (strong NemesIIS
+  artifact) -->
   <rule id="100237" level="8">
     <if_sid>100231</if_sid>
     <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+vbc\.exe$</field>
     <options>no_full_log</options>
-    <description>NemesIIS delivery indicator: Worker process w3wp.exe spawned VB.NET compiler (vbc.exe)</description>
+    <description>NemesIIS delivery indicator: Worker process w3wp.exe spawned VB.NET compiler
+      (vbc.exe)</description>
     <mitre>
       <id>T1059</id>
     </mitre>
@@ -203,7 +221,8 @@
     <if_sid>100231, 100237</if_sid>
     <if_matched_group>iis_exploit_precursor</if_matched_group>
     <options>no_full_log</options>
-    <description>NemesIIS confirmed dynamic compilation: w3wp.exe spawned compiler following exploitation</description>
+    <description>NemesIIS confirmed dynamic compilation: w3wp.exe spawned compiler following
+      exploitation</description>
     <mitre>
       <id>T1190</id>
       <id>T1059</id>
@@ -229,7 +248,8 @@
     <if_sid>100233</if_sid>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:169\.254\.169\.254|169\.254\.170\.2|metadata\.google\.internal|machinekey|web\.config)</field>
     <options>no_full_log</options>
-    <description>IIS post-exploitation: w3wp.exe child process accessing cloud metadata or web.config/machineKey</description>
+    <description>IIS post-exploitation: w3wp.exe child process accessing cloud metadata or
+      web.config/machineKey</description>
     <mitre>
       <id>T1059</id>
     </mitre>
@@ -266,7 +286,8 @@
     <if_sid>100233, 100234, 100235, 100238</if_sid>
     <if_matched_group>iis_compromise_precursor</if_matched_group>
     <options>no_full_log</options>
-    <description>IIS confirmed RCE compromise: w3wp.exe child execution following exploitation or web shell drop</description>
+    <description>IIS confirmed RCE compromise: w3wp.exe child execution following exploitation or
+      web shell drop</description>
     <mitre>
       <id>T1059</id>
       <id>T1190</id>

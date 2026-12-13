@@ -1,6 +1,6 @@
 # Microsoft IIS & ASP.NET Security Ruleset (NemesIIS, Path Equivalence, IIS2bleed)
 
-**NixWarden Golden Ruleset** for detecting exploitation and post-exploitation of **NemesIIS (`CVE-2026-142748`)**, **IIS Path Equivalence / Forms Auth Bypass (`CVE-2026-105519`)**, and **IIS2bleed (`CVE-2026-145705` Stage 1 probing & Stage 2 ViewState/`machineKey` abuse)** using strictly native Windows and Wazuh telemetry (zero Sysmon dependency).
+**NixWarden Golden Ruleset** for detecting exploitation and post-exploitation of **NemesIIS (`CVE-2026-142748`)**, **IIS Path Equivalence / Forms Auth Bypass (`CVE-2026-105519`)**, and **IIS2bleed (`CVE-2026-145705` Stage 1 probing & Stage 2 ViewState/`machineKey` abuse)** using strictly native Windows and Wazuh telemetry.
 
 > [!TIP]
 > **Wazuh 5.0 (RC) Support Available:**
