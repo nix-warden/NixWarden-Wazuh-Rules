@@ -1,5 +1,6 @@
 title: IIS Worker Child Accessing Cloud Metadata or web.config machineKey
 id: 6dd69d0a-3754-4c23-ba54-89e422020dc8
+name: actions_w3wp_metadata_or_machinekey_access
 status: experimental
 description: |
     Detects child processes spawned by w3wp.exe, vbc.exe, or csc.exe whose command line

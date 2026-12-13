@@ -1,5 +1,6 @@
 title: ASP.NET ViewState Verification or Deserialization Failure
 id: 36328768-6a62-488b-b460-1d52259f90a6
+name: delivery_aspnet_viewstate_failure
 status: experimental
 description: |
     Detects ASP.NET Application Event Log warnings or errors (Event ID 1309/1316) indicating

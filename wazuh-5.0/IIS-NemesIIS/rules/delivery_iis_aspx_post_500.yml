@@ -1,5 +1,6 @@
 title: IIS Delivery - HTTP 500 Internal Server Error on POST to ASPX
 id: e3d14bb7-1232-49d0-809c-98a0415fd707
+name: delivery_iis_aspx_post_500
 status: experimental
 description: |
     Detects HTTP 500 server errors on POST requests to .aspx endpoints, which commonly surface

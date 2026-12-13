@@ -1,5 +1,6 @@
 title: IIS2bleed Precursor - HTTP 206 Partial Content on Small Static Asset
 id: f4a167eb-8ba4-4fa0-9bce-a6d92004daeb
+name: delivery_iis_range_206_precursor
 status: experimental
 description: |
     Detects HTTP 206 Partial Content responses on small static or cached IIS assets (.ico, .css, .js, .htm, .html, .png, .svg, /)

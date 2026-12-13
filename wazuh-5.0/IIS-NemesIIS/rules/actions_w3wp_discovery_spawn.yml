@@ -1,5 +1,6 @@
 title: IIS Worker or Compiler Spawned Discovery Utility
 id: ae2e7470-f1fe-4a9f-a49c-03a3f4075738
+name: actions_w3wp_discovery_spawn
 status: experimental
 description: |
     Detects IIS worker processes (w3wp.exe) or .NET compilers (vbc.exe, csc.exe) spawning

@@ -1,5 +1,6 @@
 title: IIS Worker or Compiler Spawned Shell or LOLBin
 id: c392bf68-0136-4032-afc9-1a7165cd3103
+name: actions_w3wp_shell_lolbin_spawn
 status: experimental
 description: |
     Detects IIS worker processes (w3wp.exe) or .NET compilers (vbc.exe, csc.exe) spawning

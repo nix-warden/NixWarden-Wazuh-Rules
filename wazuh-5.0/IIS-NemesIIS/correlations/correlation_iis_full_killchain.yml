@@ -1,5 +1,6 @@
 title: IIS Multi-Stage Exploitation Chain (Exploit to Post-Exploitation Execution)
 id: 400f46ad-1c6e-4b27-ae75-bb1c94901be5
+name: correlation_iis_full_killchain
 status: experimental
 description: |
     Tracks end-to-end ordered IIS compromise progression on the same host within 30 minutes:
@@ -9,7 +10,7 @@ references:
     - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
 author: NixWarden / Wazuh Ruleset
 date: 2026/12/11
-modified: 2026/12/11
+modified: 2026/12/13
 tags:
     - attack.initial_access
     - attack.t1190
@@ -22,9 +23,9 @@ tags:
 correlation:
     type: temporal_ordered
     rules:
-        - eb99d569-22dc-477f-a571-84db75dfa9ff # exploit_iis_nemesiis_uri
-        - 4874fba1-61b7-44db-bc67-395ea6fd51b8 # install_iis_webshell_or_config_fim
-        - c392bf68-0136-4032-afc9-1a7165cd3103 # actions_w3wp_shell_lolbin_spawn
+        - exploit_iis_nemesiis_uri
+        - install_iis_webshell_or_config_fim
+        - actions_w3wp_shell_lolbin_spawn
     group-by:
         - host.name
     timespan: 30m

@@ -13,7 +13,7 @@
 
 | Vulnerability | CVE | CISA KEV | Detection Strategy |
 |---|---|---|---|
-| **NemesIIS** | `CVE-2026-142748` | **Yes** | Crafted ASP.NET dynamic compilation URIs (`GET`/`POST`/`HEAD`), `HttpCompileException`, `w3wp.exe -> vbc/csc/VBCSCompiler/shell` (`4688`), FIM web roots |
+| **NemesIIS** | `CVE-2026-142748` | **Yes** | Crafted ASP.NET dynamic compilation URIs (`GET`/`POST`/`HEAD`/`PUT`/`OPTIONS`/`DELETE`), `HttpCompileException`, `w3wp.exe -> vbc/csc/VBCSCompiler/shell` (`4688`), FIM web roots |
 | **IIS Path Equivalence** | `CVE-2026-105519` | **Yes** | Cookieless ASP.NET token + path-equivalence tricks (`/([a-z](...))/../`, `/./`, `;`, trailing dots/spaces) in IIS W3C logs + `w3wp.exe` post-exploitation |
 | **IIS2bleed** | `CVE-2026-145705` | **No** | Stage 1: HTTP `206` range-request bursts on small static/cached assets (`100222`/`100223`). Stage 2: ViewState/`machineKey` failures (`1309`/`1316`) + `w3wp.exe` RCE |
 
@@ -27,8 +27,8 @@
    Stock `0955-WEF-baseline_rules.xml` defines rule `67027` (`level="3"`) for `Microsoft-Windows-Security-Auditing` Event ID `4688`. Attaching directly to `60103` gets shadowed by `67027`, so rules `100231`–`100235` inherit from `<if_sid>67027</if_sid>`. *(If you prefer Sysmon Event ID 1, adapt `<if_sid>67027</if_sid>` to `61603` and `parentProcessName`/`newProcessName` to `parentImage`/`image`.)*
 3. **Double-Escaped Windows Backslashes:**
    Wazuh EventChannel and FIM paths may arrive with single (`\`) or double (`\\`) backslashes depending on agent/forwarder settings. All path patterns use `\\+` in PCRE2.
-4. **HTTP `HEAD` Requests in IIS W3C Logs:**
-   Stock `0380-windows_decoders.xml` (`web-accesslog-iis-default`) only matches `GET` and `POST`. Deploy [`decoders/100220-iis_head_decoder.xml`](./decoders/100220-iis_head_decoder.xml) so `HEAD` probes carrying NemesIIS payloads still decode and trigger `100220`.
+4. **HTTP `HEAD`/`PUT`/`OPTIONS`/`DELETE` Requests in IIS W3C Logs:**
+   Stock `0380-windows_decoders.xml` (`web-accesslog-iis-default`) only matches `GET` and `POST`. Deploy [`decoders/100220-iis_head_decoder.xml`](./decoders/100220-iis_head_decoder.xml) so `HEAD`, `PUT`, `OPTIONS`, and `DELETE` probes carrying NemesIIS payloads still decode and trigger `100220`/`100221`.
 5. **Known Blind Spots & 4.x Correlation Scope:**
    - *IIS2bleed Valid `machineKey` Forgery:* Once an attacker leaks the real `machineKey` via `HTTP.sys` OOB read, a properly signed `__VIEWSTATE` passes MAC verification on the first attempt (`1316` / `4009` only fire during malformed or brute-forced attempts). Monitor `HTTP_RANGE` in IIS W3C custom fields and System Event ID `1001`/`41` (`HTTP.sys` BugCheck `0x3B`) if full `HTTP.sys` visibility is needed.
    - *Wazuh 4.x Cross-Source Correlation:* Rules `100230`, `100232`, and `100236` use pack-scoped groups (`iis_exploit_precursor`, `iis_compromise_precursor`) with `frequency="2"`. Because `<same_location />` only matches identical log files, 4.x cross-source chains evaluate manager-wide; per-host (`host.name`) isolation is provided natively in [`wazuh-5.0/IIS-NemesIIS/`](../wazuh-5.0/IIS-NemesIIS/README.md).

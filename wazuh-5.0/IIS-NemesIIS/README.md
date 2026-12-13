@@ -32,9 +32,9 @@ Detection and correlation suite for **NemesIIS (`CVE-2026-142748`)**, **IIS Path
 | `100223` | `recon_iis2bleed_range_burst.yml` | `event_count` ($\ge 15$) | 30s | `source.ip` | Medium |
 | `100225` | `exploit_iis_post_500_burst.yml` | `event_count` ($\ge 5$) | 60s | `source.ip` | High |
 | `100227` | `exploit_aspnet_viewstate_burst.yml` | `event_count` ($\ge 5$) | 120s | `host.name` | High |
-| `100232` | `correlation_exploit_to_compiler_spawn.yml` | `temporal_extended` | 5m | `host.name` | Critical |
-| `100230` | `correlation_exploit_to_webshell_install.yml` | `temporal_extended` | 10m | `host.name` | Critical |
-| `100236` | `correlation_exploit_to_w3wp_execution.yml` | `temporal_extended` | 15m | `host.name` | Critical |
+| `100232` | `correlation_exploit_to_compiler_spawn.yml` | `temporal` (SEP #198) | 5m | `host.name` | Critical |
+| `100230` | `correlation_exploit_to_webshell_install.yml` | `temporal` (SEP #198) | 10m | `host.name` | Critical |
+| `100236` | `correlation_exploit_to_w3wp_execution.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
 | *New* | `correlation_iis_full_killchain.yml` | `temporal_ordered` | 30m | `host.name` | Critical |
 
 ---

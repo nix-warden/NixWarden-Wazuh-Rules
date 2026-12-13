@@ -45,7 +45,7 @@
   <!-- Exploitation: IIS Path Equivalence / Forms Auth Bypass (CVE-2026-105519) -->
   <rule id="100221" level="11">
     <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
-    <url type="pcre2">(?i)(?:[/\\]\([a-z]\([^/\s]*\)\)[^\s?]*[/\\](?:\.\.|%2e%2e|\.|%2e|;)(?:[/\\\s?]|$)|/(?:protected|admin|manage|app)/\([a-z]\([^/\s]*\)\)|;[/\\]?(?:\.\.|%2e%2e)?[/\\].*?\.(?:aspx?|ashx|asmx|config)|(?:\.|%20)+\.(?:aspx?|ashx|asmx|config)(?:[\s?]|$)|%e2%80%a[89])</url>
+    <url type="pcre2">(?i)(?:[/\\]\([a-z]\([^/\s]*\)\)[^\s?]*[/\\](?:\.\.|%2e%2e|\.|%2e|;)(?:[/\\\s?]|$)|/(?:protected|admin|manage|app)/\([a-z]\([^/\s]*\)\)|;[/\\]?(?:\.\.|%2e%2e)?[/\\].*?\.(?:aspx?|ashx|asmx|config)|(?:\.|%20)+\.(?:aspx?|ashx|asmx|config)(?:[\s?]|$)|\.(?:aspx?|ashx|asmx|config)(?:\.|%20)+(?:[\s?]|$)|%e2%80%a[89])</url>
     <description>IIS Path Equivalence (CVE-2026-105519): Cookieless or path-normalization bypass URI detected</description>
     <mitre>
       <id>T1190</id>
@@ -145,11 +145,11 @@
   <!-- Placed before Phase 4 so analysisd links kill_chain_installation.   -->
   <!-- =================================================================== -->
 
-  <!-- Standalone: Suspicious script, binary, or web.config created/modified in IIS web roots -->
+  <!-- Standalone: ASP.NET scripts/web.config globally or .dll/.exe inside web roots (excludes system/cache dirs) -->
   <rule id="100229" level="10">
     <if_sid>554, 550</if_sid>
-    <field name="file" type="pcre2">(?i)(?:\.(?:aspx?|ashx|asmx|ascx|cshtml|vbhtml|dll|exe)|(?:\\+|/)web\.config)$</field>
-    <field name="file" type="pcre2" negate="yes">(?i)Temporary ASP\.NET Files</field>
+    <field name="file" type="pcre2">(?i)(?:\.(?:aspx?|ashx|asmx|ascx|cshtml|vbhtml)|(?:\\+|/)web\.config|(?:inetpub|wwwroot|webroot|webapps)[^\n]*\.(?:dll|exe))$</field>
+    <field name="file" type="pcre2" negate="yes">(?i)(?:Temporary ASP\.NET Files|\\+Windows\\+|\\+Program Files(?: \(x86\))?\\+)</field>
     <description>IIS post-exploitation: ASP.NET script, binary, or web.config created or modified in web root</description>
     <mitre>
       <id>T1505</id>
