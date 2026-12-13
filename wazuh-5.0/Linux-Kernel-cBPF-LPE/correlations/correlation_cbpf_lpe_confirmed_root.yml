@@ -1,14 +1,15 @@
 title: Linux Kernel Confirmed LPE - Root Privilege Escalation After Fault or Staging
 id: fa360dde-b10c-42a6-bd01-5446d068f214
+name: correlation_cbpf_lpe_confirmed_root
 status: experimental
 description: |
     Correlates kernel cBPF/KASAN/Oops faults or volatile execution with anomalous non-root to
-    euid=0 privilege transitions or root execution in volatile paths within 15 minutes.
+    euid=0 shell/interpreter transitions or root execution in volatile paths within 15 minutes.
 references:
     - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
 author: NixWarden / Wazuh Ruleset
 date: 2026/12/11
-modified: 2026/12/11
+modified: 2026/12/13
 tags:
     - attack.privilege_escalation
     - attack.t1068
@@ -17,27 +18,19 @@ tags:
     - ckc.actions_on_objectives
     - cve_2026_52910
 correlation:
-    type: temporal_extended
+    type: temporal
     rules:
-        - af32d7e5-1e8e-43b3-97a4-a9e24d908a2f # exploit_kernel_cbpf_reuseport_uaf
-        - 271c20e8-de30-4356-8250-6297857424a7 # exploit_kernel_kasan_gpf_network
-        - df5e8d63-44a6-4c54-95b6-6f6324cd7c74 # exploit_kernel_oops_retry_burst
-        - 7a14e2b9-5c81-4f3b-9e6d-2b4a18c0e911 # exploit_auditd_cbpf_reuseport_setsockopt
-        - 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d # delivery_auditd_volatile_exec
-        - 65d9383c-3cd4-41eb-83bd-9b2e6fc18947 # actions_auditd_nonroot_uid_to_euid0
-        - 2e2455e2-5570-41a0-b77f-27623d36f662 # actions_auditd_root_exec_volatile
-    aliases:
-        uaf_trace: af32d7e5-1e8e-43b3-97a4-a9e24d908a2f
-        kasan_gpf: 271c20e8-de30-4356-8250-6297857424a7
-        oops_burst: df5e8d63-44a6-4c54-95b6-6f6324cd7c74
-        cbpf_setsockopt: 7a14e2b9-5c81-4f3b-9e6d-2b4a18c0e911
-        volatile_exec: 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d
-        interactive_lpe: 65d9383c-3cd4-41eb-83bd-9b2e6fc18947
-        root_volatile: 2e2455e2-5570-41a0-b77f-27623d36f662
+        - exploit_kernel_cbpf_reuseport_uaf
+        - exploit_kernel_kasan_gpf_network
+        - exploit_kernel_oops_retry_burst
+        - exploit_auditd_cbpf_reuseport_setsockopt
+        - delivery_auditd_volatile_exec
+        - actions_auditd_nonroot_uid_to_euid0
+        - actions_auditd_root_exec_volatile
     group-by:
         - host.name
     timespan: 15m
-    condition: "(uaf_trace or kasan_gpf or oops_burst or cbpf_setsockopt or volatile_exec) and (interactive_lpe or root_volatile)"
+    condition: '(exploit_kernel_cbpf_reuseport_uaf or exploit_kernel_kasan_gpf_network or exploit_kernel_oops_retry_burst or exploit_auditd_cbpf_reuseport_setsockopt or delivery_auditd_volatile_exec) and (actions_auditd_nonroot_uid_to_euid0 or actions_auditd_root_exec_volatile)'
 falsepositives:
     - None known. High-confidence kernel LPE compromise.
 level: critical

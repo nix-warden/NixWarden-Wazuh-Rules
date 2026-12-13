@@ -1,10 +1,12 @@
-title: Linux Auditd Interactive Session Escalated to Effective Root (euid=0)
+title: Linux Auditd Interactive Session Escalated to Root Shell (euid=0)
 id: 65d9383c-3cd4-41eb-83bd-9b2e6fc18947
+name: actions_auditd_nonroot_uid_to_euid0
 status: experimental
 description: |
-    Detects interactive non-root login sessions (user.audit.id >= 1000, excluding unbound 4294967295)
-    executing processes with effective UID 0 outside standard privilege-elevation helpers,
-    surfacing kernel LPE where real uid and euid both transition to 0.
+    Quiet correlation feeder rule detecting interactive non-root login sessions (user.audit.id >= 1000,
+    excluding unbound 4294967295) spawning Unix shells or scripting interpreters with effective UID 0
+    outside standard privilege-elevation helpers. Correlates with LPE precursors for high/critical alerts
+    to avoid false positives on routine sudo/su administration.
 references:
     - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
 author: NixWarden / Wazuh Ruleset
@@ -24,11 +26,21 @@ detection:
     selection_interactive_lpe:
         user.effective.id: 0
         user.audit.id|gte: 1000
+        process.executable|endswith:
+            - '/sh'
+            - '/bash'
+            - '/dash'
+            - '/zsh'
+            - '/ksh'
+            - '/python'
+            - '/python3'
+            - '/perl'
+            - '/ruby'
     filter_unbound_auid:
         user.audit.id: 4294967295
     filter_setuid:
         process.executable|re: '^/(?:usr/)?(?:bin|sbin)/(?:sudo|su|pkexec|doas|passwd|chsh|gpasswd|newgrp|mount|umount|unix_chkpwd|crontab|ping|fusermount3?|chfn|ssh-keysign|snap-confine|polkit-agent-helper-1)$'
     condition: selection_interactive_lpe and not filter_unbound_auid and not filter_setuid
 falsepositives:
-    - Custom internal setuid-root binaries deployed outside standard OS packages.
-level: high
+    - Interactive `sudo -i` / `sudo bash` root shell sessions (correlated with LPE precursors before escalating).
+level: low

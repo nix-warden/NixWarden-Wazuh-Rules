@@ -1,5 +1,6 @@
 title: Linux Kernel Oops or BPF/UDP Instruction Fault
 id: 2f0860e2-3d37-4ab4-9d6f-4e57b9c22697
+name: delivery_kernel_softirq_oops
 status: experimental
 description: |
     Detects kernel NULL pointer dereferences, Oops events, or RIP faults in BPF/UDP/reuseport

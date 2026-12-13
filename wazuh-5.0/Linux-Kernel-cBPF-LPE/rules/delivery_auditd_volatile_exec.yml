@@ -1,5 +1,6 @@
 title: Linux Auditd Execution from Volatile Directory
 id: 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d
+name: delivery_auditd_volatile_exec
 status: experimental
 description: |
     Detects execution of binaries located inside volatile staging directories (/tmp, /dev/shm,
@@ -24,6 +25,7 @@ detection:
             - '/dev/shm/'
             - '/var/tmp/'
             - 'memfd:'
+            - '/memfd:'
     condition: selection
 falsepositives:
     - Package installers or build scripts temporarily unpacking binaries into /tmp.

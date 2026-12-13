@@ -63,7 +63,7 @@
   </rule>
 
   <!-- Exploitation: Non-root setsockopt(SOL_SOCKET=1, SO_ATTACH_REUSEPORT_CBPF=0x33 / SO_DETACH_REUSEPORT_BPF=0x44) -->
-  <rule id="100359" level="12">
+  <rule id="100359" level="12" ignore="10">
     <if_sid>80792</if_sid>
     <field name="audit.syscall" type="pcre2">^(?:54|208|366)$</field>
     <field name="audit.uid" type="pcre2" negate="yes">^0$</field>
@@ -75,10 +75,10 @@
     <group>audit,kill_chain_exploitation,cbpf_exploit_precursor,cbpf_lpe_precursor,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Delivery: Execution of binary from volatile directory (/tmp, /dev/shm, /var/tmp, memfd:) -->
+  <!-- Delivery: Execution of binary from volatile directory (/tmp, /dev/shm, /var/tmp, /memfd:) -->
   <rule id="100354" level="8">
     <if_sid>80792</if_sid>
-    <field name="audit.exe" type="pcre2">^(?:/tmp/|/dev/shm/|/var/tmp/|memfd:)</field>
+    <field name="audit.exe" type="pcre2">^(?:/tmp/|/dev/shm/|/var/tmp/|/?memfd:)</field>
     <description>Linux LPE delivery: Binary executed from volatile directory ($(audit.exe))</description>
     <mitre>
       <id>T1059</id>
@@ -86,26 +86,27 @@
     <group>audit,kill_chain_delivery,cbpf_lpe_precursor,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
-  <!-- Actions on Objectives: Interactive user session (auid>=1000) running with euid=0 outside setuid helpers -->
-  <rule id="100355" level="12">
+  <!-- Feeder: Interactive session (auid>=1000) spawning shell/interpreter with euid=0 outside setuid helpers -->
+  <rule id="100355" level="3">
     <if_sid>80792</if_sid>
     <field name="audit.euid">^0$</field>
     <field name="audit.auid" type="pcre2">^[1-9]\d{3,}$</field>
     <field name="audit.auid" type="pcre2" negate="yes">^4294967295$</field>
+    <field name="audit.exe" type="pcre2">/(?:sh|bash|dash|zsh|ksh|python3?|perl|ruby)$</field>
     <field name="audit.exe" type="pcre2" negate="yes">^/(?:usr/)?(?:bin|sbin)/(?:sudo|su|pkexec|doas|passwd|chsh|gpasswd|newgrp|mount|umount|unix_chkpwd|crontab|ping|fusermount3?|chfn|ssh-keysign|snap-confine|polkit-agent-helper-1)$</field>
-    <description>Linux LPE: Interactive session (auid=$(audit.auid)) executed $(audit.exe) with euid=0 outside privilege helpers</description>
+    <description>Linux LPE precursor: Interactive session (auid=$(audit.auid)) spawned root shell/interpreter $(audit.exe)</description>
     <mitre>
       <id>T1068</id>
       <id>T1059</id>
     </mitre>
-    <group>audit,post_exploitation,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+    <group>audit,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
   </rule>
 
   <!-- Actions on Objectives: Root execution (euid=0) from volatile directory or memfd -->
   <rule id="100356" level="11">
     <if_sid>80792</if_sid>
     <field name="audit.euid">^0$</field>
-    <field name="audit.exe" type="pcre2">^(?:/tmp/|/dev/shm/|/var/tmp/|memfd:)</field>
+    <field name="audit.exe" type="pcre2">^(?:/tmp/|/dev/shm/|/var/tmp/|/?memfd:)</field>
     <description>Linux LPE: Root process (euid=0) executed from volatile directory ($(audit.exe))</description>
     <mitre>
       <id>T1068</id>

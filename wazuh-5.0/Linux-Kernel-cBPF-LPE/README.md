@@ -18,7 +18,7 @@ Detection and correlation suite for **Linux Kernel `cBPF` `reuseport` UAF LPE (`
 | `100352` | `delivery_kernel_softirq_oops.yml` | `2f0860e2-...` | `ckc.delivery` | `T1068` | Medium |
 | `100359` | `exploit_auditd_cbpf_reuseport_setsockopt.yml` | `7a14e2b9-...` | `ckc.exploitation` | `T1068` | Critical |
 | `100354` | `delivery_auditd_volatile_exec.yml` | `3f34adf0-...` | `ckc.delivery` | `T1059` | Medium |
-| `100355` | `actions_auditd_nonroot_uid_to_euid0.yml` | `65d9383c-...` | `ckc.actions_on_objectives` | `T1068`, `T1059` | High |
+| `100355` | `actions_auditd_nonroot_uid_to_euid0.yml` | `65d9383c-...` | `ckc.actions_on_objectives` | `T1068`, `T1059` | Low |
 | `100356` | `actions_auditd_root_exec_volatile.yml` | `2e2455e2-...` | `ckc.actions_on_objectives` | `T1068`, `T1059` | High |
 
 ### Sigma Correlation Rules (`wazuh-5.0/Linux-Kernel-cBPF-LPE/correlations/`)
@@ -26,8 +26,8 @@ Detection and correlation suite for **Linux Kernel `cBPF` `reuseport` UAF LPE (`
 | 4.x SID | Correlation File | Type | Window | Group By | Level |
 | :---: | :--- | :---: | :---: | :--- | :---: |
 | `100353` | `exploit_kernel_oops_retry_burst.yml` | `event_count` ($\ge 3$) | 120s | `host.name` | High |
-| `100357` | `correlation_kernel_fault_to_volatile_exec.yml` | `temporal_extended` | 10m | `host.name` | Critical |
-| `100358` | `correlation_cbpf_lpe_confirmed_root.yml` | `temporal_extended` | 15m | `host.name` | Critical |
+| `100357` | `correlation_kernel_fault_to_volatile_exec.yml` | `temporal` (SEP #198) | 10m | `host.name` | Critical |
+| `100358` | `correlation_cbpf_lpe_confirmed_root.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
 | *New* | `correlation_cbpf_full_killchain.yml` | `temporal_ordered` | 30m | `host.name` | Critical |
 
 ---

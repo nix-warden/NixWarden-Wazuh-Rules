@@ -1,5 +1,6 @@
 title: Linux Auditd Root Process Executed from Volatile Directory
 id: 2e2455e2-5570-41a0-b77f-27623d36f662
+name: actions_auditd_root_exec_volatile
 status: experimental
 description: |
     Detects processes running with effective UID 0 from volatile paths (/tmp, /dev/shm, /var/tmp)
@@ -27,6 +28,7 @@ detection:
             - '/dev/shm/'
             - '/var/tmp/'
             - 'memfd:'
+            - '/memfd:'
     condition: selection
 falsepositives:
     - Root administrative maintenance scripts staged temporarily in /tmp.

@@ -24,10 +24,10 @@
 | `100351` | 10 | Kernel / Exploit | Single-line KASAN UAF, non-canonical GPF, or NULL pointer dereference | `kill_chain_exploitation` | `T1068` |
 | `100352` | 7 | Kernel / Delivery | Single per-Oops header line (`Oops: [0-9a-f]{4}`) | `kill_chain_delivery` | `T1068` |
 | `100353` | 11 | Kernel / Exploit | Repeated kernel Oops/faults ($\ge 3$ in 120s) | `kill_chain_exploitation` | `T1068` |
-| `100359` | 12 | Auditd / Exploit | Non-root `setsockopt(SOL_SOCKET=1, SO_ATTACH_REUSEPORT_CBPF=0x33/0x44)` | `kill_chain_exploitation` | `T1068` |
-| `100354` | 8 | Auditd / Delivery | Binary executed from `/tmp/`, `/dev/shm/`, `/var/tmp/`, or `memfd:` | `kill_chain_delivery` | `T1059` |
-| `100355` | 12 | Auditd / Actions | Interactive session (`auid>=1000`, `!=4294967295`) running with `euid=0` outside setuid helpers | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
-| `100356` | 11 | Auditd / Actions | Root process (`euid=0`) executed from volatile path or `memfd:` (`modprobe_path` coverage) | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
+| `100359` | 12 | Auditd / Exploit | Non-root `setsockopt(SOL_SOCKET=1, SO_ATTACH_REUSEPORT_CBPF=0x33/0x44)` (`ignore=10`) | `kill_chain_exploitation` | `T1068` |
+| `100354` | 8 | Auditd / Delivery | Binary executed from `/tmp/`, `/dev/shm/`, `/var/tmp/`, or `/?memfd:` | `kill_chain_delivery` | `T1059` |
+| `100355` | 3 | Auditd / Feeder | Interactive session (`auid>=1000`, `!=4294967295`) spawning root shell/interpreter (`euid=0`) | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
+| `100356` | 11 | Auditd / Actions | Root process (`euid=0`) executed from volatile path or `/?memfd:` (`modprobe_path` coverage) | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
 | `100357` | 13 | Auditd / Exploit | Volatile binary executed following `cbpf_exploit_precursor` | `kill_chain_exploitation` | `T1068`, `T1059` |
 | `100358` | 14 | Auditd / Escalation | Confirmed root LPE following `cbpf_lpe_precursor` | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
 
@@ -36,6 +36,6 @@
 ## Deployment & Remediation
 
 1. Copy [`100350-linux_cbpf_reuseport_lpe.xml`](./100350-linux_cbpf_reuseport_lpe.xml) to `/var/ossec/etc/rules/` and verify `/var/ossec/etc/lists/audit-keys` contains `audit-wazuh-c:command`.
-2. Deploy [`auditd.rules`](./auditd.rules) to `/etc/audit/rules.d/wazuh-cbpf-lpe.rules` and run `augenrules --load`.
+2. Deploy [`auditd.rules`](./auditd.rules) to `/etc/audit/rules.d/wazuh-cbpf-lpe.rules` and run `augenrules --load`. Configure global `auditctl` buffer and rate limits (e.g., `-b 8192 -r 200` in base rules) so tight `setsockopt` race loops do not overwhelm `auditd`; rule `100359` applies `ignore="10"` to throttle alert storms on the manager side.
 3. Validate and restart manager: `/var/ossec/bin/wazuh-analysisd -t && systemctl restart wazuh-manager`.
 4. **Remediation:** Update Linux kernels to patched stable branches (`6.1.176+`, `6.6.143+`, `6.12.94+`, `6.18.36+` or distribution-backported security kernels) and reboot hosts.
