@@ -115,9 +115,33 @@
     <group>audit,post_exploitation,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
   </rule>
 
+  <!-- Delivery: memfd_create execution with space (" (deleted)") or hex-encoded exe= (bypasses stock audit.exe \S+ parser) -->
+  <rule id="100360" level="8">
+    <if_sid>80792</if_sid>
+    <regex type="pcre2">\bexe=(?:"/?memfd:|2[Ff]6[Dd]656[Dd]66643[Aa]|6[Dd]656[Dd]66643[Aa])</regex>
+    <description>Linux LPE delivery: In-memory memfd binary executed (deleted or hex-encoded path)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,kill_chain_delivery,cbpf_lpe_precursor,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Actions on Objectives: Root execution (euid=0) of memfd_create binary with space or hex-encoded exe= -->
+  <rule id="100361" level="11">
+    <if_sid>80792</if_sid>
+    <field name="audit.euid">^0$</field>
+    <regex type="pcre2">\bexe=(?:"/?memfd:|2[Ff]6[Dd]656[Dd]66643[Aa]|6[Dd]656[Dd]66643[Aa])</regex>
+    <description>Linux LPE: Root process (euid=0) executed in-memory memfd binary</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,post_exploitation,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC7.2,</group>
+  </rule>
+
   <!-- Chained Escalation: Volatile execution following kernel cBPF/oops fault or setsockopt -->
   <rule id="100357" level="13" frequency="2" timeframe="600">
-    <if_sid>100354</if_sid>
+    <if_sid>100354, 100360</if_sid>
     <if_matched_group>cbpf_exploit_precursor</if_matched_group>
     <description>Linux Kernel LPE suspicion: Volatile binary executed following cBPF/kernel fault</description>
     <mitre>
@@ -129,7 +153,7 @@
 
   <!-- Chained Escalation: Confirmed root LPE following cBPF setsockopt, kernel fault, or volatile exec -->
   <rule id="100358" level="14" frequency="2" timeframe="900">
-    <if_sid>100355, 100356</if_sid>
+    <if_sid>100355, 100356, 100361</if_sid>
     <if_matched_group>cbpf_lpe_precursor</if_matched_group>
     <description>Linux Kernel (CVE-2026-52910) confirmed LPE: Root privilege escalation following kernel fault or volatile staging</description>
     <mitre>

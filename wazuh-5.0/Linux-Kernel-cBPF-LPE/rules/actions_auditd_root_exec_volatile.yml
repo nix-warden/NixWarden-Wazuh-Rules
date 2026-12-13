@@ -22,7 +22,7 @@ logsource:
     product: linux
 detection:
     selection:
-        user.effective.id: 0
+        user.effective.id: '0'
         process.executable|startswith:
             - '/tmp/'
             - '/dev/shm/'
