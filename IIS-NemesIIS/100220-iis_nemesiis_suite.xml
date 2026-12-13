@@ -57,7 +57,7 @@
   <rule id="100222" level="5">
     <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
     <id>^206$</id>
-    <url type="pcre2">(?i)(?:\.(?:ico|css|js|htm|html|png|svg|gif|jpe?g|txt|xml|json)(?:\s|\?|$)|^/\s)</url>
+    <url type="pcre2">(?i)(?:\.(?:ico|css|js|htm|html|png|svg|gif|jpe?g|txt|xml|json)(?:\s|\?|$)|^/(?:\s|$))</url>
     <description>IIS2bleed (CVE-2026-145705) precursor: HTTP 206 Partial Content on small static/cached IIS asset</description>
     <mitre>
       <id>T1190</id>
