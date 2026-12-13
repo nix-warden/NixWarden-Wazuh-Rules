@@ -40,3 +40,12 @@ Detection and correlation suite for **Linux Kernel `cBPF` `reuseport` UAF LPE (`
 | `process.executable` | Linux Auditd | Tracks volatile path / `memfd:` execution and excludes standard setuid helpers |
 | `user.effective.id`, `user.id` (`keyword`) | Linux Auditd (`decoder/auditd/0`) | Identifies interactive LPE (`euid='0'` + `auid >= 1000`, `!='4294967295'`) and non-root `setsockopt` |
 | `host.name` | All sources | Correlation grouping key |
+
+
+---
+
+## 🔗 References & Advisories
+
+- **NVD Vulnerability Entry:** [CVE-2026-52910](https://nvd.nist.gov/vuln/detail/CVE-2026-52910) — Linux Kernel `cBPF` `reuseport_detach_prog` Use-After-Free Local Privilege Escalation
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- **Kernel & Telemetry Basis:** `SO_ATTACH_REUSEPORT_CBPF` (`51`) / `SO_DETACH_REUSEPORT_BPF` (`68`) race condition, KASAN/Oops telemetry, and `auditd` `euid='0'` / `memfd:` post-exploitation
