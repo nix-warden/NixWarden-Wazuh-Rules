@@ -1,0 +1,26 @@
+title: VMware vCenter vmdir TCP Port 2012 Firewall Event
+id: 7bc85ee3-0299-4fea-bc6f-5e795848d771
+name: delivery_vcenter_port_2012_access
+status: experimental
+description: |
+    Detects firewall events targeting VMware vCenter vmdir DCE/RPC TCP port 2012, the
+    primary network exposure vector for CVE-2026-123890.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - ckc.delivery
+    - cve_2026_123890
+logsource:
+    category: firewall
+detection:
+    selection:
+        destination.port: 2012
+    condition: selection
+falsepositives:
+    - Authorized vCenter Enhanced Linked Mode replication traffic between trusted nodes.
+level: medium

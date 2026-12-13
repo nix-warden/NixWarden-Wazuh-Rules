@@ -1,0 +1,73 @@
+<!--
+  NixWarden - Custom Wazuh Decoders for VMware vCenter (vmdird, endpoint-access.log, vmware-identity-sts.log)
+  Destination on Manager: /var/ossec/etc/decoders/100400-vcenter_vmdir_decoder.xml
+  Note: Daemons prefixed with "vmware-" (vmware-vmdird, vmware-sts-idmd, vmware-vpxd)
+  are already decoded by stock 0360-vmware_decoders.xml (vmware-syslog -> rule 19101).
+  Local <localfile> blocks in agent.conf use <out_format> tags so ISO-8601 "...Z" timestamps
+  and pipe-delimited vAPI access logs do not collide with Wazuh pre-decoding or stock 0375.
+-->
+
+<!-- 1. Remote RFC5424/BSD syslog streams with program_name=vmdird -->
+<decoder name="vcenter-vmdird">
+  <program_name type="pcre2">^vmdird$</program_name>
+</decoder>
+
+<decoder name="vcenter-vmdird">
+  <parent>vcenter-vmdird</parent>
+  <regex type="pcre2">(?:from|client|peer|remote|src|ip|host)[\s:=]+(\d{1,3}(?:\.\d{1,3}){3})</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="vcenter-vmdird">
+  <parent>vcenter-vmdird</parent>
+  <regex type="pcre2">([^\s@]+@vsphere\.local)</regex>
+  <order>user</order>
+</decoder>
+
+<!-- 2. Local /var/log/vmware/vmdird/vmdird-syslog.log (via <out_format>vcenter-vmdird-local: $(log)</out_format>) -->
+<decoder name="vcenter-vmdird-local">
+  <prematch type="pcre2">^vcenter-vmdird-local:\s</prematch>
+</decoder>
+
+<decoder name="vcenter-vmdird-local">
+  <parent>vcenter-vmdird-local</parent>
+  <regex type="pcre2">(?:from|client|peer|remote|src|ip|host)[\s:=]+(\d{1,3}(?:\.\d{1,3}){3})</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="vcenter-vmdird-local">
+  <parent>vcenter-vmdird-local</parent>
+  <regex type="pcre2">([^\s@]+@vsphere\.local)</regex>
+  <order>user</order>
+</decoder>
+
+<!-- 3. Local /var/log/vmware/vapi/endpoint/endpoint-access.log (via <out_format>$(timestamp) $(hostname) vcenter-endpoint-access: $(log)</out_format>)
+     Matched via <program_name> (evaluated before prematch-based stock 0375-web-accesslog_decoders.xml). -->
+<decoder name="vcenter-endpoint-access">
+  <type>web-log</type>
+  <program_name>^vcenter-endpoint-access$</program_name>
+</decoder>
+
+<decoder name="vcenter-endpoint-access">
+  <parent>vcenter-endpoint-access</parent>
+  <type>web-log</type>
+  <regex type="pcre2">\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|(?:\s*[0-9a-fA-F-]+\s*\|)?\s*(\d{1,3}(?:\.\d{1,3}){3})\s+\S+\s+\S+\s+\[[^\]]+\]\s+"(\S+)\s+(\S+)\s+HTTP/[^"]+"\s+(\d{3})</regex>
+  <order>srcip, protocol, url, id</order>
+</decoder>
+
+<!-- 4. Java /var/log/vmware/sso/vmware-identity-sts.log (via <out_format>vcenter-identity-sts: $(log)</out_format>) -->
+<decoder name="vcenter-identity-sts">
+  <prematch type="pcre2">^vcenter-identity-sts:\s</prematch>
+</decoder>
+
+<decoder name="vcenter-identity-sts">
+  <parent>vcenter-identity-sts</parent>
+  <regex type="pcre2">(?:from|client|peer|remote|src|ip|host)[\s:=]+(\d{1,3}(?:\.\d{1,3}){3})</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="vcenter-identity-sts">
+  <parent>vcenter-identity-sts</parent>
+  <regex type="pcre2">([^\s@]+@vsphere\.local)</regex>
+  <order>user</order>
+</decoder>

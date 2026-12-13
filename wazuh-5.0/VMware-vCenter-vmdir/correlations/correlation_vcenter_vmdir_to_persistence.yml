@@ -1,0 +1,38 @@
+title: VMware vCenter Confirmed Compromise - vmdir Precursor to Persistence
+id: 20fc4edd-adf1-4187-a674-9af4403d16b7
+name: correlation_vcenter_vmdir_to_persistence
+status: experimental
+description: |
+    Correlates vmdir exploitation/port-2012 probing signals with subsequent vAPI local account
+    creation, SSH/shell enablement, or SSO admin modification within 15 minutes (routine CIS
+    session calls are excluded to avoid automation false positives).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/13
+tags:
+    - attack.initial_access
+    - attack.t1190
+    - attack.persistence
+    - attack.t1136
+    - attack.credential_access
+    - attack.t1552
+    - ckc.actions_on_objectives
+    - cve_2026_123890
+correlation:
+    type: temporal
+    rules:
+        - exploit_vcenter_vmdir_remote_db_transfer
+        - exploit_vcenter_vmdir_srp_anomaly
+        - recon_vcenter_port_2012_burst
+        - install_vcenter_vapi_local_account
+        - install_vcenter_vapi_ssh_shell_enable
+        - install_vcenter_sso_admin_addition
+    group-by:
+        - host.name
+    timespan: 15m
+    condition: '(exploit_vcenter_vmdir_remote_db_transfer or exploit_vcenter_vmdir_srp_anomaly or recon_vcenter_port_2012_burst) and (install_vcenter_vapi_local_account or install_vcenter_vapi_ssh_shell_enable or install_vcenter_sso_admin_addition)'
+falsepositives:
+    - None known. High-confidence VCSA compromise.
+level: critical

@@ -1,0 +1,53 @@
+# Wazuh 5.0 (RC) Engine Decoder — VMware vCenter vmdird, Identity STS & vAPI endpoint-access.log to WCS
+name: decoder/vcenter-vmdir/0
+enabled: true
+metadata:
+  module: vmware-vcenter
+  title: VMware vCenter vmdird, Identity STS, and vAPI Access Decoder
+  description: Normalizes VCSA local/remote vmdird syslog, vmware-identity-sts.log, and vAPI endpoint-access.log into WCS fields.
+  compatibility: Wazuh 5.0 (RC)
+parents:
+  - decoder/core-wazuh-message/0
+
+normalize:
+  - map:
+      - _tmp_vmdir_msg: regex_extract($event.original, '(?:^|\s)vmdird(?:\[\d+\]|\s+t@\d+)?:\s*(.*)$')
+      - _tmp_sts_msg: regex_extract($event.original, '(?:com\.vmware\.identity\.(?:sts|idm)|vmware-sts-idmd)\S*[\s:-]+(.*)$')
+      - _tmp_srcip: regex_extract($event.original, '(?:from|client|peer|remote|src|ip|host)[\s:=]+(\d{1,3}(?:\.\d{1,3}){3})')
+      - _tmp_vapi_ip: regex_extract($event.original, '\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|(?:\s*[0-9a-fA-F-]+\s*\|)?\s*(\d{1,3}(?:\.\d{1,3}){3})\s+\S+\s+\S+\s+\[[^\]]+\]\s+"\S+\s+\S+\s+HTTP/[^"]+"\s+\d{3}')
+      - _tmp_method: regex_extract($event.original, '\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|[^"]+"(\S+)\s+\S+\s+HTTP/[^"]+"\s+\d{3}')
+      - _tmp_path: regex_extract($event.original, '\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|[^"]+"\S+\s+(\S+)\s+HTTP/[^"]+"\s+\d{3}')
+      - _tmp_status: regex_extract($event.original, '\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|[^"]+"\S+\s+\S+\s+HTTP/[^"]+"\s+(\d{3})')
+  - check:
+      - exists($_tmp_vmdir_msg)
+    map:
+      - service.name: vmdir
+      - event.dataset: vcenter-vmdird
+      - message: $_tmp_vmdir_msg
+  - check:
+      - exists($_tmp_sts_msg)
+    map:
+      - service.name: vmware-identity-sts
+      - event.dataset: vcenter-identity-sts
+      - message: $_tmp_sts_msg
+  - check:
+      - exists($_tmp_srcip)
+    map:
+      - source.ip: $_tmp_srcip
+  - check:
+      - exists($_tmp_vapi_ip)
+    map:
+      - service.name: vapi-endpoint
+      - event.dataset: vcenter-endpoint-access
+      - source.ip: $_tmp_vapi_ip
+      - http.request.method: $_tmp_method
+      - url.path: $_tmp_path
+      - http.response.status_code: to_int($_tmp_status)
+  - map:
+      - _tmp_vmdir_msg: delete()
+      - _tmp_sts_msg: delete()
+      - _tmp_srcip: delete()
+      - _tmp_vapi_ip: delete()
+      - _tmp_method: delete()
+      - _tmp_path: delete()
+      - _tmp_status: delete()

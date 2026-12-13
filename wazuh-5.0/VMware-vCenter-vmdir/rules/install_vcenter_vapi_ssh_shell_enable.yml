@@ -1,0 +1,27 @@
+title: VMware vCenter vAPI SSH or Appliance Shell Modified
+id: e841b3c2-8970-4077-8858-bd7ffc36ab09
+name: install_vcenter_vapi_ssh_shell_enable
+status: experimental
+description: |
+    Detects PUT requests to /rest/appliance/access/ssh or /rest/appliance/access/shell,
+    indicating remote enablement of SSH or Bash shell access on VCSA.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/11
+modified: 2026/12/11
+tags:
+    - attack.persistence
+    - attack.t1136
+    - ckc.installation
+    - cve_2026_123890
+logsource:
+    category: webserver
+detection:
+    selection:
+        http.request.method: 'PUT'
+        url.path|re: '(?i)^/(?:api|rest)/appliance/access/(?:ssh|shell)(?:/|$)'
+    condition: selection
+falsepositives:
+    - Scheduled VCSA maintenance windows where administrators temporarily enable SSH.
+level: high
