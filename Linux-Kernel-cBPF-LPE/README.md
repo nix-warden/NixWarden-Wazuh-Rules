@@ -11,8 +11,8 @@
 ## Vulnerability Overview & Detection Realism
 
 - **CVE-2026-52910:** Race condition when detaching/replacing a classic BPF (`cBPF`) selector attached to a UDP `SO_REUSEPORT` socket group (`reuseport_select_sock` / `sk_reuseport_prog_free`) without waiting for an RCU grace period, yielding a kernel use-after-free (UAF) and local privilege escalation to `root`.
-- **Detection Strategy:** Clean race wins may leave no kernel oops if KASAN is disabled, whereas failed race attempts produce kernel oops/GPF/KASAN traces. Pairing kernel fault telemetry (`decoded_as kernel`) with Auditd (`euid=0` anomalies and `/tmp`/`/dev/shm` execution) provides practical, low-noise coverage without auditing global `setsockopt` calls.
-- **Namespace:** `100,350 - 100,358` (Linux Kernel & LPE `100,350 - 100,399`).
+- **Detection Strategy:** Clean race wins leave zero kernel oops if KASAN is disabled, so [`auditd.rules`](./auditd.rules) uses **kernel-space syscall argument filtering** (`-S setsockopt -F a1=1 -F a2=51` and `a2=68`, `-F uid!=0`) to detect `SO_ATTACH_REUSEPORT_CBPF` / `SO_DETACH_REUSEPORT_BPF` (`100359`) with zero global `setsockopt` noise. Pairing that with kernel fault single-line rules (`100350`–`100353`), interactive session escalation (`euid=0` with `auid>=1000` outside setuid helpers, `100355`), and root/volatile execution (`100356`) detects both clean and noisy LPE attempts. Note `<log_format>audit</log_format>` in [`agent.conf`](./agent.conf) is mandatory for stitching `SYSCALL`+`EXECVE` records.
+- **Namespace:** `100,350 - 100,359` (Linux Kernel & LPE `100,350 - 100,399`).
 
 ---
 
@@ -20,15 +20,16 @@
 
 | Rule ID | Level | Vector / Stage | Description | Kill Chain | MITRE ATT&CK |
 |---|---|---|---|---|---|
-| `100350` | 12 | Kernel / Exploit | `reuseport_select_sock` / `sock_reuseport.c` / `sk_reuseport_prog_free` trace | `kill_chain_exploitation` | `T1068` |
-| `100351` | 10 | Kernel / Exploit | KASAN UAF, network GPF, or fatal IRQ panic | `kill_chain_exploitation` | `T1068` |
-| `100352` | 7 | Kernel / Delivery | Kernel NULL dereference, Oops, or BPF/UDP RIP fault | `kill_chain_delivery` | `T1068` |
+| `100350` | 12 | Kernel / Exploit | `reuseport_select_sock`, `sock_reuseport.c`, `sk_reuseport_prog_free`, or BPF/UDP `RIP:` | `kill_chain_exploitation` | `T1068` |
+| `100351` | 10 | Kernel / Exploit | Single-line KASAN UAF, non-canonical GPF, or NULL pointer dereference | `kill_chain_exploitation` | `T1068` |
+| `100352` | 7 | Kernel / Delivery | Single per-Oops header line (`Oops: [0-9a-f]{4}`) | `kill_chain_delivery` | `T1068` |
 | `100353` | 11 | Kernel / Exploit | Repeated kernel Oops/faults ($\ge 3$ in 120s) | `kill_chain_exploitation` | `T1068` |
-| `100354` | 8 | Auditd / Delivery | Binary executed from `/tmp`, `/dev/shm`, or `/var/tmp` | `kill_chain_delivery` | `T1059` |
-| `100355` | 12 | Auditd / Actions | Non-root UID executing with `euid=0` outside standard setuid helpers | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
-| `100356` | 11 | Auditd / Actions | Root process (`euid=0`) executed from volatile directory | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
-| `100357` | 13 | Auditd / Exploit | Volatile binary executed following kernel fault/oops | `kill_chain_exploitation` | `T1068`, `T1059` |
-| `100358` | 14 | Auditd / Escalation | Confirmed root LPE following kernel fault or volatile staging | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
+| `100359` | 12 | Auditd / Exploit | Non-root `setsockopt(SOL_SOCKET=1, SO_ATTACH_REUSEPORT_CBPF=0x33/0x44)` | `kill_chain_exploitation` | `T1068` |
+| `100354` | 8 | Auditd / Delivery | Binary executed from `/tmp/`, `/dev/shm/`, `/var/tmp/`, or `memfd:` | `kill_chain_delivery` | `T1059` |
+| `100355` | 12 | Auditd / Actions | Interactive session (`auid>=1000`, `!=4294967295`) running with `euid=0` outside setuid helpers | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
+| `100356` | 11 | Auditd / Actions | Root process (`euid=0`) executed from volatile path or `memfd:` (`modprobe_path` coverage) | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
+| `100357` | 13 | Auditd / Exploit | Volatile binary executed following `cbpf_exploit_precursor` | `kill_chain_exploitation` | `T1068`, `T1059` |
+| `100358` | 14 | Auditd / Escalation | Confirmed root LPE following `cbpf_lpe_precursor` | `kill_chain_actions_on_objectives` | `T1068`, `T1059` |
 
 ---
 

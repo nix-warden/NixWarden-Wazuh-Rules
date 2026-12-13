@@ -21,7 +21,7 @@ correlation:
     type: temporal_ordered
     rules:
         - 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d # delivery_auditd_volatile_exec
-        - af32d7e5-1e8e-43b3-97a4-a9e24d908a2f # exploit_kernel_cbpf_reuseport_uaf
+        - 7a14e2b9-5c81-4f3b-9e6d-2b4a18c0e911 # exploit_auditd_cbpf_reuseport_setsockopt
         - 65d9383c-3cd4-41eb-83bd-9b2e6fc18947 # actions_auditd_nonroot_uid_to_euid0
     group-by:
         - host.name

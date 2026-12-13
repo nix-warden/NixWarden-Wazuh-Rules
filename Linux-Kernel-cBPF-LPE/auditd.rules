@@ -2,12 +2,20 @@
 # NixWarden - Linux Auditd Rules for Kernel LPE (CVE-2026-52910) Detection
 # Destination: /etc/audit/rules.d/wazuh-cbpf-lpe.rules
 #
-# Monitors execve/execveat for root (euid=0) and volatile staging directories (/tmp, /dev/shm, /var/tmp)
-# without enabling high-volume global setsockopt auditing.
+# Monitors:
+#   1. Targeted setsockopt(SOL_SOCKET=1, SO_ATTACH_REUSEPORT_CBPF=51 / SO_DETACH_REUSEPORT_BPF=68)
+#      by non-root users via kernel-space argument filtering (zero global setsockopt overhead).
+#   2. execve/execveat for root (euid=0) and volatile staging directories (/tmp, /dev/shm, /var/tmp).
 # Tag: audit-wazuh-c (mapped to 'command' in /var/ossec/etc/lists/audit-keys)
 #
 
-# Execution with effective UID 0 (catches unexpected non-root -> root privilege transitions)
+# Targeted cBPF reuseport attach/detach by non-root (catches clean race win with zero Oops)
+-a always,exit -F arch=b64 -S setsockopt -F a1=1 -F a2=51 -F uid!=0 -k audit-wazuh-c
+-a always,exit -F arch=b32 -S setsockopt -F a1=1 -F a2=51 -F uid!=0 -k audit-wazuh-c
+-a always,exit -F arch=b64 -S setsockopt -F a1=1 -F a2=68 -F uid!=0 -k audit-wazuh-c
+-a always,exit -F arch=b32 -S setsockopt -F a1=1 -F a2=68 -F uid!=0 -k audit-wazuh-c
+
+# Execution with effective UID 0 (catches interactive LPE sessions with auid>=1000 and modprobe_path payloads)
 -a always,exit -F arch=b64 -S execve,execveat -F euid=0 -k audit-wazuh-c
 -a always,exit -F arch=b32 -S execve,execveat -F euid=0 -k audit-wazuh-c
 

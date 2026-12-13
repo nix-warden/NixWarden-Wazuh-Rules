@@ -19,7 +19,7 @@ logsource:
     service: kernel
 detection:
     selection:
-        message|re: '(?i)(?:BUG:\s*kernel NULL pointer dereference|Oops:\s*[0-9a-f]{4}|RIP:\s*0010:(?:bpf_|__udp|reuseport_))'
+        message|re: '(?i)\bOops:\s*[0-9a-f]{4}\b'
     condition: selection
 falsepositives:
     - Unrelated kernel driver crashes on unstable kernels.

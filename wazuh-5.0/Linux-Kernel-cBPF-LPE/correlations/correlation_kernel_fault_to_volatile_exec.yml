@@ -17,17 +17,23 @@ tags:
     - ckc.exploitation
     - cve_2026_52910
 correlation:
-    type: temporal
+    type: temporal_extended
     rules:
         - af32d7e5-1e8e-43b3-97a4-a9e24d908a2f # exploit_kernel_cbpf_reuseport_uaf
         - 271c20e8-de30-4356-8250-6297857424a7 # exploit_kernel_kasan_gpf_network
         - df5e8d63-44a6-4c54-95b6-6f6324cd7c74 # exploit_kernel_oops_retry_burst
+        - 7a14e2b9-5c81-4f3b-9e6d-2b4a18c0e911 # exploit_auditd_cbpf_reuseport_setsockopt
         - 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d # delivery_auditd_volatile_exec
+    aliases:
+        uaf_trace: af32d7e5-1e8e-43b3-97a4-a9e24d908a2f
+        kasan_gpf: 271c20e8-de30-4356-8250-6297857424a7
+        oops_burst: df5e8d63-44a6-4c54-95b6-6f6324cd7c74
+        cbpf_setsockopt: 7a14e2b9-5c81-4f3b-9e6d-2b4a18c0e911
+        volatile_exec: 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d
     group-by:
         - host.name
     timespan: 10m
-    condition:
-        - (af32d7e5-1e8e-43b3-97a4-a9e24d908a2f or 271c20e8-de30-4356-8250-6297857424a7 or df5e8d63-44a6-4c54-95b6-6f6324cd7c74) and 3f34adf0-11e1-4fbf-b4b4-35ee6c98bf1d
+    condition: "(uaf_trace or kasan_gpf or oops_burst or cbpf_setsockopt) and volatile_exec"
 falsepositives:
     - None known.
 level: critical

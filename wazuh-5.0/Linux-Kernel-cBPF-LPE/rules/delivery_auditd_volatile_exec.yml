@@ -23,6 +23,7 @@ detection:
             - '/tmp/'
             - '/dev/shm/'
             - '/var/tmp/'
+            - 'memfd:'
     condition: selection
 falsepositives:
     - Package installers or build scripts temporarily unpacking binaries into /tmp.

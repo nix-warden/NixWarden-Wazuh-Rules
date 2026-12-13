@@ -1,14 +1,15 @@
-title: Linux Auditd Non-Root UID Execution with Effective Root (euid=0)
+title: Linux Auditd Interactive Session Escalated to Effective Root (euid=0)
 id: 65d9383c-3cd4-41eb-83bd-9b2e6fc18947
 status: experimental
 description: |
-    Detects non-root real user IDs executing processes with effective UID 0 outside standard
-    setuid binaries, surfacing kernel LPE privilege transitions.
+    Detects interactive non-root login sessions (user.audit.id >= 1000, excluding unbound 4294967295)
+    executing processes with effective UID 0 outside standard privilege-elevation helpers,
+    surfacing kernel LPE where real uid and euid both transition to 0.
 references:
     - https://nvd.nist.gov/vuln/detail/CVE-2026-52910
 author: NixWarden / Wazuh Ruleset
 date: 2026/12/11
-modified: 2026/12/11
+modified: 2026/12/13
 tags:
     - attack.privilege_escalation
     - attack.t1068
@@ -20,12 +21,14 @@ logsource:
     category: process_creation
     product: linux
 detection:
-    selection:
+    selection_interactive_lpe:
         user.effective.id: 0
-        user.id|re: '^(?:33|48|82|[1-9]\d{3,})$'
+        user.audit.id|gte: 1000
+    filter_unbound_auid:
+        user.audit.id: 4294967295
     filter_setuid:
-        process.executable|re: '^/usr/(?:bin|sbin)/(?:sudo|su|passwd|chsh|gpasswd|newgrp|mount|umount|pkexec|unix_chkpwd)$'
-    condition: selection and not filter_setuid
+        process.executable|re: '^/(?:usr/)?(?:bin|sbin)/(?:sudo|su|pkexec|doas|passwd|chsh|gpasswd|newgrp|mount|umount|unix_chkpwd|crontab|ping|fusermount3?|chfn|ssh-keysign|snap-confine|polkit-agent-helper-1)$'
+    condition: selection_interactive_lpe and not filter_unbound_auid and not filter_setuid
 falsepositives:
     - Custom internal setuid-root binaries deployed outside standard OS packages.
 level: high
