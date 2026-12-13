@@ -22,15 +22,15 @@ Detection and correlation suite for **VMware vCenter `vmdir` Auth Bypass (`CVE-2
 | `100408` | `delivery_vcenter_vapi_cis_session.yml` | `3a19405d-...` | `ckc.delivery` | `T1552` | Medium |
 
 ### Engine WCS Decoder (`wazuh-5.0/VMware-vCenter-vmdir/decoders/`)
-- [`vcenter_vmdir_wcs_decoder.yaml`](./decoders/vcenter_vmdir_wcs_decoder.yaml): Normalizes VCSA `vmdird-syslog.log` and `endpoint-access.log` pipe-delimited records into `service.name`, `source.ip`, `http.request.method`, `url.path`, `http.response.status_code`, and `message`.
+- [`vcenter_vmdir_wcs_decoder.yaml`](./decoders/vcenter_vmdir_wcs_decoder.yaml): Normalizes VCSA local/remote `vmdird` syslog, Java `vmware-identity-sts.log`, and `endpoint-access.log` pipe-delimited records into `service.name`, `source.ip`, `http.request.method`, `url.path`, `http.response.status_code`, and `message` (cleaning `_tmp_*` variables).
 
 ### Sigma Correlation Rules (`wazuh-5.0/VMware-vCenter-vmdir/correlations/`)
 
 | 4.x SID | Correlation File | Type | Window | Group By | Level |
 | :---: | :--- | :---: | :---: | :--- | :---: |
 | `100404` | `recon_vcenter_port_2012_burst.yml` | `event_count` ($\ge 10$) | 60s | `source.ip` | High |
-| `100409` | `correlation_vcenter_vmdir_to_persistence.yml` | `temporal_extended` | 15m | `host.name` | Critical |
-| *New* | `correlation_vcenter_full_killchain.yml` | `temporal_extended` | 30m | `host.name` | Critical |
+| `100409` | `correlation_vcenter_vmdir_to_persistence.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
+| *New* | `correlation_vcenter_full_killchain.yml` | `temporal` (SEP #198) | 30m | `host.name` | Critical |
 
 ---
 

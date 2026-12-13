@@ -1,5 +1,6 @@
 title: VMware vCenter Recon - Repeated TCP Port 2012 Access Attempts
 id: ef247dc2-b272-42b9-a98d-de574bd1d13e
+name: recon_vcenter_port_2012_burst
 status: experimental
 description: |
     Correlates 10 or more firewall events targeting TCP port 2012 from the same source IP
@@ -8,7 +9,7 @@ references:
     - https://nvd.nist.gov/vuln/detail/CVE-2026-123890
 author: NixWarden / Wazuh Ruleset
 date: 2026/12/11
-modified: 2026/12/11
+modified: 2026/12/13
 tags:
     - attack.initial_access
     - attack.t1190
@@ -17,7 +18,7 @@ tags:
 correlation:
     type: event_count
     rules:
-        - 7bc85ee3-0299-4fea-bc6f-5e795848d771 # delivery_vcenter_port_2012_access
+        - delivery_vcenter_port_2012_access
     group-by:
         - source.ip
     timespan: 60s

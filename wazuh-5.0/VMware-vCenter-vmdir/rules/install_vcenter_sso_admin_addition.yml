@@ -1,5 +1,6 @@
 title: VMware vCenter SSO Administrators Group or User Addition
 id: 518bbe05-95fb-4b4a-8d37-0205b53f726c
+name: install_vcenter_sso_admin_addition
 status: experimental
 description: |
     Detects creation of accounts or membership modifications in the vsphere.local

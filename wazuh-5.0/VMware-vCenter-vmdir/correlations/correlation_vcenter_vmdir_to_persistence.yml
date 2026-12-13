@@ -1,5 +1,6 @@
 title: VMware vCenter Confirmed Compromise - vmdir Precursor to Persistence
 id: 20fc4edd-adf1-4187-a674-9af4403d16b7
+name: correlation_vcenter_vmdir_to_persistence
 status: experimental
 description: |
     Correlates vmdir exploitation/port-2012 probing signals with subsequent vAPI local account
@@ -20,25 +21,18 @@ tags:
     - ckc.actions_on_objectives
     - cve_2026_123890
 correlation:
-    type: temporal_extended
+    type: temporal
     rules:
-        - 12d868b5-f0ed-4966-8594-f256bda68116 # exploit_vcenter_vmdir_remote_db_transfer
-        - 789948ef-26f7-4330-97bf-c6268e8f9e8c # exploit_vcenter_vmdir_srp_anomaly
-        - ef247dc2-b272-42b9-a98d-de574bd1d13e # recon_vcenter_port_2012_burst
-        - f12b4b67-be93-497b-8021-9f255ea7c268 # install_vcenter_vapi_local_account
-        - e841b3c2-8970-4077-8858-bd7ffc36ab09 # install_vcenter_vapi_ssh_shell_enable
-        - 518bbe05-95fb-4b4a-8d37-0205b53f726c # install_vcenter_sso_admin_addition
-    aliases:
-        vmdir_db_transfer: 12d868b5-f0ed-4966-8594-f256bda68116
-        vmdir_srp_anomaly: 789948ef-26f7-4330-97bf-c6268e8f9e8c
-        port_2012_burst: ef247dc2-b272-42b9-a98d-de574bd1d13e
-        vapi_local_account: f12b4b67-be93-497b-8021-9f255ea7c268
-        vapi_ssh_shell: e841b3c2-8970-4077-8858-bd7ffc36ab09
-        sso_admin_add: 518bbe05-95fb-4b4a-8d37-0205b53f726c
+        - exploit_vcenter_vmdir_remote_db_transfer
+        - exploit_vcenter_vmdir_srp_anomaly
+        - recon_vcenter_port_2012_burst
+        - install_vcenter_vapi_local_account
+        - install_vcenter_vapi_ssh_shell_enable
+        - install_vcenter_sso_admin_addition
     group-by:
         - host.name
     timespan: 15m
-    condition: "(vmdir_db_transfer or vmdir_srp_anomaly or port_2012_burst) and (vapi_local_account or vapi_ssh_shell or sso_admin_add)"
+    condition: '(exploit_vcenter_vmdir_remote_db_transfer or exploit_vcenter_vmdir_srp_anomaly or recon_vcenter_port_2012_burst) and (install_vcenter_vapi_local_account or install_vcenter_vapi_ssh_shell_enable or install_vcenter_sso_admin_addition)'
 falsepositives:
     - None known. High-confidence VCSA compromise.
 level: critical

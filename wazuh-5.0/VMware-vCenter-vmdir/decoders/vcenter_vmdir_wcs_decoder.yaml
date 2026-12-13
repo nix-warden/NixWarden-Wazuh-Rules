@@ -1,21 +1,23 @@
-# Wazuh 5.0 (RC) Engine Decoder — VMware vCenter vmdird & vAPI endpoint-access.log to WCS
+# Wazuh 5.0 (RC) Engine Decoder — VMware vCenter vmdird, Identity STS & vAPI endpoint-access.log to WCS
 name: decoder/vcenter-vmdir/0
 enabled: true
 metadata:
   module: vmware-vcenter
-  title: VMware vCenter vmdird and vAPI Access Decoder
-  description: Normalizes VCSA vmdird-syslog.log, vmware-identity-sts.log, and vAPI endpoint-access.log into WCS fields.
+  title: VMware vCenter vmdird, Identity STS, and vAPI Access Decoder
+  description: Normalizes VCSA local/remote vmdird syslog, vmware-identity-sts.log, and vAPI endpoint-access.log into WCS fields.
   compatibility: Wazuh 5.0 (RC)
 parents:
   - decoder/core-wazuh-message/0
 
 parse|event.original:
   - regex: '(?:^|\s)vmdird\s+t@\d+:\s*(?<_tmp_vmdir_msg>.*)$'
+  - regex: '(?:^|\s)vmdird(?:\[\d+\])?:\s*(?<_tmp_vmdir_remote_msg>.*)$'
+  - regex: '(?:com\.vmware\.identity\.(?:sts|idm)|vmware-sts-idmd)\S*[\s:-]+(?<_tmp_sts_msg>.*)$'
   - regex: '(?:from|client|peer|remote|src|ip|host)[\s:=]+(?<_tmp_srcip>\d{1,3}(?:\.\d{1,3}){3})'
   - regex: '\|\s*(?:vAPI-I/O dispatcher|jetty-default)-\d+\s*\|(?:\s*[0-9a-fA-F-]+\s*\|)?\s*(?<_tmp_vapi_ip>\d{1,3}(?:\.\d{1,3}){3})\s+\S+\s+\S+\s+\[[^\]]+\]\s+"(?<_tmp_method>\S+)\s+(?<_tmp_path>\S+)\s+HTTP/[^"]+"\s+(?<_tmp_status>\d{3})'
 
 check:
-  - exists($_tmp_vmdir_msg) OR exists($_tmp_vapi_ip)
+  - exists($_tmp_vmdir_msg) OR exists($_tmp_vmdir_remote_msg) OR exists($_tmp_sts_msg) OR exists($_tmp_vapi_ip)
 
 normalize:
   - check:
@@ -24,6 +26,18 @@ normalize:
       - service.name: vmdir
       - event.dataset: vcenter-vmdird
       - message: $_tmp_vmdir_msg
+  - check:
+      - exists($_tmp_vmdir_remote_msg)
+    map:
+      - service.name: vmdir
+      - event.dataset: vcenter-vmdird
+      - message: $_tmp_vmdir_remote_msg
+  - check:
+      - exists($_tmp_sts_msg)
+    map:
+      - service.name: vmware-identity-sts
+      - event.dataset: vcenter-identity-sts
+      - message: $_tmp_sts_msg
   - check:
       - exists($_tmp_srcip)
     map:
@@ -37,3 +51,12 @@ normalize:
       - http.request.method: $_tmp_method
       - url.path: $_tmp_path
       - http.response.status_code: to_int($_tmp_status)
+  - map:
+      - _tmp_vmdir_msg: delete()
+      - _tmp_vmdir_remote_msg: delete()
+      - _tmp_sts_msg: delete()
+      - _tmp_srcip: delete()
+      - _tmp_vapi_ip: delete()
+      - _tmp_method: delete()
+      - _tmp_path: delete()
+      - _tmp_status: delete()

@@ -1,5 +1,6 @@
 title: VMware vCenter vAPI CIS Session Token Requested
 id: 3a19405d-74e3-42cd-9f06-7d126248f425
+name: delivery_vcenter_vapi_cis_session
 status: experimental
 description: |
     Detects POST requests to /rest/com/vmware/cis/session for vCenter REST API session

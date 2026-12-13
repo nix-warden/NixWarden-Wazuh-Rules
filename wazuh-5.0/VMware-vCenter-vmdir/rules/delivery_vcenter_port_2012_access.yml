@@ -1,5 +1,6 @@
 title: VMware vCenter vmdir TCP Port 2012 Firewall Event
 id: 7bc85ee3-0299-4fea-bc6f-5e795848d771
+name: delivery_vcenter_port_2012_access
 status: experimental
 description: |
     Detects firewall events targeting VMware vCenter vmdir DCE/RPC TCP port 2012, the
