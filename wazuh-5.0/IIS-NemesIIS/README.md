@@ -75,3 +75,15 @@ for corr in wazuh-5.0/IIS-NemesIIS/correlations/*.yml; do
     --data-binary "@$corr"
 done
 ```
+
+
+---
+
+## 🔗 References & Threat Intelligence
+
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (`CVE-2026-142748`, `CVE-2026-105519`)
+- **NVD Vulnerability Entries:**
+  - [CVE-2026-142748](https://nvd.nist.gov/vuln/detail/CVE-2026-142748) — *NemesIIS* (ASP.NET dynamic compilation `/.../` VB.NET code injection)
+  - [CVE-2026-145705](https://nvd.nist.gov/vuln/detail/CVE-2026-145705) — *IIS2bleed* (`http.sys` OOB read -> `machineKey` disclosure -> `ViewState` deserialization RCE)
+  - [CVE-2026-105519](https://nvd.nist.gov/vuln/detail/CVE-2026-105519) — Microsoft IIS out-of-band path equivalence auth bypass / RCE
+- **Technical Research & Field Telemetry:** VulnCheck (NemesIIS PoC), HWG Sababa / Equixly (IIS2bleed `ViewState` chain), GreyNoise / Huntress / CERT-FR / CERT-EU (in-the-wild exploitation)

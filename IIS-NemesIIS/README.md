@@ -88,3 +88,19 @@ On IIS Windows Servers (via GPO or local policy):
 - **Planned Deployments / CI/CD:** During scheduled `.aspx` / `web.config` deployments, `w3wp.exe` legitimately spawns `csc.exe`/`vbc.exe` (`100231`, Level 5) and FIM fires (`100229`). Chained escalation (`100230`, `100232`, `100236`) only triggers when preceded by an exploitation indicator.
 - **Range-Request Noise (`100222`/`100223`):** If static downloads or media proxies generate frequent `206` responses on root paths, narrow `100222` to ASP.NET extensions only or exclude trusted health-check/CDN IPs in `local_rules.xml`.
 - **Remediation:** Apply Microsoft's December 2026 `.NET Framework` and `Windows / HTTP.sys` security updates, reboot IIS hosts, and rotate ASP.NET `machineKey` values if exposure is suspected.
+
+
+---
+
+## 🔗 References & Threat Intelligence
+
+- **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (`CVE-2026-142748`, `CVE-2026-105519`)
+- **NVD Vulnerability Entries:**
+  - [CVE-2026-142748](https://nvd.nist.gov/vuln/detail/CVE-2026-142748) — *NemesIIS* (ASP.NET dynamic compilation `/.../` VB.NET code injection, CWE-94)
+  - [CVE-2026-145705](https://nvd.nist.gov/vuln/detail/CVE-2026-145705) — *IIS2bleed* (`http.sys` HTTP/2 & HTTP/3 range-request OOB read leading to `web.config` / `machineKey` disclosure and `ViewState` RCE)
+  - [CVE-2026-105519](https://nvd.nist.gov/vuln/detail/CVE-2026-105519) — Microsoft IIS out-of-band path equivalence auth bypass / RCE
+- **Technical Research & Field Telemetry:**
+  - **VulnCheck:** Technical analysis & PoC for NemesIIS (`/..../` ASP.NET dynamic compilation path injection)
+  - **HWG Sababa / Equixly:** `http.sys` range-calculation OOB read (`IIS2bleed`) and `ViewState` deserialization chain analysis
+  - **GreyNoise, Huntress, CERT-FR, CERT-EU:** Wild exploitation telemetry (`machineKey` theft, cloud metadata probing, webshells, Rust droppers)
+  - **SOCFortress:** Analysis of Wazuh stock rule `31108` silently dropping `2xx`/`3xx` IIS access log events
