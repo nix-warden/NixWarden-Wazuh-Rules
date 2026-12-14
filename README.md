@@ -1,6 +1,6 @@
 # NixWarden-Wazuh-Rules 🛡️
 
-## 📖 The Golden Ruleset for Autonomous SOC
+## 📖 The Golden Ruleset for Wazuh SIEM
 
 **NixWarden-Wazuh-Rules** is a curated and hardened repository of detection rules for Wazuh. Unlike standard community forks, this repository follows the **"Golden Ruleset" philosophy**: every rule is filtered, syntax-validated, and mapped to the **MITRE ATT&CK framework**.
 
