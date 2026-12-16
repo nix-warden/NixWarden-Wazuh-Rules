@@ -14,8 +14,10 @@ Detection and role-separated behavioral correlation suite for **ARTEX** (LLM-dri
 | 4.x SID | Role | Wazuh 5.0 File | Sigma UUID | Kill Chain Phase | MITRE ATT&CK | Level |
 | :---: | :---: | :--- | :--- | :--- | :--- | :---: |
 | `100251` | Victim | `recon_artex_user_agents.yml` | `deb14d4b-...` | `ckc.reconnaissance` | `T1595`, `T1071` | High |
+| `100265` | Victim | `recon_artex_campaign_custom_ua.yml` | `b73c0610-...` | `ckc.reconnaissance` | `T1595`, `T1071` | Medium |
 | `100252` | Victim | `recon_artex_probe_artifacts.yml` | `edd2ac58-...` | `ckc.reconnaissance` | `T1595`, `T1190` | High |
 | `100261` | Victim | `recon_artex_go_client_fuzzing.yml` | `306adb0f-...` | `ckc.reconnaissance` | `T1595` | Low |
+| `100266` | Victim | `recon_artex_worker_scanner_fuzzing.yml` | `e1df5208-...` | `ckc.reconnaissance` | `T1595` | Low |
 | `100262` | Victim | `actions_artex_victim_web_shell_exec.yml` | `7e2b41db-...` | `ckc.exploitation` | `T1059`, `T1190` | High |
 | `100263` | Victim | `install_artex_victim_webroot_fim.yml` | `d7aa5cab-...` | `ckc.installation` | `T1505`, `T1190` | High |
 | `100254` | Operator | `c2_artex_exposed_console.yml` | `d58a471c-...` | `ckc.command_and_control` | `T1071`, `T1190` | High |
@@ -28,7 +30,8 @@ Detection and role-separated behavioral correlation suite for **ARTEX** (LLM-dri
 
 | 4.x SID | Role | Correlation File | Type | Window | Group By | Level |
 | :---: | :---: | :--- | :---: | :---: | :--- | :---: |
-| `100253`, `100265`, `100266` | Victim | `recon_artex_burst_probing.yml` | `event_count` ($\ge 15$) | 30s | `source.ip` | High |
+| `100253`, `100267` | Victim | `recon_artex_burst_probing.yml` | `event_count` ($\ge 15$) | 30s | `source.ip` | High |
+| *5.0 Native* | Victim | `recon_artex_ua_rotation_burst.yml` | `value_count` ($\ge 3$ `user_agent.original`) | 1m | `source.ip` | High |
 | `100260` | Victim | `correlation_artex_victim_compromise.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
 | `100258` | Operator | `correlation_artex_agentic_surge.yml` | `event_count` ($\ge 5$) | 30s | `host.name` | High |
 | `100264` | Operator | `correlation_artex_operator_killchain.yml` | `temporal` (SEP #198) | 15m | `host.name` | Critical |
@@ -39,7 +42,7 @@ Detection and role-separated behavioral correlation suite for **ARTEX** (LLM-dri
 
 | Field Name | Purpose |
 | :--- | :--- |
-| `user_agent.original` | Detects `norma/0.4`, `Mozilla/5.0 (ARTEX)`, `spa-api-recon`, and `Go-http-client` |
+| `user_agent.original` | Detects `norma/*`, `artex-*`, `antifox-*`, `scopeweaver`, `spa-api-recon`, `ReconProbe/*`, `azure-toolkit/*`, `Go-http-client`, worker scanners, and truncated `Mozilla/5.0` |
 | `url.path` / `message` | Captures `artex-probe-*`, `X-Artex-Auth`, and `/api/health` |
 | `destination.port` | Identifies management/proxy consoles on `8787`, `8788`, `8790` |
 | `process.executable` / `process.command_line` | Tracks ARTEX binaries, Docker/Compose launches, headless Playwright workers, and offensive recon tools (`nmap`, `nuclei`, `ffuf`, `sqlmap`, `subfinder`, `httpx`, `katana`) |
@@ -76,4 +79,5 @@ done
 
 - **SOC Prime:** [ARTEX Detection: Hunting the AI Pentest Framework Turned Attack Platform](https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/)
 - **ThreatDefence:** [ARTEX Agentic Attack Framework: Detection and Hunting](https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting) & [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
-- **Community Fork & Artifact Reference:** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global)
+- **Community Forks & Artifact References:** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global), `BaaRai/ARTEX`, `ScopeWeaver`, `AntiFox`
+- **Advisories & Field Telemetry:** FBI `FLASH-20261113-001`, FBI `I-120526-PSA`, Microsoft, Elastic Security Labs, Corelight, Datadog, Wiz, Dragos, Eye Security, Manifold

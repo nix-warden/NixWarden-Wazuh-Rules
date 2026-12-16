@@ -11,8 +11,9 @@
 > **Threat Intelligence References & Attribution:**
 > - **SOC Prime:** [ARTEX Detection: Hunting the AI Pentest Framework Turned Attack Platform](https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/)
 > - **ThreatDefence:** [ARTEX Agentic Attack Framework: Detection and Hunting](https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting) & [agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
-> - **Community Fork:** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global)
-> - **Advisory:** FBI FLASH `FLASH-20261113-001` (Weaponized Autonomous AI Offensive Intrusions)
+> - **Community Forks:** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global), `BaaRai/ARTEX`, `ScopeWeaver`, `AntiFox`
+> - **Advisories:** FBI `FLASH-20261113-001` & FBI `I-120526-PSA`
+> - **Field Telemetry Reports:** Microsoft, Elastic Security Labs, Corelight, Datadog, Wiz, Dragos, Eye Security, Manifold
 
 ---
 
@@ -31,8 +32,8 @@ This pack enforces a strict split between **Victim Web Server** telemetry and **
 
 ```
 [Role A: Victim Web Server Chain]
-   ├── Perimeter Recon: User-Agents (100251, L10), Probes/Headers (100252, L9), Go fuzzing (100261, L6)
-   ├── Perimeter Bursts: >= 15 hits in 30s per source IP (100253 Go fuzzing, L12)
+   ├── Perimeter Recon: Agent/Fork/Runtime UAs (100251, L10), Campaign UAs (100265, L7), Probes/Headers (100252, L9), Go fuzzing (100261, L6), Scanners/Truncated Mozilla (100266, L6)
+   ├── Perimeter Bursts: >= 15 hits in 30s per source IP (100253 Go fuzzing, 100267 scanners/truncated browsers, L12)
    ├── Victim Post-Exploit: Web-user (33/48/82) shell/tool exec (100262, L10) or webroot FIM drop (100263, L10)
    └── Victim Confirmed Compromise: Precursor recon -> web-user shell or webroot drop (100260, Level 14)
 
@@ -54,14 +55,17 @@ This pack enforces a strict split between **Victim Web Server** telemetry and **
 
 ---
 
-## 📊 Rule Catalog (Namespace: `100251 - 100264`)
+## 📊 Rule Catalog (Namespace: `100251 - 100267`)
 
 | Rule ID | Level | Role | Cyber Kill Chain Phase | MITRE ATT&CK | Description |
 | :---: | :---: | :---: | :--- | :--- | :--- |
-| `100251` | **10** | Victim | `kill_chain_reconnaissance` | `T1595.002`, `T1071.001` | Inbound request (`2xx–5xx`) from ARTEX User-Agent (`norma/0.4`, `ARTEX`, `spa-api-recon`) |
+| `100251` | **10** | Victim | `kill_chain_reconnaissance` | `T1595.002`, `T1071.001` | Inbound request (`2xx–5xx`) from ARTEX, fork (`ScopeWeaver`, `AntiFox`, `BaaRai/ARTEX`), or runtime agent UA |
+| `100265` | **7** | Victim | `kill_chain_reconnaissance` | `T1595.002`, `T1071.001` | Inbound request carrying campaign-linked User-Agent (`azure-toolkit/*`, `ReconProbe/*`) |
 | `100252` | **9** | Victim | `kill_chain_reconnaissance` | `T1595.002`, `T1190` | Request (`2xx–5xx`) contains `artex-probe-*` markers, `/.artex_`, or custom ARTEX headers |
 | `100261` | **6** | Victim | `kill_chain_reconnaissance` | `T1595.002` | Automated Go HTTP client (`Go-http-client`) probing `400`/`403`/`404`/`5xx` endpoints |
 | `100253` | **12** | Victim | `kill_chain_reconnaissance` | `T1595.002`, `T1190` | Machine-speed `Go-http-client` probing burst (`100261` x`15` in `30s` per `srcip`) |
+| `100266` | **6** | Victim | `kill_chain_reconnaissance` | `T1595.002` | Worker offensive scanner (`HeadlessChrome`, `Nuclei`, `ffuf`, `sqlmap`, `gobuster`, `Nikto`, `WPScan`) or truncated `Mozilla/5.0` on `4xx/5xx` |
+| `100267` | **12** | Victim | `kill_chain_reconnaissance` | `T1595.002`, `T1190` | Machine-speed scanner or truncated browser probing burst (`100266` x`15` in `30s` per `srcip`) |
 | `100262` | **10** | Victim | `kill_chain_exploitation` | `T1059`, `T1190` | Web-service user (`euid` `33`/`48`/`82`) executing shell or transfer tool (`auditd`) |
 | `100263` | **10** | Victim | `kill_chain_installation` | `T1505`, `T1190` | Executable script created or modified in webroot directory (`syscheck` FIM) |
 | `100260` | **14** | Victim | `kill_chain_actions_on_objectives` | `T1190`, `T1059`, `T1505` | **Victim Correlation:** Web-user shell/webroot drop (including co-deployed `100203`/`100206`/`100209`) after inbound ARTEX recon (`frequency=2`, `900s`) |

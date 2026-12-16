@@ -1,17 +1,18 @@
-title: ARTEX Inbound Reconnaissance - Autonomous Agent User-Agent
+title: ARTEX Inbound Reconnaissance - Autonomous Agent, Fork, and Runtime User-Agent
 id: deb14d4b-6a86-4132-8b1f-006335fb0e81
 name: recon_artex_user_agents
 status: experimental
 description: |
-    Detects inbound HTTP requests originating from known User-Agent strings associated with the ARTEX
-    autonomous penetration testing and agentic attack framework (norma/0.4, Mozilla/5.0 (ARTEX), spa-api-recon).
+    Detects inbound HTTP requests originating from known hardcoded, forked (ScopeWeaver, AntiFox, BaaRai/ARTEX),
+    and runtime-generated User-Agent strings associated with the ARTEX autonomous agentic attack framework.
 references:
     - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
     - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
     - https://github.com/jiwoochris/artex-global
+    - FBI I-120526-PSA
 author: NixWarden / Wazuh Ruleset
 date: 2026/11/28
-modified: 2026/11/28
+modified: 2026/12/16
 tags:
     - attack.reconnaissance
     - attack.t1595.002
@@ -23,12 +24,7 @@ logsource:
     category: webserver
 detection:
     selection:
-        user_agent.original|contains:
-            - 'norma/0.4'
-            - 'Mozilla/5.0 (ARTEX)'
-            - 'Mozilla/5.0 (spa-api-recon)'
-            - 'artex-enrich/1.0'
-            - 'spa-api-recon spider'
+        user_agent.original|re: '(?i)(?:\bnorma/[\d.]+|Mozilla/5\.0[^\n]*\bARTEX\b|Mozilla/5\.0 \(spa-api-recon\)|spa-api-recon spider|\bantifox-(?:enrich/[\d.]+|selfupdate)\b|\bscopeweaver\b|\bartex-(?:enrich/[\d.]+|update-check|selfupdate|auth-pentest|pentest(?:/[\d.]+)?|readonly(?:/[\d.]+)?|audit(?:/[\d.]+)?|verify(?:/[\d.]+)?|spawn(?:/[\d.]+)?|worker(?:/[\d.]+)?|agent\b|judge-[a-z0-9]+|i\d+-canary)|\bArtEx(?:Verify)?/[\d.]+)'
     condition: selection
 falsepositives:
     - Legitimate penetration testing engagements utilizing unmasked ARTEX frameworks.

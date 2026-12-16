@@ -24,14 +24,16 @@ correlation:
     type: temporal
     rules:
         - recon_artex_user_agents
+        - recon_artex_campaign_custom_ua
         - recon_artex_probe_artifacts
         - recon_artex_burst_probing
+        - recon_artex_ua_rotation_burst
         - actions_artex_victim_web_shell_exec
         - install_artex_victim_webroot_fim
     group-by:
         - host.name
     timespan: 15m
-    condition: '(recon_artex_user_agents or recon_artex_probe_artifacts or recon_artex_burst_probing) and (actions_artex_victim_web_shell_exec or install_artex_victim_webroot_fim)'
+    condition: '(recon_artex_user_agents or recon_artex_campaign_custom_ua or recon_artex_probe_artifacts or recon_artex_burst_probing or recon_artex_ua_rotation_burst) and (actions_artex_victim_web_shell_exec or install_artex_victim_webroot_fim)'
 falsepositives:
     - Authorized penetration testing simulations executing web-shell payloads on staging servers.
 level: critical

@@ -1,0 +1,29 @@
+title: ARTEX Campaign Reconnaissance - Custom Campaign User-Agents
+id: b73c0610-452c-4013-89c1-e9ea212f9823
+name: recon_artex_campaign_custom_ua
+status: experimental
+description: |
+    Detects inbound HTTP requests carrying custom User-Agent strings (azure-toolkit, ReconProbe)
+    observed in public ARTEX intrusion waves reported by Microsoft and Wiz.
+references:
+    - FBI I-120526-PSA
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/16
+modified: 2026/12/16
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.command_and_control
+    - attack.t1071.001
+    - ckc.reconnaissance
+    - artex
+logsource:
+    category: webserver
+detection:
+    selection:
+        user_agent.original|re: '(?i)\b(?:azure-toolkit|ReconProbe)/[\d.]+'
+    condition: selection
+falsepositives:
+    - Legitimate internal Azure automation scripts utilizing an azure-toolkit User-Agent.
+level: medium

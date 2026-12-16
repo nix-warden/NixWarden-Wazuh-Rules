@@ -8,8 +8,9 @@
     - SOC Prime: https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
     - ThreatDefence: https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
     - ThreatDefence Repo: ThreatDefence/agentic-attack-detections
-    - GitHub Fork: https://github.com/jiwoochris/artex-global
-    - FBI FLASH Advisory: FLASH-20261113-001 (Weaponized LLM Multi-Agent Intrusion Framework)
+    - GitHub Forks & Ecosystem: jiwoochris/artex-global, BaaRai/ARTEX, ScopeWeaver, AntiFox
+    - FBI Advisories: FLASH-20261113-001, I-120526-PSA
+    - Industry Threat Telemetry: Microsoft, Elastic Security Labs, Corelight, Datadog, Wiz, Dragos, Eye Security, Manifold
 
   MITRE ATT&CK:
     - T1595 (Active Scanning)
@@ -36,11 +37,23 @@
   <!-- Role A (Victim): Inbound Reconnaissance & Bursts                    -->
   <!-- =================================================================== -->
 
-  <!-- Reconnaissance: ARTEX Framework Specific User-Agent Signature -->
+  <!-- Reconnaissance: ARTEX Framework Specific & Fork/Runtime User-Agent Signatures -->
   <rule id="100251" level="10">
     <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
-    <regex type="pcre2">(?i)(?:norma/0\.4|Mozilla/5\.0 \(ARTEX\)|Mozilla/5\.0 \(spa-api-recon\)|artex-enrich/1\.0|spa-api-recon spider)</regex>
-    <description>ARTEX Agentic Recon: Inbound request from known ARTEX autonomous agent User-Agent</description>
+    <regex type="pcre2">(?i)(?:\bnorma/[\d.]+|Mozilla/5\.0[^\n]*\bARTEX\b|Mozilla/5\.0 \(spa-api-recon\)|spa-api-recon spider|\bantifox-(?:enrich/[\d.]+|selfupdate)\b|\bscopeweaver\b|\bartex-(?:enrich/[\d.]+|update-check|selfupdate|auth-pentest|pentest(?:/[\d.]+)?|readonly(?:/[\d.]+)?|audit(?:/[\d.]+)?|verify(?:/[\d.]+)?|spawn(?:/[\d.]+)?|worker(?:/[\d.]+)?|agent\b|judge-[a-z0-9]+|i\d+-canary)|\bArtEx(?:Verify)?/[\d.]+)</regex>
+    <description>ARTEX Agentic Recon: Inbound request from known ARTEX, fork, or runtime agent User-Agent</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1071.001</id>
+    </mitre>
+    <group>web,artex_recon,artex_victim_precursor,kill_chain_reconnaissance,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: Campaign-Specific Custom User-Agents Linked to ARTEX Waves (Microsoft, Wiz) -->
+  <rule id="100265" level="7">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)\b(?:azure-toolkit|ReconProbe)/[\d.]+</regex>
+    <description>ARTEX Campaign Recon: Request using campaign-linked User-Agent (azure-toolkit or ReconProbe)</description>
     <mitre>
       <id>T1595.002</id>
       <id>T1071.001</id>
@@ -78,6 +91,29 @@
     <if_matched_sid>100261</if_matched_sid>
     <same_source_ip />
     <description>ARTEX Recon Surge: High-frequency machine-speed Go client probing burst from single source IP</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web,artex_burst,artex_victim_precursor,kill_chain_reconnaissance,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: Worker Offensive Scanner or Truncated Mozilla/5.0 Probing 4xx/5xx (Burst feeder only) -->
+  <rule id="100266" level="6">
+    <if_sid>31101, 31104, 31106, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?:"(?:Mozilla/5\.0(?:\s*\(Windows NT 10\.0; Win64; x64\))?(?:\s+Chrome/\d+(?:\.0)?(?:\s+Safari/537\.36)?)?)"\s*$|HeadlessChrome|Nuclei - Open-source project|Fuzz Faster U Fool|\bsqlmap/|\bgobuster/|\bNikto/|\bDirBuster|\bWfuzz/|\bWPScan\b)</regex>
+    <description>ARTEX Worker Precursor: Offensive scanner or truncated browser User-Agent probing error endpoints</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,artex_recon,kill_chain_reconnaissance,pci_dss_10.6.1,nist_800_53_SI.4,</group>
+  </rule>
+
+  <!-- Reconnaissance Surge: High-Frequency Worker Scanner or Truncated Browser Burst (15 events in 30s) -->
+  <rule id="100267" level="12" frequency="15" timeframe="30">
+    <if_matched_sid>100266</if_matched_sid>
+    <same_source_ip />
+    <description>ARTEX Worker Recon Surge: High-frequency scanner or truncated browser probing burst from single source IP</description>
     <mitre>
       <id>T1595.002</id>
       <id>T1190</id>

@@ -5,10 +5,43 @@
       "name": "recon_artex_user_agents",
       "positive": [
         { "user_agent": { "original": "norma/0.4" } },
-        { "user_agent": { "original": "Mozilla/5.0 (ARTEX)" } }
+        { "user_agent": { "original": "norma/1.2" } },
+        { "user_agent": { "original": "Mozilla/5.0 (ARTEX)" } },
+        { "user_agent": { "original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ARTeX-authorized-pentest" } },
+        { "user_agent": { "original": "artex-auth-pentest" } },
+        { "user_agent": { "original": "artex-verify/1.0" } },
+        { "user_agent": { "original": "antifox-enrich/1.0" } },
+        { "user_agent": { "original": "scopeweaver" } },
+        { "user_agent": { "original": "Mozilla/5.0 (compatible; ArtExVerify/1.0)" } }
       ],
       "negative": [
-        { "user_agent": { "original": "Mozilla/5.0 (X11; Linux x86_64) Firefox/132.0" } }
+        { "user_agent": { "original": "Mozilla/5.0 (X11; Linux x86_64) Firefox/132.0" } },
+        { "user_agent": { "original": "VertexClient/2.0" } }
+      ]
+    },
+    {
+      "rule_id": "b73c0610-452c-4013-89c1-e9ea212f9823",
+      "name": "recon_artex_campaign_custom_ua",
+      "positive": [
+        { "user_agent": { "original": "ReconProbe/1.0" } },
+        { "user_agent": { "original": "azure-toolkit/1.0" } }
+      ],
+      "negative": [
+        { "user_agent": { "original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36" } }
+      ]
+    },
+    {
+      "rule_id": "e1df5208-c43a-4d29-b635-6720357a88c8",
+      "name": "recon_artex_worker_scanner_fuzzing",
+      "positive": [
+        { "user_agent": { "original": "Mozilla/5.0" }, "http": { "response": { "status_code": 404 } } },
+        { "user_agent": { "original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120" }, "http": { "response": { "status_code": 403 } } },
+        { "user_agent": { "original": "Nuclei - Open-source project (v3.3.0)" }, "http": { "response": { "status_code": 404 } } },
+        { "user_agent": { "original": "HeadlessChrome/131.0.0.0" }, "http": { "response": { "status_code": 500 } } }
+      ],
+      "negative": [
+        { "user_agent": { "original": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }, "http": { "response": { "status_code": 404 } } },
+        { "user_agent": { "original": "Nuclei - Open-source project (v3.3.0)" }, "http": { "response": { "status_code": 200 } } }
       ]
     },
     {

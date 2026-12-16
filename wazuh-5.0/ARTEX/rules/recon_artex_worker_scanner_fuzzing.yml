@@ -1,0 +1,40 @@
+title: ARTEX Worker Reconnaissance - Offensive Scanners and Truncated Browser UAs on Errors
+id: e1df5208-c43a-4d29-b635-6720357a88c8
+name: recon_artex_worker_scanner_fuzzing
+status: experimental
+description: |
+    Detects inbound reconnaissance probing error endpoints (HTTP 4xx/5xx) using off-the-shelf offensive
+    scanner User-Agents spawned by ARTEX workers or truncated Mozilla/5.0 headers missing AppleWebKit.
+references:
+    - FBI I-120526-PSA
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/16
+modified: 2026/12/16
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - ckc.reconnaissance
+    - artex
+logsource:
+    category: webserver
+detection:
+    selection_status:
+        http.response.status_code|gte: 400
+    selection_scanners:
+        user_agent.original|contains:
+            - 'HeadlessChrome'
+            - 'Nuclei - Open-source project'
+            - 'Fuzz Faster U Fool'
+            - 'sqlmap/'
+            - 'gobuster/'
+            - 'Nikto/'
+            - 'DirBuster'
+            - 'Wfuzz/'
+            - 'WPScan'
+    selection_truncated_mozilla:
+        user_agent.original|re: '^Mozilla/5\.0(?:\s*\(Windows NT 10\.0; Win64; x64\))?(?:\s+Chrome/\d+(?:\.0)?(?:\s+Safari/537\.36)?)?$'
+    condition: selection_status and (selection_scanners or selection_truncated_mozilla)
+falsepositives:
+    - Opportunistic internet vulnerability scanners and legacy uptime bots hitting 404 routes; correlate via burst or rotation rules.
+level: low

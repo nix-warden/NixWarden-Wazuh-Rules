@@ -1,0 +1,35 @@
+title: ARTEX Agentic Recon - Rapid User-Agent Family Rotation from Single Source IP
+id: 8145e4ed-140a-4504-b1c0-7ebc7b989b6d
+name: recon_artex_ua_rotation_burst
+status: experimental
+description: |
+    Detects 3 or more distinct anomalous, scanner, or ARTEX User-Agent strings from the same source IP
+    within 60 seconds, capturing multi-worker tool/User-Agent rotation during automated agentic recon.
+references:
+    - FBI I-120526-PSA
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/16
+modified: 2026/12/16
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.defense_evasion
+    - ckc.reconnaissance
+    - artex
+correlation:
+    type: value_count
+    rules:
+        - recon_artex_user_agents
+        - recon_artex_campaign_custom_ua
+        - recon_artex_go_client_fuzzing
+        - recon_artex_worker_scanner_fuzzing
+    group-by:
+        - source.ip
+    timespan: 1m
+    condition:
+        field: user_agent.original
+        gte: 3
+falsepositives:
+    - Multi-tool authorized DAST pipelines originating from a single NAT egress IP.
+level: high

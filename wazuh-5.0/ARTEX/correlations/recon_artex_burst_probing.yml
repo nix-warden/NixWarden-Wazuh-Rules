@@ -20,8 +20,10 @@ correlation:
     type: event_count
     rules:
         - recon_artex_user_agents
+        - recon_artex_campaign_custom_ua
         - recon_artex_probe_artifacts
         - recon_artex_go_client_fuzzing
+        - recon_artex_worker_scanner_fuzzing
     group-by:
         - source.ip
     timespan: 30s
