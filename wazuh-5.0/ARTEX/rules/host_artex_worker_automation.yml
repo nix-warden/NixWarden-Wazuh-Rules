@@ -11,7 +11,7 @@ references:
     - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
 author: NixWarden / Wazuh Ruleset
 date: 2026/11/28
-modified: 2026/12/13
+modified: 2026/12/31
 tags:
     - attack.reconnaissance
     - attack.t1595.002
@@ -37,14 +37,7 @@ detection:
             - 'artex'
             - '--remote-debugging-port'
     selection_offensive_tools:
-        process.executable|endswith:
-            - '/nmap'
-            - '/nuclei'
-            - '/ffuf'
-            - '/sqlmap'
-            - '/subfinder'
-            - '/httpx'
-            - '/katana'
+        process.executable|re: '/(?:nmap|nuclei|ffuf|sqlmap|subfinder|httpx|katana|chisel|softether|softether-[a-z0-9_-]+|vpnclient|vpnserver|vpncmd)$'
     condition: (selection_browser and selection_args) or selection_offensive_tools
 falsepositives:
     - Legitimate QA automation suites (Cypress, Puppeteer, Selenium) or authorized vulnerability scans from designated jumpboxes.

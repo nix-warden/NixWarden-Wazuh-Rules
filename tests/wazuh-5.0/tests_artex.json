@@ -69,7 +69,10 @@
       "rule_id": "7e2b41db-9f12-486c-8d81-56cba87dab04",
       "name": "actions_artex_victim_web_shell_exec",
       "positive": [
-        { "user": { "effective": { "id": "33" } }, "process": { "executable": "/usr/bin/curl" } }
+        { "user": { "effective": { "id": "33" } }, "process": { "executable": "/usr/bin/curl" } },
+        { "user": { "effective": { "id": "33" } }, "process": { "executable": "/usr/local/bin/chisel" } },
+        { "user": { "effective": { "id": "48" } }, "process": { "executable": "/opt/softether/softether" } },
+        { "user": { "effective": { "id": "33" } }, "process": { "executable": "/opt/vpn/vpnclient" } }
       ],
       "negative": [
         { "user": { "effective": { "id": "1000" } }, "process": { "executable": "/usr/bin/curl" } }
@@ -121,7 +124,10 @@
       "name": "host_artex_worker_automation",
       "positive": [
         { "process": { "executable": "/usr/bin/node", "command_line": "node worker.js --headless" } },
-        { "process": { "executable": "/usr/bin/nmap", "command_line": "nmap -sV 10.0.0.5" } }
+        { "process": { "executable": "/usr/bin/nmap", "command_line": "nmap -sV 10.0.0.5" } },
+        { "process": { "executable": "/usr/local/bin/chisel", "command_line": "chisel client 10.0.0.9:8000 R:socks" } },
+        { "process": { "executable": "/opt/vpn/softether", "command_line": "softether start" } },
+        { "process": { "executable": "/opt/vpn/vpncmd", "command_line": "vpncmd localhost" } }
       ],
       "negative": [
         { "process": { "executable": "/usr/bin/node", "command_line": "node server.js --port 3000" } }
@@ -139,6 +145,92 @@
       "negative": [
         { "file": { "path": "/var/log/syslog" }, "event": { "action": "modified" } },
         { "file": { "path": "/var/www/blog/drafts/post.md" }, "event": { "action": "created" } }
+      ]
+    },
+    {
+      "rule_id": "3b1a9ab9-6eed-40b7-a221-de1a165681ed",
+      "name": "install_artex_windows_artx5v_fim",
+      "positive": [
+        { "file": { "path": "C:\\ProgramData\\artx5v\\state.db" }, "event": { "action": "created" } }
+      ],
+      "negative": [
+        { "file": { "path": "C:\\ProgramData\\artifact\\state.db" }, "event": { "action": "created" } }
+      ]
+    },
+    {
+      "rule_id": "3aec122f-c9f5-400b-94c5-f01518db1348",
+      "name": "host_artex_cloud_and_cli_markers",
+      "positive": [
+        { "process": { "command_line": "aws iam create-role --role-name artx-exec" }, "message": "" },
+        { "process": { "command_line": "bash -c \"whoami # art18-recon\"" }, "message": "" },
+        { "process": { "command_line": "cmd.exe /c dir C:\\ProgramData\\artx5v\\" }, "message": "" },
+        { "message": "assumed arn:aws:iam::123456789012:role/artx" },
+        { "message": "assumed arn:aws:iam::123456789012:role/artxRole" },
+        { "message": "{\"eventName\":\"CreateRole\",\"requestParameters\":{\"roleName\":\"artxRole\"}}" },
+        { "process": { "command_line": "aws iam create-role --role-name artxAdmin" }, "message": "" }
+      ],
+      "negative": [
+        { "process": { "command_line": "startx -- :0" }, "message": "" },
+        { "process": { "command_line": "cp build/artifact.zip /opt/deploy/" }, "message": "" },
+        { "process": { "command_line": "partx -l /dev/sda" }, "message": "" },
+        { "message": "Uploaded artifact bundle via smartx helper" }
+      ]
+    },
+    {
+      "rule_id": "b0ef68d2-24f8-48cf-bc1a-8e01531e67c1",
+      "name": "recon_artex_corvid_fork",
+      "positive": [
+        { "user_agent": { "original": "CORVID/1.0" }, "message": "" },
+        { "message": "GET /login HTTP/1.1 \"User-Agent: Mozilla/5.0 (CORVID-agent)\"" }
+      ],
+      "negative": [
+        { "user_agent": { "original": "Mozilla/5.0" }, "message": "GET /blog/corvid-birds.html HTTP/1.1" },
+        { "user_agent": { "original": "CORVID-foo" }, "message": "" },
+        { "user_agent": { "original": "CORVID/1.0/extra" }, "message": "" },
+        { "user_agent": { "original": "Mozilla/5.0" }, "message": "GET /api/CORVID/info HTTP/1.1" },
+        { "user_agent": { "original": "TEST/1.0" }, "message": "GET /TEST HTTP/1.1" }
+      ]
+    },
+    {
+      "rule_id": "e20e3a2d-b0ca-4275-9337-e04382f8b18a",
+      "name": "install_vapor_panda_sideload_fim",
+      "positive": [
+        { "file": { "path": "C:\\ProgramData\\obs\\graphics-hook-filter64.dll" }, "event": { "action": "created" } },
+        { "file": { "path": "C:\\Users\\Public\\graphics-hook_config.bin" }, "event": { "action": "created" } },
+        { "file": { "path": "C:\\Program Files\\Nitro\\acrobat_compat.dll" }, "event": { "action": "created" } },
+        { "file": { "path": "C:\\Users\\Public\\svchost.exe" }, "event": { "action": "created" } },
+        { "file": { "path": "C:\\Fake\\Windows\\System32\\svchost.exe" }, "event": { "action": "created" } }
+      ],
+      "negative": [
+        { "file": { "path": "C:\\Windows\\System32\\svchost.exe" }, "event": { "action": "modified" } },
+        { "file": { "path": "C:\\Windows\\SysWOW64\\svchost.exe" }, "event": { "action": "modified" } }
+      ]
+    },
+    {
+      "rule_id": "65d8a6b3-a4b8-4950-9008-8474dac5ac7c",
+      "name": "install_vapor_panda_ioc_hashes",
+      "positive": [
+        { "file": { "hash": { "sha256": "49fe70419fd19b81ca8d730a6ef7c1ec71b681d60b390761070d42686c7d2068" } } },
+        { "message": "SHA256=3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4" },
+        { "file": { "hash": { "sha256": "364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab" } } }
+      ],
+      "negative": [
+        { "file": { "hash": { "sha256": "0000000000000000000000000000000000000000000000000000000000000000" } } }
+      ]
+    },
+    {
+      "rule_id": "d4dd6357-8e59-42f9-aeff-efc26aad7222",
+      "name": "c2_vapor_panda_ioc_infra",
+      "positive": [
+        { "destination": { "ip": "45.153.126.223" } },
+        { "destination": { "domain": "nginxmysql.com" } },
+        { "destination": { "domain": "sqlserver-sqlite.com" } },
+        { "process": { "command_line": "curl.exe https://www.ddduuuppp.com/beacon" } },
+        { "message": "connect dst=89.46.234.50" },
+        { "destination": { "ip": "192.121.47.20" } }
+      ],
+      "negative": [
+        { "destination": { "ip": "10.0.0.1", "domain": "example.com" }, "message": "ok" }
       ]
     }
   ]

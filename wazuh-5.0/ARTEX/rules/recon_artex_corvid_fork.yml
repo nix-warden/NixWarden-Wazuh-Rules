@@ -1,0 +1,31 @@
+title: ARTEX Fork Context (Low) - CORVID Identifier in Web Logs
+id: b0ef68d2-24f8-48cf-bc1a-8e01531e67c1
+name: recon_artex_corvid_fork
+status: experimental
+description: |
+    Low-severity contextual trigger for the CORVID ARTEX fork/deployment identifier (Trellix,
+    Dec 9, 2026). Strictly case-sensitive (uppercase CORVID) to avoid matching lowercase English
+    words. Bare word TEST is intentionally excluded to prevent false positives.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.resource_development
+    - attack.t1588.002
+    - ckc.reconnaissance
+    - artex
+logsource:
+    category: webserver
+detection:
+    selection_ua:
+        user_agent.original|re: '(?:^|[\s"(;])CORVID(?:/[\d.]+|-(?:agent|ai|pentest|scan|worker|verify))?(?![A-Za-z0-9_./-])'
+    selection_msg:
+        message|re: '(?:User-Agent:\s*|[\s"(;])CORVID(?:/[\d.]+|-(?:agent|ai|pentest|scan|worker|verify))?(?![A-Za-z0-9_./-])'
+    condition: selection_ua or selection_msg
+falsepositives:
+    - Unrelated internal tools or test pages containing uppercase CORVID.
+level: low

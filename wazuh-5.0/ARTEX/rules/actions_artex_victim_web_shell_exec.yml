@@ -10,7 +10,7 @@ references:
     - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
 author: NixWarden / Wazuh Ruleset
 date: 2026/12/13
-modified: 2026/12/13
+modified: 2026/12/31
 tags:
     - attack.execution
     - attack.t1059
@@ -28,19 +28,7 @@ detection:
             - '48'
             - '82'
     selection_shell:
-        process.executable|endswith:
-            - '/sh'
-            - '/bash'
-            - '/dash'
-            - '/zsh'
-            - '/curl'
-            - '/wget'
-            - '/python3'
-            - '/python'
-            - '/perl'
-            - '/nc'
-            - '/ncat'
-            - '/socat'
+        process.executable|re: '/(?:sh|bash|dash|zsh|curl|wget|python3?|perl|nc|ncat|socat|chisel|softether|softether-[a-z0-9_-]+|vpnclient|vpnserver|vpncmd)$'
     condition: selection_web_user and selection_shell
 falsepositives:
     - Legacy CGI/cron maintenance scripts running directly under web server service accounts.

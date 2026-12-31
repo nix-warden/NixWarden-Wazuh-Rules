@@ -1,0 +1,33 @@
+title: VAPOR PANDA / BLOODALCHEMY IoC - Known Malicious SHA-256 File Hash
+id: 65d8a6b3-a4b8-4950-9008-8474dac5ac7c
+name: install_vapor_panda_ioc_hashes
+status: experimental
+description: |
+    Detects public SHA-256 file hashes attributed to VAPOR PANDA / BLOODALCHEMY GameHook
+    (svchost.exe), graphics-hook-filter64.dll, and graphics-hook_config.bin via FIM.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.defense_evasion
+    - attack.t1574.002
+    - attack.t1036.005
+    - ckc.installation
+    - artex
+    - ioc
+logsource:
+    category: file_event
+detection:
+    selection_hash:
+        file.hash.sha256:
+            - '49fe70419fd19b81ca8d730a6ef7c1ec71b681d60b390761070d42686c7d2068'
+            - '3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4'
+            - '364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab'
+    selection_msg:
+        message|re: '(?i)\b(?:49fe70419fd19b81ca8d730a6ef7c1ec71b681d60b390761070d42686c7d2068|3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4|364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab)\b'
+    condition: selection_hash or selection_msg
+falsepositives:
+    - Threat research or malware sample repositories containing known IoC hashes.
+level: critical

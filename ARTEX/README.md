@@ -11,9 +11,9 @@
 > **Threat Intelligence References & Attribution:**
 > - **SOC Prime:** [ARTEX Detection: Hunting the AI Pentest Framework Turned Attack Platform](https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/)
 > - **ThreatDefence:** [ARTEX Agentic Attack Framework: Detection and Hunting](https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting) & [agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
-> - **Community Forks:** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global), `BaaRai/ARTEX`, `ScopeWeaver`, `AntiFox`
+> - **Community Forks & Related Ecosystem (Trellix, Dec 9, 2026):** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global), `BaaRai/ARTEX`, `ScopeWeaver`, `AntiFox`, `CORVID` (renamed ARTEX fork/deployment; note: bare identifier `TEST` reported in the wild is intentionally excluded from regex rules to prevent guaranteed false positives). Adjacent agentic offensive ecosystem: `CyberStrikeAI`, `PentAGI`, `Cairn`, `Dhunter`, `AutoHunter`, `HexStrike AI`.
 > - **Advisories:** FBI `FLASH-20261113-001` & FBI `I-120526-PSA`
-> - **Field Telemetry Reports:** Microsoft, Elastic Security Labs, Corelight, Datadog, Wiz, Dragos, Eye Security, Manifold
+> - **Field Telemetry Reports:** [CrowdStrike Blog](https://www.crowdstrike.com/en-us/blog/) (*VAPOR PANDA*, *ARTEX*, *BLOODALCHEMY*), [Fortinet Threat Research](https://www.fortinet.com/blog/threat-research), [Trellix Research](https://www.trellix.com/blogs/research/) (*"ARTEX and the Rise of Agentic AI Exploitation Frameworks"*, Dec 2026), Microsoft, Elastic Security Labs, Corelight, Datadog, Wiz, Dragos, Eye Security, Manifold
 
 ---
 
@@ -55,7 +55,7 @@ This pack enforces a strict split between **Victim Web Server** telemetry and **
 
 ---
 
-## 📊 Rule Catalog (Namespace: `100251 - 100267`)
+## 📊 Rule Catalog (Namespace: `100251 - 100277`)
 
 | Rule ID | Level | Role | Cyber Kill Chain Phase | MITRE ATT&CK | Description |
 | :---: | :---: | :---: | :--- | :--- | :--- |
@@ -76,6 +76,19 @@ This pack enforces a strict split between **Victim Web Server** telemetry and **
 | `100258` | **13** | Operator | `kill_chain_exploitation` | `T1595.002`, `T1059.004` | Rapid automated burst of worker tasks on same host (`5` events in `30s`) |
 | `100259` | **10** | Operator | `kill_chain_installation` | `T1074`, `T1588.002` | Framework DB (`artex.db`, `artex-db-*.sql.gz`), `.artex_sessions`, `/cmd-output/output-*`, or `/artex*/drafts/*` drop |
 | `100264` | **14** | Operator | `kill_chain_actions_on_objectives` | `T1059`, `T1610`, `T1074` | **Operator Correlation:** Worker tool surge or staging drop following ARTEX deployment (`frequency=2`, `900s`) |
+| `100268` | **11** | Operator | `kill_chain_installation` | `T1074`, `T1588.002` | Windows FIM: File created/modified in `C:\ProgramData\artx5v\` (CrowdStrike / Fortinet) |
+| `100269` | **10** | Operator | `kill_chain_exploitation` | `T1059`, `T1078.004` | Linux/Syslog host & cloud markers: `art18-` prefix, `artx5v` path, or strict `artx` role/arg prefix (incl. `role/artxRole`, `role-?name`) |
+| `100276` | **10** | Operator | `kill_chain_exploitation` | `T1078.004` | Generic JSON logs (`decoded_as: json`): `art18-`, `artx5v`, or strict `artx` `role/`/`role-?name` prefix |
+| `100277` | **10** | Operator | `kill_chain_exploitation` | `T1078.004` | AWS CloudTrail (`if_sid: 80200`): `art18-`, `artx5v`, or strict `artx` `role/`/`roleName` marker *(pending live `wazuh-logtest` verification against stock `80200`)* |
+| `100275` | **10** | Operator | `kill_chain_exploitation` | `T1059`, `T1078.004` | Windows `4688` command-line markers: `art18-` prefix, `artx5v` path, or strict `artx` `role/`/`role-?name` prefix |
+| `100270` | **4** | Victim | `kill_chain_reconnaissance` | `T1595.002`, `T1588.002` | Low-level contextual trigger: uppercase `CORVID` fork identifier (strict suffix; excludes `/api/CORVID/info`, `CORVID/1.0/extra`, `CORVID-foo`, `TEST`) |
+| `100271` | **12** | IoC (`100271-...`) | `kill_chain_installation` | `T1574.002`, `T1036.005` | VAPOR PANDA / BLOODALCHEMY FIM: `graphics-hook-filter64.dll`, `graphics-hook_config.bin`, `acrobat_compat.dll`, or masqueraded `svchost.exe` outside anchored `^[a-z]:\Windows\(System32|SysWOW64|WinSxS)\` |
+| `100272` | **14** | IoC (`100271-...`) | `kill_chain_installation` | `T1574.002`, `T1036.005` | VAPOR PANDA / BLOODALCHEMY FIM: Known malicious SHA-256 hashes (GameHook `svchost.exe`, `graphics-hook-filter64.dll`, `graphics-hook_config.bin`) |
+| `100273` | **12** | IoC (`100271-...`) | `kill_chain_c2` | `T1071.001` | VAPOR PANDA / BLOODALCHEMY C2 domains & IPs (`nginxmysql.com`, `sqlserver-sqlite.com`, `www.ddduuuppp.com`, `45.153.126.223`, `89.46.234.50`, `192.121.47.20`) |
+| `100274` | **12** | IoC (`100271-...`) | `kill_chain_c2` | `T1071.001`, `T1059` | Windows `4688` command line referencing VAPOR PANDA / BLOODALCHEMY C2 domains or IPs |
+
+> [!NOTE]
+> Rules `100257` and `100262` also cover `chisel`, `softether`, `softether-*`, `vpnclient`, `vpnserver`, and `vpncmd`. Static VAPOR PANDA / BLOODALCHEMY IoCs are isolated in [`100271-vapor_panda_bloodalchemy_iocs.xml`](./100271-vapor_panda_bloodalchemy_iocs.xml) with a pure `<indicator>:<label>` CDB list (no `#` comments, `Lists_OP_MakeCDB`-ready) in [`lists/vapor_panda_bloodalchemy_iocs`](./lists/vapor_panda_bloodalchemy_iocs). To trigger `100271`/`100272` outside `C:\ProgramData\artx5v`, enable the commented `<directories ... check_sha256sum="yes">` entries in [`agent.conf`](./agent.conf). For Suricata/Zeek/JSON DNS telemetry (`86600+`), add matching child rules.
 
 ---
 

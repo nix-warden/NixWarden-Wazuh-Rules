@@ -1,0 +1,60 @@
+<!--
+  NixWarden - Separate Low-Noise IoC Ruleset: VAPOR PANDA & BLOODALCHEMY (Dec 2026)
+  Companion CDB list: ARTEX/lists/vapor_panda_bloodalchemy_iocs
+
+  Note: Uses native PCRE2 matching so rules load cleanly in Wazuh Manager without
+  requiring ossec.conf <ruleset><list> changes. For large-scale IoC management, deploy
+  lists/vapor_panda_bloodalchemy_iocs to /var/ossec/etc/lists/ and swap <regex> for <list>.
+-->
+<group name="artex,vapor_panda,bloodalchemy,ioc,attack,">
+
+  <!-- FIM: DLL sideloading artifacts and masqueraded svchost.exe outside system directories -->
+  <rule id="100271" level="12">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)(?:\\+|/)(?:graphics-hook-filter64\.dll|graphics-hook_config\.bin|acrobat_compat\.dll|svchost\.exe)$</field>
+    <field name="file" type="pcre2" negate="yes">(?i)^[a-z]:\\+Windows\\+(?:System32|SysWOW64|WinSxS)\\+</field>
+    <description>VAPOR PANDA / BLOODALCHEMY IoC: Suspicious sideloading DLL, config, or masqueraded svchost.exe outside system directory</description>
+    <mitre>
+      <id>T1574.002</id>
+      <id>T1036.005</id>
+    </mitre>
+    <group>syscheck,kill_chain_installation,pci_dss_11.5,gdpr_IV_32.2,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- FIM: Public SHA-256 hash IoCs for GameHook/svchost.exe and graphics-hook artifacts -->
+  <rule id="100272" level="14">
+    <if_sid>550, 554</if_sid>
+    <regex type="pcre2">(?i)\b(?:49fe70419fd19b81ca8d730a6ef7c1ec71b681d60b390761070d42686c7d2068|3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4|364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab)\b</regex>
+    <description>VAPOR PANDA / BLOODALCHEMY IoC: Known malicious SHA-256 file hash detected via FIM</description>
+    <mitre>
+      <id>T1574.002</id>
+      <id>T1036.005</id>
+    </mitre>
+    <group>syscheck,kill_chain_installation,pci_dss_11.5,gdpr_IV_32.2,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Network / Web / Syslog / Audit C2 IoCs: Domains and IPs -->
+  <rule id="100273" level="12">
+    <if_sid>1, 31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123, 4100, 4101, 80792</if_sid>
+    <regex type="pcre2">(?i)\b(?:nginxmysql\.com|sqlserver-sqlite\.com|(?:www\.)?ddduuuppp\.com|45\.153\.126\.223|89\.46\.234\.50|192\.121\.47\.20)\b</regex>
+    <description>VAPOR PANDA / BLOODALCHEMY IoC: Communication with known C2 domain or IP detected</description>
+    <mitre>
+      <id>T1071.001</id>
+    </mitre>
+    <group>c2,kill_chain_c2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Windows Security 4688 Command Line C2 IoCs: Domains and IPs -->
+  <rule id="100274" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\b(?:nginxmysql\.com|sqlserver-sqlite\.com|(?:www\.)?ddduuuppp\.com|45\.153\.126\.223|89\.46\.234\.50|192\.121\.47\.20)\b</field>
+    <options>no_full_log</options>
+    <description>VAPOR PANDA / BLOODALCHEMY IoC: Process command line references known C2 domain or IP</description>
+    <mitre>
+      <id>T1071.001</id>
+      <id>T1059</id>
+    </mitre>
+    <group>c2,kill_chain_c2,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+</group>

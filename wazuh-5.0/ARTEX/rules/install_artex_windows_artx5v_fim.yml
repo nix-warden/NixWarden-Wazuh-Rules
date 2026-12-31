@@ -1,0 +1,37 @@
+title: ARTEX Windows Staging - C:\ProgramData\artx5v\ FIM Artifact
+id: 3b1a9ab9-6eed-40b7-a221-de1a165681ed
+name: install_artex_windows_artx5v_fim
+status: experimental
+description: |
+    Detects creation or modification of files inside the ARTEX Windows staging directory
+    C:\ProgramData\artx5v\ reported via Wazuh FIM (CrowdStrike / Fortinet, Dec 2026).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.collection
+    - attack.t1074
+    - attack.resource_development
+    - attack.t1588.002
+    - ckc.installation
+    - artex
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_path:
+        file.path|re: '(?i)\\+ProgramData\\+artx5v\\+'
+    selection_action:
+        event.action:
+            - 'created'
+            - 'modified'
+            - 'file_created'
+            - 'file_modified'
+            - 'added'
+    condition: selection_path and selection_action
+falsepositives:
+    - None expected.
+level: high

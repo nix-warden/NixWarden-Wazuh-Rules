@@ -1,0 +1,40 @@
+title: VAPOR PANDA / BLOODALCHEMY IoC - DLL Sideloading or Masqueraded svchost.exe
+id: e20e3a2d-b0ca-4275-9337-e04382f8b18a
+name: install_vapor_panda_sideload_fim
+status: experimental
+description: |
+    Detects creation or modification of public VAPOR PANDA / BLOODALCHEMY DLL sideloading
+    artifacts (graphics-hook-filter64.dll, graphics-hook_config.bin, acrobat_compat.dll) or
+    masqueraded GameHook svchost.exe outside C:\Windows\System32\, SysWOW64\, or WinSxS\.
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.persistence
+    - attack.defense_evasion
+    - attack.t1574.002
+    - attack.t1036.005
+    - ckc.installation
+    - artex
+    - ioc
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_path:
+        file.path|re: '(?i)(?:\\+|/)(?:graphics-hook-filter64\.dll|graphics-hook_config\.bin|acrobat_compat\.dll|svchost\.exe)$'
+    selection_action:
+        event.action:
+            - 'created'
+            - 'modified'
+            - 'file_created'
+            - 'file_modified'
+            - 'added'
+    filter_system_dirs:
+        file.path|re: '(?i)^[a-z]:\\+Windows\\+(?:System32|SysWOW64|WinSxS)\\+'
+    condition: selection_path and selection_action and not filter_system_dirs
+falsepositives:
+    - None expected for masqueraded svchost.exe or graphics-hook-filter64.dll outside system directories.
+level: high

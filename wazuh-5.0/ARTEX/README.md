@@ -25,6 +25,12 @@ Detection and role-separated behavioral correlation suite for **ARTEX** (LLM-dri
 | `100256` | Operator | `host_artex_docker_deployment.yml` | `7db2eeca-...` | `ckc.installation` | `T1610`, `T1588` | High |
 | `100257` | Operator | `host_artex_worker_automation.yml` | `d5842d33-...` | `ckc.exploitation` | `T1595`, `T1059` | Medium |
 | `100259` | Operator | `install_artex_filesystem_artifacts.yml` | `d2ef1927-...` | `ckc.installation` | `T1074`, `T1588` | High |
+| `100268` | Operator | `install_artex_windows_artx5v_fim.yml` | `3b1a9ab9-...` | `ckc.installation` | `T1074`, `T1588` | High |
+| `100269`, `100275`, `100276`, `100277` | Operator | `host_artex_cloud_and_cli_markers.yml` | `3aec122f-...` | `ckc.exploitation` | `T1059`, `T1078.004` | High |
+| `100270` | Victim | `recon_artex_corvid_fork.yml` | `b0ef68d2-...` | `ckc.reconnaissance` | `T1595`, `T1588` | Low |
+| `100271` | IoC | `install_vapor_panda_sideload_fim.yml` | `e20e3a2d-...` | `ckc.installation` | `T1574.002`, `T1036.005` | High |
+| `100272` | IoC | `install_vapor_panda_ioc_hashes.yml` | `65d8a6b3-...` | `ckc.installation` | `T1574.002`, `T1036.005` | Critical |
+| `100273`, `100274` | IoC | `c2_vapor_panda_ioc_infra.yml` | `d4dd6357-...` | `ckc.command_and_control` | `T1071.001` | High |
 
 ### Sigma Correlation Rules (`wazuh-5.0/ARTEX/correlations/`)
 
@@ -79,5 +85,5 @@ done
 
 - **SOC Prime:** [ARTEX Detection: Hunting the AI Pentest Framework Turned Attack Platform](https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/)
 - **ThreatDefence:** [ARTEX Agentic Attack Framework: Detection and Hunting](https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting) & [ThreatDefence/agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections)
-- **Community Forks & Artifact References:** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global), `BaaRai/ARTEX`, `ScopeWeaver`, `AntiFox`
-- **Advisories & Field Telemetry:** FBI `FLASH-20261113-001`, FBI `I-120526-PSA`, Microsoft, Elastic Security Labs, Corelight, Datadog, Wiz, Dragos, Eye Security, Manifold
+- **Community Forks & Ecosystem (Trellix, Dec 9, 2026):** [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global), `BaaRai/ARTEX`, `ScopeWeaver`, `AntiFox`, `CORVID` (bare `TEST` excluded from regex rules). Adjacent ecosystem: `CyberStrikeAI`, `PentAGI`, `Cairn`, `Dhunter`, `AutoHunter`, `HexStrike AI`.
+- **Advisories & Field Telemetry:** FBI `FLASH-20261113-001`, FBI `I-120526-PSA`, [CrowdStrike Blog](https://www.crowdstrike.com/en-us/blog/) (*VAPOR PANDA*, *BLOODALCHEMY*), [Fortinet Threat Research](https://www.fortinet.com/blog/threat-research), [Trellix Research](https://www.trellix.com/blogs/research/) (*"ARTEX and the Rise of Agentic AI Exploitation Frameworks"*, Dec 2026), Microsoft, Elastic Security Labs, Corelight, Datadog, Wiz, Dragos, Eye Security, Manifold

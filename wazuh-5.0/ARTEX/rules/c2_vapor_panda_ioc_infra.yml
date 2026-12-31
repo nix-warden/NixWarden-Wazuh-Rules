@@ -1,0 +1,41 @@
+title: VAPOR PANDA / BLOODALCHEMY IoC - C2 Domains and IP Addresses
+id: d4dd6357-8e59-42f9-aeff-efc26aad7222
+name: c2_vapor_panda_ioc_infra
+status: experimental
+description: |
+    Detects network, DNS, web, or command-line telemetry referencing public VAPOR PANDA /
+    BLOODALCHEMY C2 domains (nginxmysql.com, sqlserver-sqlite.com, www.ddduuuppp.com) or
+    IP addresses (45.153.126.223, 89.46.234.50, 192.121.47.20).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.command_and_control
+    - attack.t1071.001
+    - ckc.command_and_control
+    - artex
+    - ioc
+logsource:
+    category: firewall
+detection:
+    selection_ip:
+        destination.ip:
+            - '45.153.126.223'
+            - '89.46.234.50'
+            - '192.121.47.20'
+    selection_domain:
+        destination.domain:
+            - 'nginxmysql.com'
+            - 'sqlserver-sqlite.com'
+            - 'www.ddduuuppp.com'
+            - 'ddduuuppp.com'
+    selection_cmd:
+        process.command_line|re: '(?i)\b(?:nginxmysql\.com|sqlserver-sqlite\.com|(?:www\.)?ddduuuppp\.com|45\.153\.126\.223|89\.46\.234\.50|192\.121\.47\.20)\b'
+    selection_msg:
+        message|re: '(?i)\b(?:nginxmysql\.com|sqlserver-sqlite\.com|(?:www\.)?ddduuuppp\.com|45\.153\.126\.223|89\.46\.234\.50|192\.121\.47\.20)\b'
+    condition: selection_ip or selection_domain or selection_cmd or selection_msg
+falsepositives:
+    - Threat intelligence feeds or historical log replays.
+level: high

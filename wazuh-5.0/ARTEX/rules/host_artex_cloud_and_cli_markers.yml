@@ -1,0 +1,32 @@
+title: ARTEX Host and Cloud Markers - art18- Prefix, artx5v Path, and Strict artx Roles
+id: 3aec122f-c9f5-400b-94c5-f01518db1348
+name: host_artex_cloud_and_cli_markers
+status: experimental
+description: |
+    Detects ARTEX administrative command comments prefixed with art18-, references to
+    C:\ProgramData\artx5v\, and cloud role names/arguments prefixed with artx (strictly tuned
+    to exclude benign substrings such as artifact, startx, partx, and smartx).
+references:
+    - https://socprime.com/blog/artex-detection-hunting-the-ai-pentest-framework-turned-attack-platform/
+    - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.persistence
+    - attack.t1078.004
+    - ckc.exploitation
+    - artex
+logsource:
+    category: process_creation
+detection:
+    selection_cmd:
+        process.command_line|re: '(?i)(?:\\+ProgramData\\+artx5v\\+|\bart18-[a-z0-9_-]+|\bartx(?:[-_][a-z0-9_-]+|\d+[a-z0-9_-]*)\b|(?:role/|role-?name[=\s":]+)["'']?artx[a-z0-9_-]*\b)'
+    selection_msg:
+        message|re: '(?i)(?:\\+ProgramData\\+artx5v\\+|\bart18-[a-z0-9_-]+|\bartx(?:[-_][a-z0-9_-]+|\d+[a-z0-9_-]*)\b|(?:role/|role-?name[=\s":]+)["'']?artx[a-z0-9_-]*\b)'
+    condition: selection_cmd or selection_msg
+falsepositives:
+    - Organizations intentionally using artx- or art18- prefixes for internal IAM roles or scripts.
+level: high

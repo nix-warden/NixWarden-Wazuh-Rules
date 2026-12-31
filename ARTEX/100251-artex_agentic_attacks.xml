@@ -128,7 +128,7 @@
   <!-- Victim Post-Exploit: Web Server User Spawning Shell or Transfer Tool -->
   <rule id="100262" level="10">
     <if_sid>80792</if_sid>
-    <field name="audit.exe" type="pcre2">/(?:sh|bash|dash|zsh|curl|wget|python3?|perl|nc|ncat|socat)$</field>
+    <field name="audit.exe" type="pcre2">/(?:sh|bash|dash|zsh|curl|wget|python3?|perl|nc|ncat|socat|chisel|softether|softether-[a-z0-9_-]+|vpnclient|vpnserver|vpncmd)$</field>
     <regex type="pcre2">\beuid=(?:33|48|82)\b</regex>
     <description>ARTEX Victim Post-Exploit: Web server user executed shell or network utility</description>
     <mitre>
@@ -210,7 +210,7 @@
   <!-- Host Telemetry: Headless Browser Automation or Offensive Recon Tooling Spawned by Worker -->
   <rule id="100257" level="9">
     <if_sid>80792</if_sid>
-    <regex type="pcre2">(?is)(?:exe="[^"]*/(?:node|playwright|chromium|google-chrome)"[\s\S]*?(?:--headless|playwright|artex|--remote-debugging-port)|exe="[^"]*/(?:nmap|nuclei|ffuf|sqlmap|subfinder|httpx|katana)")</regex>
+    <regex type="pcre2">(?is)(?:exe="[^"]*/(?:node|playwright|chromium|google-chrome)"[\s\S]*?(?:--headless|playwright|artex|--remote-debugging-port)|exe="[^"]*/(?:nmap|nuclei|ffuf|sqlmap|subfinder|httpx|katana|chisel|softether|softether-[a-z0-9_-]+|vpnclient|vpnserver|vpncmd)")</regex>
     <description>ARTEX Worker Activity: Headless browser automation or offensive recon tool launched</description>
     <mitre>
       <id>T1595.002</id>
@@ -254,6 +254,87 @@
       <id>T1074</id>
     </mitre>
     <group>artex_operator_compromise,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <!-- =================================================================== -->
+  <!-- Dec 2026 Expansion: Host/Cloud Markers (CrowdStrike/Fortinet) & Fork-->
+  <!-- =================================================================== -->
+
+  <!-- Windows FIM: Staging directory C:\ProgramData\artx5v\ -->
+  <rule id="100268" level="11">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)\\+ProgramData\\+artx5v\\+</field>
+    <description>ARTEX Windows Staging: File created or modified inside C:\ProgramData\artx5v</description>
+    <mitre>
+      <id>T1074</id>
+      <id>T1588.002</id>
+    </mitre>
+    <group>syscheck,artex_host,kill_chain_installation,pci_dss_11.5,gdpr_IV_32.2,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Host / Cloud CLI markers (Linux auditd & syslog): artx5v path, art18- comment prefix, strict artx cloud role/arg prefix
+       Tuned to avoid false positives on benign substrings such as artifact, startx, partx, smartx. -->
+  <rule id="100269" level="10">
+    <if_sid>80792, 1</if_sid>
+    <regex type="pcre2">(?i)(?:\\+ProgramData\\+artx5v\\+|\bart18-[a-z0-9_-]+|\bartx(?:[-_][a-z0-9_-]+|\d+[a-z0-9_-]*)\b|(?:role/|role-?name[=\s]+)["']?artx[a-z0-9_-]*\b)</regex>
+    <description>ARTEX Host/Cloud Marker: art18- command prefix, artx5v path, or strict artx cloud role/argument detected</description>
+    <mitre>
+      <id>T1059</id>
+      <id>T1078.004</id>
+    </mitre>
+    <group>artex_host,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Cloud JSON logs (generic JSON): art18-, artx5v, or strict artx role/arg prefix.
+       Note: Stock level-0 rules such as AWS CloudTrail (80200), GCP (65000), and Suricata (86600)
+       also use <decoded_as>json</decoded_as>; rule 100277 explicitly covers AWS CloudTrail (80200). -->
+  <rule id="100276" level="10">
+    <decoded_as>json</decoded_as>
+    <regex type="pcre2">(?i)(?:\\+ProgramData\\+artx5v\\+|\bart18-[a-z0-9_-]+|\bartx(?:[-_][a-z0-9_-]+|\d+[a-z0-9_-]*)\b|(?:role/|role-?name[=\s":]+)["']?artx[a-z0-9_-]*\b)</regex>
+    <description>ARTEX Cloud JSON Marker: art18- prefix, artx5v path, or strict artx role/argument in cloud telemetry</description>
+    <mitre>
+      <id>T1078.004</id>
+    </mitre>
+    <group>artex_host,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- AWS CloudTrail (parent 80200): art18-, artx5v, or strict artx role/roleName marker -->
+  <rule id="100277" level="10">
+    <if_sid>80200</if_sid>
+    <regex type="pcre2">(?i)(?:\\+ProgramData\\+artx5v\\+|\bart18-[a-z0-9_-]+|\bartx(?:[-_][a-z0-9_-]+|\d+[a-z0-9_-]*)\b|(?:role/|role-?name[=\s":]+)["']?artx[a-z0-9_-]*\b)</regex>
+    <description>ARTEX AWS CloudTrail Marker: art18- prefix, artx5v path, or strict artx roleName detected</description>
+    <mitre>
+      <id>T1078.004</id>
+    </mitre>
+    <group>artex_host,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Host / Cloud CLI markers (Windows Security 4688): command-line art18-, artx5v, or strict artx role/arg prefix -->
+  <rule id="100275" level="10">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\\+ProgramData\\+artx5v\\+|\bart18-[a-z0-9_-]+|\bartx(?:[-_][a-z0-9_-]+|\d+[a-z0-9_-]*)\b|(?:role/|role-?name[=\s]+)["']?artx[a-z0-9_-]*\b)</field>
+    <options>no_full_log</options>
+    <description>ARTEX Windows Host/Cloud Marker: art18- command prefix, artx5v path, or strict artx role/argument in 4688 command line</description>
+    <mitre>
+      <id>T1059</id>
+      <id>T1078.004</id>
+    </mitre>
+    <group>artex_host,kill_chain_exploitation,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Low-level contextual trigger: CORVID fork / deployment (Trellix, Dec 9, 2026)
+       Case-sensitive uppercase CORVID with strict suffix check to avoid matching lowercase
+       English "corvid", URL paths like /api/CORVID/info, CORVID/1.0/extra, or CORVID-foo.
+       Bare word "TEST" is intentionally excluded to prevent false positives. -->
+  <rule id="100270" level="4">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?:User-Agent:\s*|[\s"(;])CORVID(?:/[\d.]+|-(?:agent|ai|pentest|scan|worker|verify))?(?![A-Za-z0-9_./-])</regex>
+    <description>ARTEX Fork Context (Low): Request contains uppercase CORVID identifier</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1588.002</id>
+    </mitre>
+    <group>web,artex_recon,kill_chain_reconnaissance,pci_dss_10.6.1,nist_800_53_SI.4,</group>
   </rule>
 
 </group>
