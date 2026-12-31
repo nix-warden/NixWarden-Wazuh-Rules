@@ -1,0 +1,38 @@
+title: .sorry Ransomware - MSBuild Executing DeviceHealth Inline Payload
+id: a496ac86-56bd-4eb6-aa30-c1fdb0e137d2
+name: actions_sorry_msbuild_execution
+status: experimental
+description: |
+    Detects MSBuild.exe (typically invoked as SYSTEM) with flags /nologo /v:q /nr:false /m:1
+    compiling C:\ProgramData\DeviceHealth_<ID>\project.xml as part of the .sorry /
+    FileEncryptor20.dll ransomware execution chain.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.defense_evasion
+    - attack.t1127.001
+    - attack.impact
+    - attack.t1486
+    - ckc.actions_on_objectives
+    - iis_nemesiis
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_exe:
+        process.executable|endswith:
+            - '\MSBuild.exe'
+            - '\msbuild.exe'
+    selection_devicehealth:
+        process.command_line|re: '(?i)\\+ProgramData\\+DeviceHealth_[^\\/\s]+\\+project\.xml'
+    selection_system:
+        user.id: 'S-1-5-18'
+    selection_flags_programdata:
+        process.command_line|re: '(?i)(?=[^\n]*/nologo\b)(?=[^\n]*/v:q\b)(?=[^\n]*/nr:false\b)(?=[^\n]*/m:1\b)[^\n]*\\+ProgramData\\+'
+    condition: selection_exe and (selection_devicehealth or (selection_system and selection_flags_programdata))
+falsepositives:
+    - None known for MSBuild executing project.xml from C:\ProgramData\DeviceHealth_*.
+level: critical

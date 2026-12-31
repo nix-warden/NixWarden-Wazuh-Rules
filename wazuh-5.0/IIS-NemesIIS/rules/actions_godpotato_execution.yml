@@ -1,0 +1,36 @@
+title: NemesIIS Post-Exploitation - GodPotato Privilege Escalation Execution
+id: cc3ef3bd-b683-49f3-a4be-d37da2382a84
+name: actions_godpotato_execution
+status: experimental
+description: |
+    Detects GodPotato privilege escalation binary execution or characteristic command-line
+    invocation (-cmd / -p flags) via Windows Event ID 4688, commonly observed after
+    CVE-2026-142748 (NemesIIS) exploitation from w3wp.exe.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.privilege_escalation
+    - attack.t1068
+    - attack.t1134
+    - ckc.actions_on_objectives
+    - iis_nemesiis
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_exe:
+        process.executable|re: '(?i)\\+godpotato[^\\]*\.exe$'
+    selection_cmd_named:
+        process.command_line|re: '(?i)\bgodpotato[^\s]*\s+-(?:cmd|p|l)(?:\s|$)'
+    selection_w3wp_parent:
+        process.parent.executable|endswith:
+            - '\w3wp.exe'
+    selection_cmd_bare:
+        process.command_line|re: '(?i)(?:^|\s)-cmd\s+.+'
+    condition: selection_exe or selection_cmd_named or (selection_w3wp_parent and selection_cmd_bare)
+falsepositives:
+    - Authorized red-team or penetration testing exercises on non-production IIS servers.
+level: critical

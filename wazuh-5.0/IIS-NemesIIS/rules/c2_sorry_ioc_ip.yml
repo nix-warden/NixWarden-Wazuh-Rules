@@ -1,0 +1,33 @@
+title: .sorry Ransomware IoC - Known C2 Beacon IP 198.211.104.54
+id: bc8a8a8d-e610-4dcf-8d78-7e8a3fa384f1
+name: c2_sorry_ioc_ip
+status: experimental
+description: |
+    Detects network, proxy, or web telemetry referencing the public .sorry ransomware C2
+    beacon IP 198.211.104.54 (GET /favicon.ico, Host: google.com, User-Agent: Chrome-*).
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.command_and_control
+    - attack.t1071.001
+    - ckc.command_and_control
+    - iis_nemesiis
+    - ioc
+logsource:
+    category: firewall
+detection:
+    selection_dst:
+        destination.ip:
+            - '198.211.104.54'
+    selection_src:
+        source.ip:
+            - '198.211.104.54'
+    selection_msg:
+        message|re: '\b198\.211\.104\.54\b'
+    condition: selection_dst or selection_src or selection_msg
+falsepositives:
+    - Threat intelligence scanners or historical log replays.
+level: high

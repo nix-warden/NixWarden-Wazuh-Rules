@@ -1,0 +1,29 @@
+title: .sorry Ransomware - TEMP Compiler Chain or DeviceHealth Task Deletion
+id: 8c24f315-2494-4a3f-8212-fc818c6d3675
+name: actions_sorry_compiler_schtasks_chain
+status: experimental
+description: |
+    Detects secondary execution artifacts of the .sorry / FileEncryptor20.dll ransomware chain:
+    csc.exe/cvtres.exe compiling random files staged in C:\Windows\TEMP\ or schtasks.exe /Delete
+    cleaning up the DeviceHealth scheduled task.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.defense_evasion
+    - attack.t1027.004
+    - attack.t1070
+    - ckc.actions_on_objectives
+    - iis_nemesiis
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_cmd:
+        process.command_line|re: '(?i)(?:schtasks(?:\.exe)?\b[^\n]*/delete\b[^\n]*DeviceHealth|(?:\b|\\+)cvtres\.exe\b[^\n]*\\+Windows\\+TEMP\\+(?:[^\\/\s]+\\+)*[^\s"]+\.(?:res|tmp)\b|(?:\b|\\+)csc\.exe\b[^\n]*\\+Windows\\+TEMP\\+(?:[^\\/\s]+\\+)*[a-z0-9]{6,}(?:\.\d+)?\.(?:cs|cmdline)\b)'
+    condition: selection_cmd
+falsepositives:
+    - Legitimate MSBuild inline task builds running under SYSTEM accounts writing temporary files to C:\Windows\TEMP\.
+level: high

@@ -152,6 +152,46 @@ silent drops)
     <group>kill_chain_exploitation,iis_exploit_precursor,iis_compromise_precursor,cve_2026_142748,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC7.2,</group>
   </rule>
 
+  <!-- Exploitation: NemesIIS X-Cmd HTTP header injection (Syslog/WAF text/query logs)
+       Placed above 100230/100232/100236 for single-pass analysisd <if_matched_group> linking.
+       Note: Native IIS W3C Enhanced Logging outputs header values WITHOUT the "X-Cmd:" key name;
+       this pattern matches WAF/ModSecurity/custom reverse-proxy text logs and ?x-cmd= queries. -->
+  <rule id="100248" level="12">
+    <if_sid>1, 31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)(?:^|[\s"';,\x26?])X-Cmd"?\s*[:=]</regex>
+    <description>NemesIIS (CVE-2026-142748): Suspicious X-Cmd HTTP header or query injection attempt detected</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.005</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_exploit_precursor,iis_compromise_precursor,cve_2026_142748,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation: NemesIIS X-Cmd header in raw JSON WAF/proxy logs (decoded_as: json)
+       Placed above 100230/100232/100236 for single-pass analysisd <if_matched_group> linking. -->
+  <rule id="100306" level="12">
+    <decoded_as>json</decoded_as>
+    <regex type="pcre2">(?i)(?:^|[\s"';,\x26?])X-Cmd"?\s*[:=]</regex>
+    <description>NemesIIS (CVE-2026-142748): Suspicious X-Cmd header detected in JSON WAF/proxy log</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.005</id>
+    </mitre>
+    <group>kill_chain_exploitation,iis_exploit_precursor,iis_compromise_precursor,cve_2026_142748,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Reconnaissance: NemesIIS scanner marker NEMESIIS-RCE in web/WAF/proxy/syslog logs -->
+  <rule id="100249" level="10">
+    <if_sid>1, 31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)\bNEMESIIS-RCE\b</regex>
+    <description>NemesIIS: Scanner response/probe marker NEMESIIS-RCE detected</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>kill_chain_reconnaissance,cve_2026_142748,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
   <!-- =================================================================== -->
   <!-- Phase 3: Kill Chain - Installation (Wazuh FIM / Syscheck)           -->
   <!-- Placed before Phase 4 so analysisd links kill_chain_installation.   -->
@@ -259,7 +299,7 @@ silent drops)
   <!-- Actions on Objectives: IIS shell child running native discovery commands via commandLine -->
   <rule id="100238" level="12">
     <if_sid>100233</if_sid>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)\b(?:whoami|hostname|ipconfig|nltest|net1?\s+(?:user|localgroup|group|view|share)|tasklist|netstat|systeminfo|quser|arp\s+-a)\b</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\b(?:whoami|hostname|ipconfig|nltest|net1?\s+(?:user|localgroup|group|view|share)|tasklist|netstat|systeminfo|quser|arp\s+-a|route\s+print)\b</field>
     <options>no_full_log</options>
     <description>IIS post-exploitation: w3wp.exe spawned shell executing discovery command line</description>
     <mitre>
@@ -293,6 +333,200 @@ silent drops)
       <id>T1190</id>
     </mitre>
     <group>post_exploitation,rce,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- =================================================================== -->
+  <!-- Phase 5: CVE-2026-142748 Post-Exploitation, Pikabot & .sorry Chain  -->
+  <!-- =================================================================== -->
+
+  <!-- Privilege Escalation: GodPotato binary execution (Event ID 4688) -->
+  <rule id="100239" level="13">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+godpotato[^\\]*\.exe$</field>
+    <options>no_full_log</options>
+    <description>NemesIIS post-exploitation: GodPotato privilege escalation binary executed</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1134</id>
+    </mitre>
+    <group>post_exploitation,privilege_escalation,kill_chain_actions_on_objectives,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.6,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Privilege Escalation: Named GodPotato command-line invocation (Event ID 4688, any parent) -->
+  <rule id="100240" level="13">
+    <if_sid>67027, 100233</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\bgodpotato[^\s]*\s+-(?:cmd|p|l)(?:\s|$)</field>
+    <options>no_full_log</options>
+    <description>NemesIIS post-exploitation: GodPotato privilege escalation command-line pattern detected</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1134</id>
+    </mitre>
+    <group>post_exploitation,privilege_escalation,kill_chain_actions_on_objectives,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.6,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Privilege Escalation: Renamed Potato-style bare -cmd/-p invocation spawned directly by w3wp.exe -->
+  <rule id="100303" level="13">
+    <if_sid>67027, 100233</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\+w3wp\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:^|\s)-cmd\s+.+</field>
+    <options>no_full_log</options>
+    <description>NemesIIS post-exploitation: w3wp.exe spawned process with GodPotato-style -cmd argument</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1134</id>
+    </mitre>
+    <group>post_exploitation,privilege_escalation,kill_chain_actions_on_objectives,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AC.6,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- C2 / Staging (Medium): Generic PowerShell referencing Cloudflare Quick Tunnel (trycloudflare.com) -->
+  <rule id="100301" level="9">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)trycloudflare\.com</field>
+    <options>no_full_log</options>
+    <description>IIS triage: PowerShell referencing Cloudflare Quick Tunnel (trycloudflare.com)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1572</id>
+    </mitre>
+    <group>c2,kill_chain_command_and_control,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- C2 / Staging (Critical): w3wp.exe spawning PowerShell referencing trycloudflare.com (parity with 5.0) -->
+  <rule id="100305" level="13">
+    <if_sid>100233</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\+w3wp\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)trycloudflare\.com</field>
+    <options>no_full_log</options>
+    <description>NemesIIS post-exploitation: w3wp.exe spawned PowerShell contacting Cloudflare Quick Tunnel (trycloudflare.com)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+      <id>T1572</id>
+    </mitre>
+    <group>post_exploitation,c2,kill_chain_command_and_control,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- C2 / Staging (Critical): PowerShell trycloudflare.com with in-memory stager indicators (any parent) -->
+  <rule id="100241" level="13">
+    <if_sid>100233, 100301</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:trycloudflare\.com[^\n]*(?:\.txt\b|\biex\b|invoke-expression|downloadstring|\birm\b|invoke-restmethod|\biwr\b|invoke-webrequest)|(?:\biex\b|invoke-expression|downloadstring|\birm\b|invoke-restmethod|\biwr\b|invoke-webrequest)[^\n]*trycloudflare\.com)</field>
+    <options>no_full_log</options>
+    <description>NemesIIS post-exploitation: PowerShell stager contacting Cloudflare Quick Tunnel (trycloudflare.com)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1105</id>
+      <id>T1572</id>
+    </mitre>
+    <group>post_exploitation,c2,kill_chain_command_and_control,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.6,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Installation (FIM): WinHost / Pikabot staging files and DLL sideloading artifacts (incl. subfolders & mcbuilder.exe) -->
+  <rule id="100242" level="12">
+    <if_sid>554, 550</if_sid>
+    <field name="file" type="pcre2">(?i)(?:\\+ProgramData\\+WinHost\\+.+|\\+(?:mrmcorer\.dll|mcbuilder\.exe|datacheck\.js))$</field>
+    <field name="file" type="pcre2" negate="yes">(?i)^[a-z]:\\+Windows\\+(?:System32|SysWOW64|WinSxS)\\+</field>
+    <description>NemesIIS / Pikabot staging: Suspicious WinHost, sideloaded mcbuilder.exe/mrmcoreR.dll, or datacheck.js artifact dropped</description>
+    <mitre>
+      <id>T1574.002</id>
+      <id>T1074</id>
+    </mitre>
+    <group>syscheck,post_exploitation,pikabot,kill_chain_installation,cve_2026_142748,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Execution / Persistence (4688): WinHost, datacheck.js, or UpdateIntegrity scheduled task -->
+  <rule id="100243" level="13">
+    <if_sid>67027, 100233</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\\+ProgramData\\+WinHost\\+.+|\bdatacheck\.js\b|\bschtasks(?:\.exe)?\b[^\n]*\bUpdateIntegrity\b|\bUpdateIntegrity\b[^\n]*\bschtasks(?:\.exe)?\b|register-scheduledtask[^\n]*\bUpdateIntegrity\b)</field>
+    <options>no_full_log</options>
+    <description>NemesIIS / Pikabot activity: WinHost execution, datacheck.js, or UpdateIntegrity scheduled task</description>
+    <mitre>
+      <id>T1574.002</id>
+      <id>T1053.005</id>
+    </mitre>
+    <group>post_exploitation,persistence,pikabot,kill_chain_installation,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Execution (4688): Non-system mcbuilder.exe execution (Pikabot DLL sideloading) -->
+  <rule id="100300" level="13">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+mcbuilder\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2" negate="yes">(?i)^(?:\\\\\?\\+)?[a-z]:\\+Windows\\+(?:System32|SysWOW64)\\+mcbuilder\.exe$</field>
+    <options>no_full_log</options>
+    <description>NemesIIS / Pikabot sideloading: mcbuilder.exe executed outside Windows System32/SysWOW64</description>
+    <mitre>
+      <id>T1574.002</id>
+    </mitre>
+    <group>post_exploitation,pikabot,kill_chain_installation,cve_2026_142748,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Ransomware (.sorry / FileEncryptor20.dll): MSBuild.exe compiling DeviceHealth_*\project.xml -->
+  <rule id="100244" level="14">
+    <if_sid>67027, 100233</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+msbuild\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\\+ProgramData\\+DeviceHealth_[^\\/\s]+\\+project\.xml</field>
+    <options>no_full_log</options>
+    <description>.sorry ransomware (FileEncryptor20.dll): MSBuild.exe executing DeviceHealth inline build payload</description>
+    <mitre>
+      <id>T1127.001</id>
+      <id>T1486</id>
+    </mitre>
+    <group>ransomware,sorry_ransomware,kill_chain_execution,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Ransomware (.sorry): MSBuild.exe as SYSTEM (S-1-5-18) with stealth flags compiling from ProgramData -->
+  <rule id="100304" level="14">
+    <if_sid>67027, 100233</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+msbuild\.exe$</field>
+    <field name="win.eventdata.subjectUserSid">^S-1-5-18$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?=[^\n]*/nologo\b)(?=[^\n]*/v:q\b)(?=[^\n]*/nr:false\b)(?=[^\n]*/m:1\b)[^\n]*\\+ProgramData\\+</field>
+    <options>no_full_log</options>
+    <description>.sorry ransomware (FileEncryptor20.dll): MSBuild.exe as SYSTEM with stealth flags building ProgramData payload</description>
+    <mitre>
+      <id>T1127.001</id>
+      <id>T1486</id>
+    </mitre>
+    <group>ransomware,sorry_ransomware,kill_chain_execution,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Ransomware (.sorry): Child compiler from C:\Windows\TEMP (incl. random subdir, .0.cs, .tmp) or DeviceHealth task deletion -->
+  <rule id="100245" level="12">
+    <if_sid>67027, 100233</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:schtasks(?:\.exe)?\b[^\n]*/delete\b[^\n]*DeviceHealth|(?:\b|\\+)cvtres\.exe\b[^\n]*\\+Windows\\+TEMP\\+(?:[^\\/\s]+\\+)*[^\s"]+\.(?:res|tmp)\b|(?:\b|\\+)csc\.exe\b[^\n]*\\+Windows\\+TEMP\\+(?:[^\\/\s]+\\+)*[a-z0-9]{6,}(?:\.\d+)?\.(?:cs|cmdline)\b)</field>
+    <options>no_full_log</options>
+    <description>.sorry ransomware: TEMP-staged compiler chain or DeviceHealth scheduled task deletion</description>
+    <mitre>
+      <id>T1027.004</id>
+      <id>T1070</id>
+    </mitre>
+    <group>ransomware,sorry_ransomware,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Ransomware (.sorry): FIM artifacts under DeviceHealth task/ProgramData directories (incl. nested subdirs) -->
+  <rule id="100246" level="13">
+    <if_sid>554, 550</if_sid>
+    <field name="file" type="pcre2">(?i)(?:\\+Microsoft\\+Windows\\+DeviceHealth\\+.+|\\+ProgramData\\+DeviceHealth_marker_[^\\]+\.txt|\\+ProgramData\\+DeviceHealth_[^\\]+\\+(?:payload\.dat|task\.xml|project\.xml))$</field>
+    <description>.sorry ransomware (FileEncryptor20.dll): DeviceHealth marker or payload artifact dropped</description>
+    <mitre>
+      <id>T1074</id>
+      <id>T1486</id>
+    </mitre>
+    <group>syscheck,ransomware,sorry_ransomware,kill_chain_installation,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Ransomware (.sorry): Database service shutdown via net.exe or wmic.exe -->
+  <rule id="100247" level="12">
+    <if_sid>67027, 100233</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:\bnet1?(?:\.exe)?\s+stop\s+"?(?:mssqlserver|mssql\$[^\s"]+|sql\s+server\s+\(mssqlserver\)|sqlserveragent|mysql\S*|mariadb\S*)|wmic(?:\.exe)?\s+service\s+where\s+[^\n]*(?:mssql|mysql|mariadb)[^\n]*call\s+stopservice)</field>
+    <options>no_full_log</options>
+    <description>.sorry ransomware: Database service (MSSQL/MySQL/MariaDB) stopped via net or wmic</description>
+    <mitre>
+      <id>T1489</id>
+    </mitre>
+    <group>ransomware,sorry_ransomware,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
   </rule>
 
 </group>

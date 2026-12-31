@@ -24,6 +24,21 @@ Detection and correlation suite for **NemesIIS (`CVE-2026-142748`)**, **IIS Path
 | `100233` | `actions_w3wp_shell_lolbin_spawn.yml` | `c392bf68-...` | `ckc.actions_on_objectives` | `T1059` | High |
 | `100234` | `actions_w3wp_metadata_or_machinekey_access.yml` | `6dd69d0a-...` | `ckc.actions_on_objectives` | `T1059` | Critical |
 | `100235`, `100238` | `actions_w3wp_discovery_spawn.yml` | `ae2e7470-...` | `ckc.actions_on_objectives` | `T1059` | High |
+| `100239`, `100240`, `100303` | `actions_godpotato_execution.yml` | `cc3ef3bd-...` | `ckc.actions_on_objectives` | `T1068`, `T1134` | Critical |
+| `100301` | `c2_powershell_trycloudflare_generic.yml` | `4974b66d-...` | `ckc.command_and_control` | `T1572`, `T1059.001` | Medium |
+| `100241`, `100305` | `c2_w3wp_powershell_trycloudflare.yml` | `f715ed6e-...` | `ckc.command_and_control` | `T1572`, `T1105`, `T1059.001` | Critical |
+| `100242` | `install_nemesiis_winhost_pikabot_fim.yml` | `6469d689-...` | `ckc.installation` | `T1574.002`, `T1074` | High |
+| `100243`, `100300` | `actions_nemesiis_winhost_pikabot_exec.yml` | `e0e9ab46-...` | `ckc.installation` | `T1574.002`, `T1053.005` | Critical |
+| `100244`, `100304` | `actions_sorry_msbuild_execution.yml` | `a496ac86-...` | `ckc.actions_on_objectives` | `T1127.001`, `T1486` | Critical |
+| `100245` | `actions_sorry_compiler_schtasks_chain.yml` | `8c24f315-...` | `ckc.actions_on_objectives` | `T1027.004`, `T1070` | High |
+| `100246` | `install_sorry_devicehealth_fim.yml` | `5d19beac-...` | `ckc.installation` | `T1074`, `T1486` | Critical |
+| `100247` | `actions_sorry_db_service_shutdown.yml` | `42550802-...` | `ckc.actions_on_objectives` | `T1489` | High |
+| `100248`, `100306` | `exploit_iis_x_cmd_header.yml` | `9aa66ba2-...` | `ckc.exploitation` | `T1190`, `T1059.005` | High |
+| `100249` | `recon_nemesiis_rce_marker.yml` | `0dc4eca0-...` | `ckc.reconnaissance` | `T1595.002`, `T1190` | High |
+| `100250`, `100302` | `c2_sorry_ioc_ip.yml` | `bc8a8a8d-...` | `ckc.command_and_control` | `T1071.001` | High |
+
+> [!IMPORTANT]
+> **Native IIS W3C Enhanced Logging vs. WAF/JSON Logs (`X-Cmd`):** Native IIS W3C Enhanced Logging records `X-Cmd` only in the `#Fields:` header line, outputting raw header values without the `X-Cmd:` prefix. `exploit_iis_x_cmd_header.yml` matches structured `http.request.headers.x-cmd`, WAF/JSON/custom logs emitting `X-Cmd: ...`, and `?x-cmd=` queries.
 
 ### Sigma Correlation Rules (`wazuh-5.0/IIS-NemesIIS/correlations/`)
 
@@ -86,4 +101,4 @@ done
   - [CVE-2026-142748](https://nvd.nist.gov/vuln/detail/CVE-2026-142748) — *NemesIIS* (ASP.NET dynamic compilation `/.../` VB.NET code injection)
   - [CVE-2026-145705](https://nvd.nist.gov/vuln/detail/CVE-2026-145705) — *IIS2bleed* (`http.sys` OOB read -> `machineKey` disclosure -> `ViewState` deserialization RCE)
   - [CVE-2026-105519](https://nvd.nist.gov/vuln/detail/CVE-2026-105519) — Microsoft IIS out-of-band path equivalence auth bypass / RCE
-- **Technical Research & Field Telemetry:** VulnCheck (NemesIIS PoC), HWG Sababa / Equixly (IIS2bleed `ViewState` chain), GreyNoise / Huntress / CERT-FR / CERT-EU (in-the-wild exploitation)
+- **Technical Research & Field Telemetry (Dec 2026):** VulnCheck (NemesIIS PoC), HWG Sababa / Equixly (IIS2bleed `ViewState` chain), [Sophos News](https://news.sophos.com/) (`.sorry` / `FileEncryptor20.dll`), [Huntress Blog](https://www.huntress.com/blog) (GodPotato, Cloudflare Quick Tunnels), [SANS ISC](https://isc.sans.edu/) (`NEMESIIS-RCE`, `X-Cmd`), GreyNoise / CERT-FR / CERT-EU

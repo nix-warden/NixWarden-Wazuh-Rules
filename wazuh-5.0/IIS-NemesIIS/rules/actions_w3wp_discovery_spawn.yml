@@ -10,7 +10,7 @@ references:
     - https://nvd.nist.gov/vuln/detail/CVE-2026-105519
 author: NixWarden / Wazuh Ruleset
 date: 2026/12/11
-modified: 2026/12/11
+modified: 2026/12/31
 tags:
     - attack.execution
     - attack.t1059
@@ -46,7 +46,7 @@ detection:
             - '\cmd.exe'
             - '\powershell.exe'
             - '\pwsh.exe'
-        process.command_line|re: '(?i)\b(?:whoami|hostname|ipconfig|nltest|net1?\s+(?:user|localgroup|group|view|share)|tasklist|netstat|systeminfo|quser|arp\s+-a)\b'
+        process.command_line|re: '(?i)\b(?:whoami|hostname|ipconfig|nltest|net1?\s+(?:user|localgroup|group|view|share)|tasklist|netstat|systeminfo|quser|arp\s+-a|route\s+print)\b'
     condition: selection_parent and (selection_child_binary or selection_shell_child)
 falsepositives:
     - Custom diagnostic web pages running host telemetry commands.

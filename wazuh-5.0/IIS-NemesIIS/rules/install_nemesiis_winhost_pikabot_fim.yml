@@ -1,0 +1,39 @@
+title: NemesIIS / Pikabot Staging - WinHost, mrmcoreR.dll, or datacheck.js FIM Artifact
+id: 6469d689-e415-4ecd-8dd3-20c05fd9502c
+name: install_nemesiis_winhost_pikabot_fim
+status: experimental
+description: |
+    Detects creation or modification of CVE-2026-142748 post-exploitation and suspected Pikabot
+    staging artifacts under C:\ProgramData\WinHost\ (winhost.exe, agent.exe), sideloaded
+    mrmcoreR.dll outside system directories, or datacheck.js via Wazuh FIM.
+references:
+    - https://nvd.nist.gov/vuln/detail/CVE-2026-142748
+author: NixWarden / Wazuh Ruleset
+date: 2026/12/31
+modified: 2026/12/31
+tags:
+    - attack.persistence
+    - attack.defense_evasion
+    - attack.t1574.002
+    - attack.t1074
+    - ckc.installation
+    - iis_nemesiis
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_path:
+        file.path|re: '(?i)(?:\\+ProgramData\\+WinHost\\+.+|\\+(?:mrmcorer\.dll|mcbuilder\.exe|datacheck\.js))$'
+    selection_action:
+        event.action:
+            - 'created'
+            - 'modified'
+            - 'file_created'
+            - 'file_modified'
+            - 'added'
+    filter_system_dirs:
+        file.path|re: '(?i)^[a-z]:\\+Windows\\+(?:System32|SysWOW64|WinSxS)\\+'
+    condition: selection_path and selection_action and not filter_system_dirs
+falsepositives:
+    - Custom software placing legitimate files named datacheck.js outside system directories.
+level: high

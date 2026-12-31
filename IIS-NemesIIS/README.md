@@ -35,7 +35,7 @@
 
 ---
 
-## Rule Catalog (`100,220 - 100,238`)
+## Rule Catalog (`100,220 - 100,250`, `100,300 - 100,306`)
 
 | Rule ID | Level | Vector / Stage | Description | Kill Chain | MITRE ATT&CK |
 |---|---|---|---|---|---|
@@ -55,9 +55,35 @@
 | `100232` | 13 | Security `4688` / Exploit | `w3wp.exe -> compiler` following `iis_exploit_precursor` | `kill_chain_exploitation` | `T1190`, `T1059` |
 | `100233` | 12 | Security `4688` / Actions | `w3wp.exe` or compiler spawned shell or LOLBin | `kill_chain_actions_on_objectives` | `T1059` |
 | `100234` | 13 | Security `4688` / Actions | `w3wp.exe` child accessing cloud metadata or `web.config`/`machineKey` | `kill_chain_actions_on_objectives` | `T1059` |
-| `100238` | 12 | Security `4688` / Actions | `w3wp.exe` spawned shell running native discovery commands (`commandLine`) | `kill_chain_actions_on_objectives` | `T1059` |
+| `100238` | 12 | Security `4688` / Actions | `w3wp.exe` spawned shell running native discovery commands (`commandLine`, incl. `route print`) | `kill_chain_actions_on_objectives` | `T1059` |
 | `100235` | 10 | Security `4688` / Actions | `w3wp.exe` or compiler directly spawned discovery utility | `kill_chain_actions_on_objectives` | `T1059` |
 | `100236` | 14 | Security `4688` / Escalation | `w3wp.exe` child execution following `iis_compromise_precursor` | `kill_chain_actions_on_objectives` | `T1059`, `T1190` |
+| `100239` | 13 | Security `4688` / Actions | GodPotato privilege escalation binary executed (`godpotato*.exe`) | `kill_chain_actions_on_objectives` | `T1068`, `T1134` |
+| `100240` | 13 | Security `4688` / Actions | Named GodPotato command-line invocation (`godpotato* -cmd/-p/-l`, any parent) | `kill_chain_actions_on_objectives` | `T1068`, `T1134` |
+| `100303` | 13 | Security `4688` / Actions | Renamed Potato-style bare `-cmd` invocation spawned directly by `w3wp.exe` | `kill_chain_actions_on_objectives` | `T1068`, `T1134` |
+| `100301` | 9 | Security `4688` / C2 | Triage: any PowerShell (`powershell.exe`/`pwsh.exe`) referencing `trycloudflare.com` | `kill_chain_command_and_control` | `T1059.001`, `T1572` |
+| `100305` | 13 | Security `4688` / C2 | `w3wp.exe` spawning PowerShell referencing `trycloudflare.com` (parity with 5.0 `Critical`) | `kill_chain_command_and_control` | `T1059.001`, `T1105`, `T1572` |
+| `100241` | 13 | Security `4688` / C2 | High-confidence PowerShell `trycloudflare.com` stager (`IEX`, `DownloadString`, `irm`, `iwr`, `.txt`, any parent) | `kill_chain_command_and_control` | `T1059.001`, `T1105`, `T1572` |
+| `100242` | 12 | FIM / Install | `C:\ProgramData\WinHost\**`, non-system `mrmcoreR.dll`/`mcbuilder.exe` (anchored `^[a-z]:\Windows\`), or `datacheck.js` (Pikabot) | `kill_chain_installation` | `T1574.002`, `T1074` |
+| `100243` | 13 | Security `4688` / Install | `WinHost\**`, `datacheck.js`, or `UpdateIntegrity` task (`schtasks` / `Register-ScheduledTask`) | `kill_chain_installation` | `T1574.002`, `T1053.005` |
+| `100300` | 13 | Security `4688` / Install | `mcbuilder.exe` executed outside `^[a-z]:\Windows\(System32|SysWOW64)\` (Pikabot DLL sideloading) | `kill_chain_installation` | `T1574.002` |
+| `100244` | 14 | Security `4688` / Execution | `.sorry` (`FileEncryptor20.dll`): `MSBuild.exe` compiling `DeviceHealth_*\project.xml` | `kill_chain_execution`, `kill_chain_actions_on_objectives` | `T1127.001`, `T1486` |
+| `100304` | 14 | Security `4688` / Execution | `.sorry`: `MSBuild.exe` as `SYSTEM` (`S-1-5-18`) with `/nologo /v:q /nr:false /m:1` building `ProgramData\` payload | `kill_chain_execution`, `kill_chain_actions_on_objectives` | `T1127.001`, `T1486` |
+| `100245` | 12 | Security `4688` / Actions | `.sorry`: `csc.exe`/`cvtres.exe` from `C:\Windows\TEMP\` (incl. random subdir, `.0.cs`, `.tmp`) or `schtasks /Delete` `DeviceHealth` | `kill_chain_actions_on_objectives` | `T1027.004`, `T1070` |
+| `100246` | 13 | FIM / Install | `.sorry`: `\Microsoft\Windows\DeviceHealth\**`, `DeviceHealth_marker_*.txt`, `payload.dat`/`task.xml`/`project.xml` | `kill_chain_installation` | `T1074`, `T1486` |
+| `100247` | 12 | Security `4688` / Actions | `.sorry`: Database service shutdown (`net stop` / `wmic ... call stopservice` for MSSQL/`SQL Server (MSSQLSERVER)`/MySQL/MariaDB) | `kill_chain_actions_on_objectives` | `T1489` |
+| `100248` | 12 | WAF/Proxy/Query / Exploit | NemesIIS **`X-Cmd`** header/query injection in text/syslog/query logs (placed above `100230`/`100232`/`100236`) | `kill_chain_exploitation` | `T1190`, `T1059.005` |
+| `100306` | 12 | JSON WAF/Proxy / Exploit | NemesIIS **`X-Cmd`** header in raw JSON WAF/proxy logs (`decoded_as: json`; placed above `100230`/`100232`/`100236`) | `kill_chain_exploitation` | `T1190`, `T1059.005` |
+| `100249` | 10 | IIS W3C / Syslog / Recon | Scanner probe/response marker **`NEMESIIS-RCE`** | `kill_chain_reconnaissance` | `T1595.002`, `T1190` |
+| `100250` | 10 | IoC (`100250-sorry_iocs.xml`) | `.sorry` C2 beacon IP `198.211.104.54` (`GET /favicon.ico`, `Host: google.com`, `User-Agent: Chrome-*`) | `kill_chain_c2` | `T1071.001` |
+| `100302` | 10 | IoC (`100250-sorry_iocs.xml`) | Windows `4688` command line referencing `.sorry` C2 beacon IP `198.211.104.54` | `kill_chain_c2` | `T1071.001`, `T1059` |
+
+> [!IMPORTANT]
+> **Logging Requirement for `X-Cmd` (`100248`, `100306`):** Native **IIS W3C Enhanced Logging** writes the header name `X-Cmd` only in the `#Fields:` header line — data rows contain only the header *value* without an `X-Cmd:` prefix. Rule `100248` targets **syslog/text WAF, ModSecurity, and custom reverse-proxy logs** (plus `?x-cmd=` queries), while `100306` handles **raw JSON WAF/proxy logs** (`<decoded_as>json</decoded_as>`). For native IIS Enhanced Logging, ingest via custom Nginx/IIS JSON log format or a child decoder mapping that column.
+>
+> **FIM Coverage for Pikabot Artifacts (`100242`):** By default `agent.conf` monitors `C:\inetpub\wwwroot` and `C:\ProgramData\WinHost`. Detecting `mrmcoreR.dll`, `mcbuilder.exe`, or `datacheck.js` dropped into arbitrary directories (e.g., `C:\Users\Public`, `C:\ProgramData`) requires adding those `<directories>` entries with appropriate AV/EDR exclusions.
+>
+> **Optional CDB List (`lists/sorry_ransomware_iocs`):** The companion list [`lists/sorry_ransomware_iocs`](./lists/sorry_ransomware_iocs) contains pure `<indicator>:<label>` entries (no `#` comments, compatible with `Lists_OP_MakeCDB`). Beacon context: `198.211.104.54` (`GET /favicon.ico`, `Host: google.com`, `User-Agent: Chrome-*`, Dec 2026). Rules `100250`/`100302` use native PCRE2 so they load without modifying `ossec.conf`. For Suricata/Zeek/JSON DNS telemetry (`86600+`), add matching child rules.
 
 ---
 
@@ -73,7 +99,7 @@ On IIS Windows Servers (via GPO or local policy):
   - GPO: *Computer Configuration -> Administrative Templates -> System -> Audit Process Creation -> Include command line in process creation events = Enabled*.
 
 ### 2. Deploy Decoders, Ruleset & Agent Config
-1. Copy [`decoders/100220-iis_head_decoder.xml`](./decoders/100220-iis_head_decoder.xml) to `/var/ossec/etc/decoders/` and [`100220-iis_nemesiis_suite.xml`](./100220-iis_nemesiis_suite.xml) to `/var/ossec/etc/rules/` on the Wazuh Manager (`chown root:wazuh`, `chmod 640`).
+1. Copy [`decoders/100220-iis_head_decoder.xml`](./decoders/100220-iis_head_decoder.xml) to `/var/ossec/etc/decoders/` and [`100220-iis_nemesiis_suite.xml`](./100220-iis_nemesiis_suite.xml) plus [`100250-sorry_iocs.xml`](./100250-sorry_iocs.xml) to `/var/ossec/etc/rules/` on the Wazuh Manager (`chown root:wazuh`, `chmod 640`).
 2. Validate syntax and reload:
    ```bash
    /var/ossec/bin/wazuh-analysisd -t
@@ -102,5 +128,5 @@ On IIS Windows Servers (via GPO or local policy):
 - **Technical Research & Field Telemetry:**
   - **VulnCheck:** Technical analysis & PoC for NemesIIS (`/..../` ASP.NET dynamic compilation path injection)
   - **HWG Sababa / Equixly:** `http.sys` range-calculation OOB read (`IIS2bleed`) and `ViewState` deserialization chain analysis
-  - **GreyNoise, Huntress, CERT-FR, CERT-EU:** Wild exploitation telemetry (`machineKey` theft, cloud metadata probing, webshells, Rust droppers)
+  - **Public Research Portals (Dec 2026):** [Sophos News](https://news.sophos.com/) (`CVE-2026-142748` / `FileEncryptor20.dll` `.sorry` ransomware), [Huntress Blog](https://www.huntress.com/blog) (GodPotato, Cloudflare Quick Tunnels, post-exploitation), [SANS ISC](https://isc.sans.edu/) (scanning telemetry, `NEMESIIS-RCE`, `X-Cmd` bypass), GreyNoise, CERT-FR, CERT-EU
   - **SOCFortress:** Analysis of Wazuh stock rule `31108` silently dropping `2xx`/`3xx` IIS access log events
