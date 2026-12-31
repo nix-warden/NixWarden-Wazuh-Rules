@@ -53,5 +53,5 @@
 
 - **NVD Vulnerability Entry:** [CVE-2026-123890](https://nvd.nist.gov/vuln/detail/CVE-2026-123890) — VMware vCenter Directory Service (`vmdir`) SRP-6a Authentication Bypass
 - **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
-- **Vendor Advisory:** Broadcom / VMware Security Advisory **VMSA-2026-0009** (patching vCenter `9.1.1.0200`, `9.0.2.0200`, `8.0 U3m+`)
+- **Vendor Advisory:** Broadcom / VMware Security Advisory **VMSA-2026-0009** (patching vCenter `9.1.1.0200`, `9.0.2.0200`, `8.0 U3m+`). Related CVEs covered in `VMSA-2026-0009`: `CVE-2026-123891`, `CVE-2026-123892`, and `CVE-2026-123893` (SDDC Manager — out of scope for this vCenter `vmdir` ruleset).
 - **Threat Context:** In-the-wild exploitation over TCP port `2012` (including ARMORY CASTLE activity: passwordless admin session, SSO admin creation, SAML token signing key theft, and `data.mdb` / `vmdir` replication abuse)

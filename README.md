@@ -44,9 +44,9 @@ _Before deploying, always check your `/var/ossec/etc/rules/` directory to ensure
 | Pack | Threat / Domain | Wazuh 4.x (XML) | Wazuh 5.0 RC (Sigma / WCS) |
 | :--- | :--- | :--- | :--- |
 | **TeamCity** | JetBrains TeamCity On-Prem agent auth bypass (`CVE-2026-136858`) | [`TeamCity/`](TeamCity/README.md) (`100120–100131`) | [`wazuh-5.0/TeamCity/`](wazuh-5.0/TeamCity/README.md) |
-| **PHP2Shell** | PHP engine OOM/memory corruption RCE (`CVE-2026-109618`, `CVE-2026-109619`) | [`PHP2Shell/`](PHP2Shell/README.md) (`100200–100215`) | [`wazuh-5.0/PHP2Shell/`](wazuh-5.0/PHP2Shell/README.md) |
-| **IIS / NemesIIS** | ASP.NET dynamic compilation RCE, path equivalence & ViewState Stage-2 (`CVE-2026-142748`, `CVE-2026-105519`, `CVE-2026-145705`) | [`IIS-NemesIIS/`](IIS-NemesIIS/README.md) (`100220–100238`) | [`wazuh-5.0/IIS-NemesIIS/`](wazuh-5.0/IIS-NemesIIS/README.md) |
-| **ARTEX** | Autonomous LLM pentest & agentic attack platform (`artex-global`, `FLASH-20261113-001`, `I-120526-PSA`) | [`ARTEX/`](ARTEX/README.md) (`100251–100267`) | [`wazuh-5.0/ARTEX/`](wazuh-5.0/ARTEX/README.md) |
+| **PHP2Shell** | PHP engine OOM/memory corruption RCE (`CVE-2026-109618`, `CVE-2026-109619`) | [`PHP2Shell/`](PHP2Shell/README.md) (`100200–100219`) | [`wazuh-5.0/PHP2Shell/`](wazuh-5.0/PHP2Shell/README.md) |
+| **IIS / NemesIIS** | ASP.NET dynamic compilation RCE, path equivalence, ViewState Stage-2, Pikabot & `.sorry` ransomware (`CVE-2026-142748`, `CVE-2026-105519`, `CVE-2026-145705`; `X-Cmd` requires WAF/JSON/custom header logging — native IIS W3C omits header key names) | [`IIS-NemesIIS/`](IIS-NemesIIS/README.md) (`100220–100250`, `100300–100306`) | [`wazuh-5.0/IIS-NemesIIS/`](wazuh-5.0/IIS-NemesIIS/README.md) |
+| **ARTEX** | Autonomous LLM pentest & agentic attack platform (`artex-global`, `CORVID`, `VAPOR PANDA` / `BLOODALCHEMY` IoCs, `FLASH-20261113-001`, `I-120526-PSA`) | [`ARTEX/`](ARTEX/README.md) (`100251–100277`) | [`wazuh-5.0/ARTEX/`](wazuh-5.0/ARTEX/README.md) |
 | **Linux cBPF LPE** | Kernel `cBPF` `reuseport_detach_prog` UAF privilege escalation (`CVE-2026-52910`) | [`Linux-Kernel-cBPF-LPE/`](Linux-Kernel-cBPF-LPE/README.md) (`100350–100361`) | [`wazuh-5.0/Linux-Kernel-cBPF-LPE/`](wazuh-5.0/Linux-Kernel-cBPF-LPE/README.md) |
 | **VMware vCenter** | vCenter `vmdir` SRP-6a authentication bypass & SSO/vAPI abuse (`CVE-2026-123890`, `VMSA-2026-0009`) | [`VMware-vCenter-vmdir/`](VMware-vCenter-vmdir/README.md) (`100400–100412`) | [`wazuh-5.0/VMware-vCenter-vmdir/`](wazuh-5.0/VMware-vCenter-vmdir/README.md) |
 | **AWS** | Amazon CloudWatch & SSM Agent telemetry | [`AWS/`](AWS/) (`100030–100048`) | — |
@@ -58,6 +58,7 @@ _Before deploying, always check your `/var/ossec/etc/rules/` directory to ensure
 - **Dual-Engine Architecture (Wazuh 4.x & 5.0):**
     - **Wazuh 4.x:** Native OSSEC XML rulesets (`PHP2Shell/`, `0245-web_rules.xml`, etc.) built on strict ID namespaces and standard decoders.
     - **Wazuh 5.0 (RC):** Next-generation **Sigma YAML** rules and **Sigma Correlation Detectors** residing in `wazuh-5.0/`, mapped natively to the **Wazuh Common Schema (WCS)**.
+- **Dec 2026 CTI Sources:** Updated using public reporting from CrowdStrike, Fortinet, Trellix, Huntress, SANS ISC, Sophos CTU, F5 Labs, and Fastly — see the References / Attribution section in each pack's README (`IIS-NemesIIS/`, `ARTEX/`, `PHP2Shell/`).
 - **MITRE ATT&CK & Cyber Kill Chain Mapping:** Every rule includes `<mitre>` or `attack.*` and `ckc.*` tags for end-to-end kill chain tracking.
 - **Clean Room Design:** We don't blindly copy-paste; we adapt logic to ensure performance optimization for high-load environments.
     
