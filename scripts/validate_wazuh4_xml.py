@@ -350,10 +350,32 @@ def check_regex(
 def validate_rules(files: list[str], report: ValidationReport) -> None:
     print(f"\n=== WAZUH 4.X XML RULES VALIDATION ({len(files)} file(s)) ===")
     seen_ids: dict[int, str] = {}
+    xml_entity_re = re.compile(r"&(?:amp|lt|gt|quot|apos);")
+    entity_tag_re = re.compile(
+        r"<(regex|field|url|match)(?:\s[^>]*)?>([^<]*&(?:amp|lt|gt|quot|apos);[^<]*)</\1>",
+        re.DOTALL,
+    )
 
     for path in files:
         dpath = display_path(path)
         before_err = report.errors
+        with open(path, "r", encoding="utf-8") as fh:
+            raw_xml = fh.read()
+        if "\\</" in raw_xml:
+            for lineno, line in enumerate(raw_xml.splitlines(), 1):
+                if "\\</" in line:
+                    report.fail(
+                        f"{dpath}:line:{lineno}",
+                        "Trailing backslash before closing tag ('\\</') breaks Wazuh os_xml parser (treated as escaped '<')",
+                    )
+        for m in entity_tag_re.finditer(raw_xml):
+            ent = xml_entity_re.search(m.group(2))
+            if ent:
+                lineno = raw_xml[: m.start()].count("\n") + 1
+                report.fail(
+                    f"{dpath}:line:{lineno}",
+                    f"XML entity {ent.group(0)!r} inside <{m.group(1)}> is NOT decoded by Wazuh os_xml; use hex escapes (\\x26, \\x3c, \\x3e) in PCRE2",
+                )
         try:
             root = parse_wazuh_xml(path)
         except ET.ParseError as exc:
@@ -418,7 +440,9 @@ def validate_rules(files: list[str], report: ValidationReport) -> None:
                             or "inetpub" in txt.lower()
                             or re.search(r"\.(?:exe|dll|aspx)\b", txt, re.IGNORECASE)
                         ):
-                            if re.search(r"(?<!\\)\\\\(?![+*?\\])", txt):
+                            # Strip character classes [...] before checking so negated [^\\] does not warn
+                            txt_no_classes = re.sub(r"\[(?:\\.|[^\]])*\]", "", txt)
+                            if re.search(r"(?<!\\)\\\\(?![+*?\\])", txt_no_classes):
                                 report.warn(
                                     scope,
                                     f"Windows path pattern in <{tag_name}> uses '\\\\' instead of '\\\\+'; EventChannel/FIM may emit single or double backslashes",

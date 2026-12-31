@@ -7,10 +7,12 @@ and Wazuh 5.0 RC (Sigma YAML, Correlations, WCS Decoders, and JSON Event Tests).
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -90,6 +92,72 @@ def check_4x() -> int:
         for rid, files in sorted(dups.items()):
             print(f"  [ERROR] Duplicate Rule ID {rid}: {files}", file=sys.stderr)
         return 1
+
+    # Automated Wazuh 4.x regex/field test suite (tests/wazuh-4.x/review_cases.json)
+    cases_path = REPO_ROOT / "tests" / "wazuh-4.x" / "review_cases.json"
+    if cases_path.is_file():
+        rules_by_id: dict[str, ET.Element] = {}
+        for rel in rules_xml:
+            raw = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            raw_stripped = re.sub(r"^\s*<\?xml[^>]+\?>", "", raw, count=1)
+            root = ET.fromstring(f"<wazuh_root>\n{raw_stripped}\n</wazuh_root>")
+            for rule_el in root.findall(".//rule"):
+                rid = rule_el.attrib.get("id")
+                if rid:
+                    rules_by_id[rid] = rule_el
+
+        def eval_4x_sample(rule_el: ET.Element, sample: dict) -> bool:
+            if "raw" in sample:
+                regex_elems = rule_el.findall("regex")
+                if not regex_elems:
+                    return False
+                for relem in regex_elems:
+                    pat = (relem.text or "").strip()
+                    neg = relem.attrib.get("negate", "no") == "yes"
+                    hit = bool(re.search(pat, sample["raw"]))
+                    if neg:
+                        hit = not hit
+                    if not hit:
+                        return False
+                return True
+            fmap = sample.get("fields") or {sample["field"]: sample["value"]}
+            for felem in rule_el.findall("field"):
+                fname = felem.attrib.get("name", "")
+                if fname not in fmap:
+                    return False
+                pat = (felem.text or "").strip()
+                neg = felem.attrib.get("negate", "no") == "yes"
+                hit = bool(re.search(pat, fmap[fname]))
+                if neg:
+                    hit = not hit
+                if not hit:
+                    return False
+            return True
+
+        data = json.loads(cases_path.read_text(encoding="utf-8"))
+        total = 0
+        failures = 0
+        for case in data.get("cases", []):
+            rid = str(case["rule_id"])
+            if rid not in rules_by_id:
+                print(f"  [ERROR] 4.x test references missing rule ID {rid}", file=sys.stderr)
+                failures += 1
+                continue
+            rule_el = rules_by_id[rid]
+            for sample in case.get("positive", []):
+                total += 1
+                if not eval_4x_sample(rule_el, sample):
+                    print(f"  [ERROR] 4.x rule {rid} positive case failed: {sample}", file=sys.stderr)
+                    failures += 1
+            for sample in case.get("negative", []):
+                total += 1
+                if eval_4x_sample(rule_el, sample):
+                    print(f"  [ERROR] 4.x rule {rid} negative case matched unexpectedly: {sample}", file=sys.stderr)
+                    failures += 1
+        print(f"\n=== WAZUH 4.X REGEX/FIELD TESTS ({cases_path.name}) ===")
+        print(f"Executed {total} assertion(s) | Failures: {failures}")
+        if failures:
+            return 1
     return 0
 
 
