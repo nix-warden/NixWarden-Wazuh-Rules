@@ -138,6 +138,58 @@
           "event": { "action": "created" }
         }
       ]
+    },
+    {
+      "rule_id": "d7fd9602-6b43-4492-8ac2-871d89bd2d95",
+      "name": "recon_php2shell_ioc_ua",
+      "positive": [
+        { "user_agent": { "original": "php2shell-verify/1.0" } },
+        { "user_agent": { "original": "php2shell-109618" } },
+        { "message": "GET /index.php \"php2shell-poc/1.0\"" }
+      ],
+      "negative": [
+        { "user_agent": { "original": "curl/8.5.0" }, "message": "GET /index.php" }
+      ]
+    },
+    {
+      "rule_id": "49ebf4e7-8e0b-409b-b5d4-34f48ae5bb61",
+      "name": "exploit_php2shell_ioc_multipart",
+      "positive": [
+        { "message": "Content-Type: multipart/form-data; boundary=B7kQpoc618" },
+        { "message": "Content-Type: multipart/form-data; boundary=\"B7kQpoc618\"" },
+        { "message": "Content-Type: multipart/form-data; boundary=\"----php2shelld656557dacfa4fbc\"" },
+        { "message": "Content-Type: multipart/form-data; boundary=----php2shelld656557dacfa4fbc" },
+        { "message": "Cookie: PHPSESSID=a1b2c3d4" },
+        { "message": "name=\"PHP_SESSION_UPLOAD_PROGRESS\"\r\n\r\np2sprobec982a06c" }
+      ],
+      "negative": [
+        { "message": "Content-Type: multipart/form-data; boundary=----WebKitFormBoundaryNormal123" },
+        { "message": "Cookie: PHPSESSID=deadbeef99887766" }
+      ]
+    },
+    {
+      "rule_id": "c6f31c5f-f010-4284-8882-05763c946d2f",
+      "name": "install_php2shell_tmp_nfs_fim",
+      "positive": [
+        { "file": { "path": "/tmp/nfs" }, "event": { "action": "created" } }
+      ],
+      "negative": [
+        { "file": { "path": "/tmp/nfs-client.log" }, "event": { "action": "created" } }
+      ]
+    },
+    {
+      "rule_id": "a92a25a1-72d1-49bb-92eb-581850d61842",
+      "name": "actions_php2shell_tmp_nfs_exec",
+      "positive": [
+        { "process": { "executable": "/tmp/nfs", "command_line": "/tmp/nfs php" } },
+        { "process": { "executable": "/var/tmp/x", "command_line": "./nfs php" } },
+        { "process": { "executable": "/bin/sh", "command_line": "sh ./nfs php" } },
+        { "process": { "executable": "/bin/sh", "command_line": "sh -c \"./nfs php\"" } }
+      ],
+      "negative": [
+        { "process": { "executable": "/usr/sbin/mount.nfs", "command_line": "mount.nfs 10.0.0.5:/export /mnt" } },
+        { "process": { "executable": "/bin/echo", "command_line": "echo nfs php" } }
+      ]
     }
   ]
 }

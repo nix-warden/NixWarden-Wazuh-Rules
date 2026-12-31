@@ -181,6 +181,19 @@
     <group>syscheck,post_exploitation,webshell,kill_chain_installation,php2shell_exploit_or_install,php2shell_compromise_precursor,pci_dss_11.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.c.1,nist_800_53_SI.4,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
   </rule>
 
+  <!-- Sophos CTU Host Artifact: /tmp/nfs dropped via FIM
+       Placed above 100210/100212/100208 for single-pass analysisd <if_matched_group> linking. -->
+  <rule id="100218" level="12">
+    <if_sid>554, 550</if_sid>
+    <field name="file" type="pcre2">^/tmp/nfs$</field>
+    <description>PHP2Shell post-exploitation (Sophos CTU): Suspicious /tmp/nfs artifact created or modified</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1190</id>
+    </mitre>
+    <group>syscheck,post_exploitation,kill_chain_installation,php2shell_exploit_or_install,php2shell_compromise_precursor,pci_dss_11.5,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.7,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
   <!-- =================================================================== -->
   <!-- Phase 5: Kill Chain - Command and Control (C2: Host & Web Access)   -->
   <!-- Note: Placed above Phase 6 so analysisd links history groups.       -->
@@ -266,6 +279,18 @@
       <id>T1190</id>
     </mitre>
     <group>audit,post_exploitation,rce,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_32.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <!-- Sophos CTU Host Artifact: Execution of /tmp/nfs or ./nfs php via auditd -->
+  <rule id="100219" level="13">
+    <if_sid>80792</if_sid>
+    <regex type="pcre2">(?:exe="/tmp/nfs"|a0="(?:\./|/tmp/)?nfs"\s+a1="php"|a0="(?:[^"]*/)?(?:sh|bash|dash)"\s+(?:a1="(?:\./|/tmp/)?nfs"\s+a2="php"|a1="-c"\s+a2="(?:\./|/tmp/)?nfs\s+php(?:\s[^"]*)?"))</regex>
+    <description>PHP2Shell post-exploitation (Sophos CTU): Execution of /tmp/nfs or ./nfs php payload</description>
+    <mitre>
+      <id>T1059.004</id>
+      <id>T1190</id>
+    </mitre>
+    <group>audit,post_exploitation,rce,kill_chain_actions_on_objectives,pci_dss_10.2.2,pci_dss_10.6.1,gdpr_IV_32.2,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
   </rule>
 
 </group>

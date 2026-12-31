@@ -1,0 +1,34 @@
+<!--
+  NixWarden - Separate Low-Noise IoC Ruleset for PHP2Shell (CVE-2026-109618, CVE-2026-109619)
+  Public CTI updates (Dec 2026): F5 Labs / Fastly
+
+  Note: Rules 100217 requires WAF / ModSecurity / reverse-proxy logs that capture request
+  bodies, cookies, or multipart boundaries; default Nginx/Apache combined access logs omit them.
+-->
+<group name="php2shell,web,appsec,ioc,attack,">
+
+  <!-- Reconnaissance IoC: Known PHP2Shell scanner/PoC User-Agent strings (F5 Labs / Fastly) -->
+  <rule id="100216" level="10">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123</if_sid>
+    <regex type="pcre2">(?i)\bphp2shell-(?:verify/1\.0|109618|poc/1\.0)\b</regex>
+    <description>PHP2Shell IoC: Request using known PoC/scanner User-Agent (F5 Labs / Fastly)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>recon,kill_chain_reconnaissance,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.2,</group>
+  </rule>
+
+  <!-- Exploitation IoC: Multipart boundaries (incl. RFC 2046 quoted values), PHPSESSID, and PHP_SESSION_UPLOAD_PROGRESS probe values.
+       Note: PHP_SESSION_UPLOAD_PROGRESS matching requires single-line, escaped, or JSON WAF/ModSecurity logs when read line-by-line by logcollector. -->
+  <rule id="100217" level="11">
+    <if_sid>31100, 31101, 31102, 31104, 31106, 31108, 31120, 31122, 31123, 1</if_sid>
+    <regex type="pcre2">(?i)(?:boundary="?(?:B7kQpoc618|----php2shelld656557dacfa4fbc)"?(?=[\s;"',]|$)|PHPSESSID=a1b2c3d4\b|PHP_SESSION_UPLOAD_PROGRESS[\s\S]{0,120}p2sprobec982a06c|p2sprobec982a06c[\s\S]{0,120}PHP_SESSION_UPLOAD_PROGRESS)</regex>
+    <description>PHP2Shell IoC: Known PoC multipart boundary, PHPSESSID, or session upload progress marker</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>exploit,kill_chain_exploitation,pci_dss_6.5,pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.8,tsc_CC7.2,</group>
+  </rule>
+
+</group>

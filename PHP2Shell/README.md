@@ -62,15 +62,15 @@ NixWarden bridges all major web server stacks natively through Wazuh's built-in 
 > This ruleset is strictly calibrated against **standard, out-of-the-box (vanilla)** Wazuh decoders, stock rule hierarchies, and default log formats (standard Nginx/Apache error and combined access logs, default Linux Syslog, standard Auditd schemas).
 >
 > If your production environment uses custom adaptations, you must adjust these definitions to match your specific deployment:
-> 1. **Rule ID Allocation & Parent Hierarchy:** If your environment already occupies the `100200–100250` namespace, remap the `<rule id="...">` values. If your SIEM utilizes custom parent rules instead of stock Wazuh defaults (`1` for Syslog, `1010` for kernel segfaults, `31100`/`31120` for web access, `31420` for PHP fatal errors, `80792` for audit commands, `550`/`554` for FIM), update the corresponding `<if_sid>` references.
+> 1. **Rule ID Allocation & Parent Hierarchy:** If your environment already occupies the `100200–100219` namespace, remap the `<rule id="...">` values. If your SIEM utilizes custom parent rules instead of stock Wazuh defaults (`1` for Syslog, `1010` for kernel segfaults, `31100`/`31120` for web access, `31420` for PHP fatal errors, `80792` for audit commands, `550`/`554` for FIM), update the corresponding `<if_sid>` references.
 > 2. **Custom & JSON Log Formats:** If your web servers emit JSON logs or custom log formats (e.g. custom Nginx `log_format`), or if logs pass through intermediate shippers (Fluentd, Vector, Logstash) that alter Syslog headers or strip `program_name`, pre-decoded fields (`program_name`, `url`, `id`) and decoder bindings will differ. Ensure rules point to your custom decoder fields.
-> 4. **Wazuh 4.x Cross-Source Correlation Scope:** Cross-source chained escalations (`100207`, `100210`, `100212`, `100208`) use pack-scoped `<if_matched_group>` tags (`php2shell_exploit_precursor`, `php2shell_exploit_or_install`, `php2shell_compromise_precursor`) with explicit `frequency="2"` and `timeframe="600"`/`"900"`. In Wazuh 4.x, `<if_matched_group>` without `<same_source_ip />` or `<same_location />` correlates manager-wide (because `<same_location />` only compares identical log files and cannot link Nginx/PHP logs with FIM or `auditd`); true per-host (`host.name`) cross-source correlation is natively provided by the Wazuh 5.0 Sigma correlations.
+> 3. **Wazuh 4.x Cross-Source Correlation Scope:** Cross-source chained escalations (`100207`, `100210`, `100212`, `100208`) use pack-scoped `<if_matched_group>` tags (`php2shell_exploit_precursor`, `php2shell_exploit_or_install`, `php2shell_compromise_precursor`) with explicit `frequency="2"` and `timeframe="600"`/`"900"`. In Wazuh 4.x, `<if_matched_group>` without `<same_source_ip />` or `<same_location />` correlates manager-wide (because `<same_location />` only compares identical log files and cannot link Nginx/PHP logs with FIM or `auditd`); true per-host (`host.name`) cross-source correlation is natively provided by the Wazuh 5.0 Sigma correlations.
 
 ---
 
 ## 📋 Rule Catalog
 
-All rules are assigned to the **NixWarden Web Application Security namespace (`100,200 - 100,250`)**:
+All rules are assigned to the **NixWarden Web Application Security namespace (`100,200 - 100,219`)**:
 
 | Rule ID | Level | Vector / Stage | Description | Cyber Kill Chain | MITRE ATT&CK |
 |---|---|---|---|---|---|
@@ -90,6 +90,10 @@ All rules are assigned to the **NixWarden Web Application Security namespace (`1
 | `100212` | 14 | Access Log / Chained Escalation | HTTP 200 interaction with web shell following exploitation or file drop | `kill_chain_c2` | T1505.003<br>T1071.001<br>T1190 |
 | `100203` | 10 | Auditd / Actions on Objectives | Command execution spawned under web server user (`www-data`/`apache`/`nginx`) | `kill_chain_actions_on_objectives` | T1059.004 |
 | `100208` | 14 | Auditd / Chained Escalation | Shell command spawned by web server user following exploitation, webshell drop, or C2 | `kill_chain_actions_on_objectives` | T1059.004<br>T1190 |
+| `100216` | 10 | Access Log / IoC (`100216-...`) | Known PHP2Shell PoC/scanner User-Agents (`php2shell-verify/1.0`, `php2shell-109618`, `php2shell-poc/1.0`) | `kill_chain_reconnaissance` | T1595.002<br>T1190 |
+| `100217` | 11 | WAF/Proxy / IoC (`100216-...`) | Multipart boundaries (incl. quoted `"B7kQpoc618"`, `"----php2shelld656557dacfa4fbc"`), `PHPSESSID=a1b2c3d4`, `PHP_SESSION_UPLOAD_PROGRESS`=`p2sprobec982a06c` (requires single-line/escaped/JSON WAF/proxy body/cookie logging) | `kill_chain_exploitation` | T1190 |
+| `100218` | 12 | FIM / Installation | `/tmp/nfs` host artifact created or modified (Sophos CTU) | `kill_chain_installation` | T1105<br>T1190 |
+| `100219` | 13 | Auditd / Actions on Objectives | Execution of `/tmp/nfs`, `a0=./nfs a1=php`, or shell wrapper (Sophos CTU; note `-w /tmp/ -p x` volume on busy CI/build hosts) | `kill_chain_actions_on_objectives` | T1059.004<br>T1190 |
 
 ---
 
@@ -324,3 +328,5 @@ In multi-tenant hosting environments (cPanel, Plesk, CloudLinux):
   - [CVE-2026-109618](https://nvd.nist.gov/vuln/detail/CVE-2026-109618) — PHP2Shell Remote Code Execution
   - [CVE-2026-109619](https://nvd.nist.gov/vuln/detail/CVE-2026-109619) — PHP2Shell Remote Code Execution
 - **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- **Public CTI Updates (Dec 2026):** [F5 Labs](https://www.f5.com/labs) & [Fastly Blog](https://www.fastly.com/blog) (`php2shell-verify/1.0`, `php2shell-109618`, `php2shell-poc/1.0`, multipart/session markers), [Sophos News / CTU](https://news.sophos.com/) (Potassium botnet `/tmp/nfs`, `./nfs php`)
+- **Ingestion Notes:** Rule `100217` requires single-line, escaped, or JSON WAF/ModSecurity logs for `PHP_SESSION_UPLOAD_PROGRESS` matching. In [`auditd.rules`](./auditd.rules), `-w /tmp/ -p x -k audit-wazuh-c` can produce high event volume on CI/build/Python hosts — enable selectively or keep only the web-UID `execve,execveat` rules if needed.

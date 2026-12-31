@@ -21,3 +21,7 @@
 # Alpine Linux (nobody/www-data UID 82)
 -a always,exit -F arch=b64 -S execve,execveat -F euid=82 -k audit-wazuh-c
 -a always,exit -F arch=b32 -S execve,execveat -F euid=82 -k audit-wazuh-c
+
+# Sophos CTU host artifact: catch execution of payloads staged in /tmp (e.g. /tmp/nfs) regardless of UID.
+# High-load warning: `-w /tmp/ -p x` can generate heavy auditd volume on CI/build/Python hosts; enable selectively if needed.
+-w /tmp/ -p x -k audit-wazuh-c

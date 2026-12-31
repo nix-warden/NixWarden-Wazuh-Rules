@@ -33,6 +33,10 @@ Enterprise detection suite for **PHP2Shell Remote Code Execution** ([CVE-2026-10
 | `100209` | `c2_auditd_reverse_shell.yml` | `f1b33ff9-...` | `ckc.command_and_control` | `T1071`, `T1105`, `T1571` | High | Outbound network tool spawned by web user |
 | `100211` | `c2_web_shell_interaction_200.yml` | `7c131c82-...` | `ckc.command_and_control` | `T1505.003`, `T1071.001` | High | HTTP 200 interaction with script in upload dir |
 | `100203` | `actions_auditd_shell_execution.yml` | `5d155b03-...` | `ckc.actions_on_objectives`| `T1059.004` | High | Shell interpreter spawned by web user |
+| `100216` | `recon_php2shell_ioc_ua.yml` | `d7fd9602-...` | `ckc.reconnaissance` | `T1595.002`, `T1190` | High | PoC/scanner User-Agents (F5 Labs / Fastly) |
+| `100217` | `exploit_php2shell_ioc_multipart.yml` | `49ebf4e7-...` | `ckc.exploitation` | `T1190` | High | Multipart boundaries, `PHPSESSID`, upload progress probe (WAF/proxy logs) |
+| `100218` | `install_php2shell_tmp_nfs_fim.yml` | `c6f31c5f-...` | `ckc.installation` | `T1105`, `T1190` | High | `/tmp/nfs` artifact created/modified (Sophos CTU) |
+| `100219` | `actions_php2shell_tmp_nfs_exec.yml` | `a92a25a1-...` | `ckc.actions_on_objectives` | `T1059.004`, `T1190` | Critical | Execution of `/tmp/nfs` or `./nfs php` (Sophos CTU) |
 
 ---
 
@@ -163,3 +167,4 @@ sigma check wazuh-5.0/PHP2Shell/correlations/
   - [CVE-2026-109618](https://nvd.nist.gov/vuln/detail/CVE-2026-109618) — PHP2Shell Remote Code Execution
   - [CVE-2026-109619](https://nvd.nist.gov/vuln/detail/CVE-2026-109619) — PHP2Shell Remote Code Execution
 - **CISA Known Exploited Vulnerabilities (KEV) Catalog:** [cisa.gov/known-exploited-vulnerabilities-catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- **Public CTI Updates (Dec 2026):** [F5 Labs](https://www.f5.com/labs) & [Fastly Blog](https://www.fastly.com/blog) (User-Agent & multipart/session PoC markers; single-line/escaped/JSON WAF logs required for `PHP_SESSION_UPLOAD_PROGRESS`), [Sophos News / CTU](https://news.sophos.com/) (Potassium botnet `/tmp/nfs`, `./nfs php`)
